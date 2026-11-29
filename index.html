@@ -1,0 +1,2330 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="マイノート">
+  <title>マイノート</title>
+  <style>
+    :root {
+      --bg: #f4f4f4;
+      --surface: #ffffff;
+      --surface-sub: #ebebeb;
+      --ink: #111111;
+      --ink-sub: #666666;
+      --ink-muted: #999999;
+      --border: #dcdcdc;
+      --border-strong: #111111;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+
+    /* スリム化したヘッダー */
+    header {
+      padding: calc(env(safe-area-inset-top) + 4px) 10px 4px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 36px;
+      z-index: 30;
+    }
+    header h1 {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .btn {
+      background: none;
+      border: none;
+      font-size: 12px;
+      color: var(--ink);
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .btn:active {
+      background: var(--surface-sub);
+    }
+    .btn-primary {
+      background: var(--ink);
+      color: var(--surface);
+    }
+    .btn-primary:active {
+      opacity: 0.8;
+    }
+    .btn-outline {
+      border: 1px solid var(--border-strong);
+    }
+    .btn-muted {
+      color: var(--ink-sub);
+      font-weight: 500;
+    }
+
+    /* 画面コンテナ */
+    .main-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+    .view {
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .view.active {
+      display: flex;
+    }
+
+    /* 下部タブバー */
+    .tab-bar {
+      display: flex;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding-bottom: env(safe-area-inset-bottom);
+      z-index: 30;
+    }
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: none;
+      padding: 8px 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      color: var(--ink);
+    }
+    .tab-icon {
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    /* 検索・一覧 */
+    .search-box {
+      padding: 8px 12px;
+      background: var(--bg);
+    }
+    .search-box input {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 15px;
+      background: var(--surface);
+      color: var(--ink);
+      outline: none;
+    }
+    .list-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px 12px 24px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .card-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .card-item:active {
+      background: var(--surface-sub);
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .card-meta {
+      font-size: 12px;
+      color: var(--ink-sub);
+      display: flex;
+      gap: 8px;
+    }
+    .card-preview {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 10px;
+      padding: 1px 6px;
+      border: 1px solid var(--ink);
+      border-radius: 4px;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    .empty-msg {
+      text-align: center;
+      color: var(--ink-sub);
+      margin-top: 48px;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    /* カレンダー画面 */
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .cal-month {
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      background: var(--surface);
+      padding: 6px 10px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+    .cal-dow {
+      font-size: 11px;
+      color: var(--ink-sub);
+      padding-bottom: 4px;
+      font-weight: 600;
+    }
+    .cal-day {
+      height: 38px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      border-radius: 8px;
+      position: relative;
+      cursor: pointer;
+    }
+    .cal-day.other-month {
+      color: var(--ink-muted);
+    }
+    .cal-day.today {
+      border: 1px solid var(--ink-sub);
+    }
+    .cal-day.selected {
+      background: var(--ink);
+      color: var(--surface);
+      font-weight: 700;
+    }
+    .cal-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--ink);
+      margin-top: 2px;
+    }
+    .cal-day.selected .cal-dot {
+      background: var(--surface);
+    }
+    .cal-day-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px 4px;
+    }
+    .cal-day-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-sub);
+    }
+
+    /* エディタ上部ツールバー */
+    .editor-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      background: var(--surface-sub);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      z-index: 25;
+    }
+    .tool-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 6px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .tool-chip.active {
+      background: var(--ink);
+      color: var(--surface);
+      border-color: var(--ink);
+    }
+
+    /* 画像操作サブバー */
+    .img-toolbar {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      background: #222222;
+      color: #ffffff;
+      font-size: 12px;
+      overflow-x: auto;
+      z-index: 25;
+    }
+    .img-toolbar.active {
+      display: flex;
+    }
+    .img-toolbar button {
+      background: #3a3a3a;
+      color: #ffffff;
+      border: 1px solid #555555;
+      padding: 4px 8px;
+      border-radius: 5px;
+      font-size: 11px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .img-toolbar button.active {
+      background: #ffffff;
+      color: #111111;
+      border-color: #ffffff;
+      font-weight: 700;
+    }
+    .img-toolbar button.stack-ready {
+      background: #ffffff;
+      color: #111111;
+      font-weight: 700;
+    }
+
+    /* 紙面スクロール＆重ね合わせキャンバス */
+    .paper-scroll {
+      flex: 1;
+      overflow-y: auto;
+      background: var(--surface);
+      position: relative;
+      -webkit-overflow-scrolling: touch;
+    }
+    .paper-sheet {
+      position: relative;
+      min-height: 100%;
+      padding: 12px 14px 180px;
+    }
+    #note-title {
+      width: 100%;
+      border: none;
+      outline: none;
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--ink);
+      background: transparent;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      z-index: 5;
+      user-select: text;
+    }
+    .wiki-tag-hint {
+      font-size: 11px;
+      color: var(--ink-sub);
+      margin-bottom: 8px;
+      display: none;
+    }
+
+    /* 文章レイヤー */
+    #note-body {
+      position: relative;
+      z-index: 2;
+      min-height: 360px;
+      font-size: 16px;
+      line-height: 1.8;
+      color: var(--ink);
+      outline: none;
+      word-break: break-word;
+      user-select: text;
+    }
+    #note-body:empty::before {
+      content: attr(data-placeholder);
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+    /* 辞典リンク（モノトーン表現） */
+    .wiki-link {
+      background: var(--surface-sub);
+      border-bottom: 1.5px solid var(--ink);
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* 手描きレイヤー（文字の下・文字の上） */
+    .draw-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #canvas-under { z-index: 1; }
+    #canvas-over { z-index: 3; }
+
+    /* ポインターカーソル（中心が透けて見える小さな丸 ○） */
+    #draw-pointer {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 1.5px solid #111111;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.9);
+      background: transparent;
+      pointer-events: none;
+      z-index: 20;
+      display: none;
+    }
+    #draw-pointer.drawing {
+      border-width: 2px;
+      box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.95);
+    }
+
+    /* 画像＆写真集オブジェクト */
+    .note-media {
+      position: absolute;
+      border: 1px solid transparent;
+      touch-action: none;
+      cursor: move;
+      background: var(--surface);
+    }
+    .note-media.selected {
+      border: 1.5px dashed var(--ink);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+    .note-media.wrap-mode {
+      position: relative;
+      float: left;
+      margin: 4px 12px 8px 0;
+      left: auto !important;
+      top: auto !important;
+    }
+    .note-media img {
+      width: 100%;
+      height: auto;
+      display: block;
+      pointer-events: none;
+      border-radius: 4px;
+    }
+    /* 写真集スタック表現 */
+    .note-media.is-album::before,
+    .note-media.is-album::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--surface);
+      border: 1px solid #999999;
+      border-radius: 4px;
+      z-index: -1;
+    }
+    .note-media.is-album::before {
+      transform: translate(4px, 4px) rotate(2deg);
+    }
+    .note-media.is-album::after {
+      transform: translate(-3px, 5px) rotate(-2deg);
+    }
+    .album-badge {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      background: rgba(17, 17, 17, 0.85);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 10px;
+      pointer-events: none;
+    }
+    .resize-handle {
+      display: none;
+      position: absolute;
+      right: -8px;
+      bottom: -8px;
+      width: 22px;
+      height: 22px;
+      background: var(--ink);
+      color: var(--surface);
+      border-radius: 50%;
+      font-size: 11px;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+    .note-media.selected .resize-handle {
+      display: flex;
+    }
+
+    /* 下部トラックパッド手描きコントローラー */
+    .draw-controller {
+      display: none;
+      flex-direction: column;
+      background: var(--surface-sub);
+      border-top: 1.5px solid var(--ink);
+      padding: 6px 8px calc(env(safe-area-inset-bottom) + 6px);
+      z-index: 35;
+      touch-action: none;
+    }
+    .draw-controller.active {
+      display: flex;
+    }
+    .draw-settings {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 6px;
+    }
+    .seg-group {
+      display: flex;
+      border: 1px solid var(--ink);
+      border-radius: 5px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .seg-btn {
+      border: none;
+      background: none;
+      padding: 3px 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink);
+      border-right: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .seg-btn:last-child { border-right: none; }
+    .seg-btn.active {
+      background: var(--ink);
+      color: var(--surface);
+    }
+    .color-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid var(--surface);
+      box-shadow: 0 0 0 1px #999;
+      cursor: pointer;
+    }
+    .color-dot.active {
+      box-shadow: 0 0 0 2px var(--ink);
+      transform: scale(1.1);
+    }
+
+    /* 本格描画モードパネル */
+    .pro-draw-panel {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      margin-bottom: 6px;
+    }
+    .pro-draw-panel.active {
+      display: flex;
+    }
+    .pro-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .pro-color-section {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .palette-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 3px;
+      align-content: center;
+    }
+    .pal-swatch {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 4px;
+      border: 1px solid rgba(0,0,0,0.2);
+      cursor: pointer;
+    }
+    .pal-swatch.active {
+      outline: 2px solid var(--ink);
+      outline-offset: 1px;
+      transform: scale(1.08);
+      z-index: 2;
+    }
+    .mixing-box {
+      width: 112px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    #mixing-palette {
+      width: 112px;
+      height: 62px;
+      border: 1px solid #999999;
+      border-radius: 6px;
+      background: #ffffff;
+      touch-action: none;
+      cursor: crosshair;
+    }
+    .mix-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3px;
+    }
+    .current-color-chip {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1.5px solid var(--ink);
+      flex-shrink: 0;
+    }
+    .mini-btn {
+      background: var(--surface-sub);
+      border: 1px solid #bbb;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 5px;
+      color: var(--ink);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .mini-btn.active {
+      background: var(--ink);
+      color: var(--surface);
+      border-color: var(--ink);
+    }
+
+    .pad-row {
+      display: flex;
+      gap: 8px;
+      height: 118px;
+    }
+    .hold-draw-btn {
+      width: 108px;
+      background: var(--surface);
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      touch-action: none;
+    }
+    .hold-draw-btn.pressing {
+      background: var(--ink);
+      color: var(--surface);
+    }
+    .trackpad {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid #999999;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-muted);
+      font-size: 12px;
+      touch-action: none;
+      position: relative;
+      text-align: center;
+      padding: 0 8px;
+    }
+
+    /* モーダル（写真集ビューア・Geminiメニュー） */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.active {
+      display: flex;
+    }
+    .modal-box {
+      background: var(--surface);
+      color: var(--ink);
+      width: 100%;
+      max-width: 420px;
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .album-viewer-img {
+      width: 100%;
+      max-height: 52dvh;
+      object-fit: contain;
+      background: var(--bg);
+      border-radius: 8px;
+    }
+    .album-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .gemini-option {
+      width: 100%;
+      text-align: left;
+      padding: 11px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .gemini-option:active {
+      background: var(--surface-sub);
+    }
+    .gemini-confirm-area {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .gemini-confirm-area.active {
+      display: flex;
+    }
+    .gemini-status-msg {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--surface-sub);
+      padding: 8px 10px;
+      border-radius: 6px;
+      line-height: 1.5;
+    }
+    #gemini-preview-text {
+      width: 100%;
+      height: 110px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px;
+      font-size: 13px;
+      color: var(--ink);
+      background: var(--bg);
+      resize: none;
+      user-select: text;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 一覧・カレンダー・辞典の共通ヘッダー -->
+  <header id="main-header">
+    <h1 id="header-title">ノート一覧</h1>
+    <button class="btn btn-primary" id="header-new-btn">＋ 新規</button>
+  </header>
+
+  <!-- スリム化したエディタ専用ヘッダー -->
+  <header id="editor-header" style="display:none;">
+    <button class="btn" id="back-btn">＜ 戻る</button>
+    <span id="editor-badge" style="font-size:11px;color:#666;font-weight:600;">ノート</span>
+    <button class="btn btn-muted" id="delete-btn">削除</button>
+  </header>
+
+  <div class="main-area">
+    <!-- 1. ノート一覧画面 -->
+    <div id="view-notes" class="view active">
+      <div class="search-box">
+        <input type="search" id="search-notes" placeholder="ノートを検索...">
+      </div>
+      <div class="list-scroll" id="notes-list"></div>
+    </div>
+
+    <!-- 2. カレンダー日記画面 -->
+    <div id="view-calendar" class="view">
+      <div class="cal-header">
+        <button class="btn" id="cal-prev">＜</button>
+        <span class="cal-month" id="cal-month-label"></span>
+        <button class="btn" id="cal-next">＞</button>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+      <div class="cal-day-bar">
+        <span class="cal-day-label" id="cal-selected-label"></span>
+        <button class="btn btn-outline" id="cal-new-diary-btn" style="font-size:12px;padding:4px 10px;">＋ この日の日記</button>
+      </div>
+      <div class="list-scroll" id="diary-list"></div>
+    </div>
+
+    <!-- 3. 辞典一覧画面 -->
+    <div id="view-wiki" class="view">
+      <div class="search-box">
+        <input type="search" id="search-wiki" placeholder="辞典の言葉を検索...">
+      </div>
+      <div class="list-scroll" id="wiki-list"></div>
+    </div>
+
+    <!-- 4. 編集画面（ノート・日記・辞典共通） -->
+    <div id="view-editor" class="view">
+      <div class="editor-toolbar">
+        <button class="tool-chip" id="tool-wiki">＋ 辞典リンク</button>
+        <button class="tool-chip" id="tool-draw">ペン手描き</button>
+        <button class="tool-chip" id="tool-img">＋ 画像</button>
+        <button class="tool-chip" id="tool-gemini">Geminiへ</button>
+        <input type="file" id="img-file-input" accept="image/*" multiple style="display:none;">
+      </div>
+
+      <!-- 画像選択時の操作バー（同じボタンをもう一度押すと解除） -->
+      <div class="img-toolbar" id="img-toolbar">
+        <button id="img-mode-over">文字の上</button>
+        <button id="img-mode-under">文字の下</button>
+        <button id="img-mode-wrap">文字を避ける</button>
+        <button id="img-stack-btn" style="display:none;">📚 重ねて写真集にする</button>
+        <button id="img-album-open-btn" style="display:none;">📖 写真集を開く</button>
+        <button id="img-del-btn" style="color:#ff8a80;">画像削除</button>
+      </div>
+
+      <div class="paper-scroll" id="paper-scroll">
+        <div class="paper-sheet" id="paper-sheet">
+          <div class="wiki-tag-hint" id="wiki-tag-hint">📖 辞典ページ（この中の言葉もさらに辞典リンクにできます）</div>
+          <input type="text" id="note-title" placeholder="タイトル">
+          <canvas id="canvas-under" class="draw-canvas"></canvas>
+          <div id="note-body" contenteditable="true" data-placeholder="ここに文章を入力...（単語を選択して上の「＋辞典リンク」で解説を作成できます）"></div>
+          <canvas id="canvas-over" class="draw-canvas"></canvas>
+          <div id="media-layer"></div>
+          <div id="draw-pointer"></div>
+        </div>
+      </div>
+
+      <!-- 下部トラックパッド手描きコントローラー -->
+      <div class="draw-controller" id="draw-controller">
+        <!-- 通常バー -->
+        <div class="draw-settings">
+          <div class="seg-group">
+            <button class="seg-btn active" data-layer="over">文字の上</button>
+            <button class="seg-btn" data-layer="under">文字の下</button>
+          </div>
+          <div id="simple-colors" style="display:flex;gap:4px;align-items:center;">
+            <span class="color-dot active" data-color="#111111" style="background:#111111;"></span>
+            <span class="color-dot" data-color="#888888" style="background:#888888;"></span>
+            <span class="color-dot" data-color="#d93025" style="background:#d93025;"></span>
+            <span class="color-dot" data-color="#1a73e8" style="background:#1a73e8;"></span>
+            <span class="color-dot" data-color="#fbbc04" style="background:#fbbc04;"></span>
+          </div>
+          <div class="seg-group">
+            <button class="seg-btn" data-size="1">極細</button>
+            <button class="seg-btn active" data-size="2.5">細</button>
+            <button class="seg-btn" data-size="5">中</button>
+            <button class="seg-btn" data-size="9">普通</button>
+            <button class="seg-btn" data-size="16">太</button>
+          </div>
+          <button class="seg-btn" id="btn-eraser" style="border:1px solid #999;border-radius:5px;background:#fff;">消しゴム</button>
+          <button class="seg-btn" id="btn-undo" style="border:1px solid #999;border-radius:5px;background:#fff;">戻る</button>
+          <button class="seg-btn" id="btn-pro-mode" style="border:1px solid #111;border-radius:5px;background:#fff;margin-left:auto;">🎨 本格モード</button>
+        </div>
+
+        <!-- 本格描画モードパネル（切り替え式） -->
+        <div class="pro-draw-panel" id="pro-draw-panel">
+          <div class="pro-row">
+            <div class="seg-group">
+              <button class="seg-btn active" data-brush="pen">ペン</button>
+              <button class="seg-btn" data-brush="pencil">鉛筆</button>
+              <button class="seg-btn" data-brush="watercolor">水彩</button>
+              <button class="seg-btn" data-brush="oil">油絵</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:4px;font-size:11px;font-weight:600;">
+              <span>濃さ</span>
+              <input type="range" id="opacity-slider" min="15" max="100" value="100" style="width:74px;accent-color:#111;">
+              <span id="opacity-val" style="width:30px;text-align:right;">100%</span>
+            </div>
+            <button class="mini-btn" id="btn-eyedropper">💧 スポイト</button>
+          </div>
+
+          <div class="pro-color-section">
+            <!-- 36色カラーパレット -->
+            <div class="palette-grid" id="palette-grid"></div>
+            <!-- 油絵風混色皿＆自由ピッカー -->
+            <div class="mixing-box">
+              <canvas id="mixing-palette" width="112" height="62" title="指でなぞって混色"></canvas>
+              <div class="mix-actions">
+                <div class="current-color-chip" id="current-color-chip" style="background:#111111;"></div>
+                <label class="mini-btn" style="display:inline-flex;align-items:center;gap:2px;">
+                  自由色<input type="color" id="free-color-picker" value="#111111" style="width:0;height:0;opacity:0;position:absolute;">
+                </label>
+                <button class="mini-btn" id="btn-clear-mix">皿を洗う</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pad-row">
+          <button class="hold-draw-btn" id="hold-draw-btn">
+            <span id="hold-btn-icon" style="font-size:18px;">✎</span>
+            <span id="hold-btn-text">押して描く</span>
+          </button>
+          <div class="trackpad" id="trackpad">ここを指で滑らせて上の「○」を移動</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 下部タブ -->
+  <nav class="tab-bar" id="tab-bar">
+    <button class="tab-btn active" data-tab="notes">
+      <span class="tab-icon">≡</span>
+      <span>ノート</span>
+    </button>
+    <button class="tab-btn" data-tab="calendar">
+      <span class="tab-icon">▦</span>
+      <span>カレンダー</span>
+    </button>
+    <button class="tab-btn" data-tab="wiki">
+      <span class="tab-icon">📖</span>
+      <span>辞典</span>
+    </button>
+  </nav>
+
+  <!-- 写真集ビューアモーダル -->
+  <div class="modal-backdrop" id="album-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span id="album-modal-title">写真集 (1 / 1)</span>
+        <button class="btn" id="album-close-btn">閉じる</button>
+      </div>
+      <img id="album-viewer-img" class="album-viewer-img" src="" alt="">
+      <div class="album-nav">
+        <button class="btn btn-outline" id="album-prev-btn">＜ 前の写真</button>
+        <button class="btn btn-outline" id="album-next-btn">次の写真 ＞</button>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;border-top:1px solid #eee;padding-top:8px;">
+        <button class="btn" id="album-unstack-btn" style="font-size:12px;">束を解除してバラす</button>
+        <button class="btn btn-muted" id="album-remove-one-btn" style="font-size:12px;">この1枚を削除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gemini連携モーダル（コピー完了＆確認枠つき） -->
+  <div class="modal-backdrop" id="gemini-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span>Geminiに送る</span>
+        <button class="btn" id="gemini-close-btn">閉じる</button>
+      </div>
+      <div id="gemini-select-step" style="display:flex;flex-direction:column;gap:8px;">
+        <button class="gemini-option" data-prompt="">そのままメモの文章を送る</button>
+        <button class="gemini-option" data-prompt="以下のメモの内容を分かりやすく整理・要約してください。">要約・整理してもらう</button>
+        <button class="gemini-option" data-prompt="以下のメモをもとに、新しいアイデアや続きの展開を提案してください。">アイデアを広げてもらう</button>
+      </div>
+      <div id="gemini-confirm-area" class="gemini-confirm-area">
+        <div class="gemini-status-msg" id="gemini-status-msg">✓ 文章をコピーしました！下のボタンでGeminiを開き、入力欄に「ペースト」してください。</div>
+        <textarea id="gemini-preview-text" readonly></textarea>
+        <div style="display:flex;gap:8px;justify-content:space-between;">
+          <button class="btn btn-outline" id="gemini-recopy-btn">もう一度コピー</button>
+          <a href="https://gemini.google.com/app" target="_blank" rel="noopener" class="btn btn-primary" id="gemini-open-link" style="text-decoration:none;display:inline-flex;align-items:center;">Geminiを開く ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "mono_wiki_note_v1";
+    let store = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"items":[]}');
+
+    let currentTab = "notes";
+    let navStack = [];
+    let currentItemId = null;
+    let savedRange = null;
+
+    // カレンダー状態
+    const now = new Date();
+    let calYear = now.getFullYear();
+    let calMonth = now.getMonth();
+    let selectedDateStr = formatDateKey(now);
+
+    // 手描き状態
+    let drawMode = false;
+    let proMode = false;
+    let drawLayer = "over";
+    let drawBrush = "pen";
+    let drawColor = "#111111";
+    let drawSize = 2.5;
+    let drawOpacity = 1.0;
+    let isEraser = false;
+    let isEyedropper = false;
+    let isPressingDraw = false;
+    let pointerX = 160;
+    let pointerY = 180;
+    let activeStroke = null;
+
+    // 36色カラーパレット
+    const PALETTE_36 = [
+      "#111111", "#444444", "#777777", "#aaaaaa", "#d8d8d8", "#ffffff", "#f5e6d3", "#e6c3a5", "#c68642",
+      "#8d5524", "#5c3317", "#b71c1c", "#e53935", "#ff7043", "#ffb74d", "#ffd54f", "#fff176", "#dce775",
+      "#81c784", "#388e3c", "#1b5e20", "#4db6ac", "#00838f", "#4fc3f7", "#1976d2", "#0d47a1", "#5c6bc0",
+      "#7e57c2", "#4a148c", "#ab47bc", "#f06292", "#ad1457", "#f8bbd0", "#cfd8dc", "#90a4ae", "#455a64"
+    ];
+
+    // 画像・写真集状態
+    let selectedMediaId = null;
+    let overlapTargetId = null;
+    let viewingAlbumMediaId = null;
+    let viewingAlbumIndex = 0;
+
+    function saveStore() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+      } catch (e) {
+        alert("保存容量の上限に近づいています。不要な画像を削除してください。");
+      }
+    }
+
+    function formatDateKey(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatShortTime(ts) {
+      const d = new Date(ts);
+      return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    }
+
+    function getCurrentItem() {
+      return store.items.find(x => x.id === currentItemId);
+    }
+
+    function stripHtml(html) {
+      const tmp = document.createElement("div");
+      tmp.innerHTML = html || "";
+      return tmp.textContent || tmp.innerText || "";
+    }
+
+    // タブ切り替え
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentTab = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+        document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+        document.getElementById(`view-${currentTab}`).classList.add("active");
+
+        const titleEl = document.getElementById("header-title");
+        const newBtn = document.getElementById("header-new-btn");
+        if (currentTab === "notes") {
+          titleEl.textContent = "ノート一覧";
+          newBtn.style.display = "block";
+          renderNotesList();
+        } else if (currentTab === "calendar") {
+          titleEl.textContent = "カレンダー日記";
+          newBtn.style.display = "none";
+          renderCalendar();
+        } else if (currentTab === "wiki") {
+          titleEl.textContent = "辞典一覧";
+          newBtn.style.display = "block";
+          renderWikiList();
+        }
+      });
+    });
+
+    // 新規作成ボタン（ノート / 辞典）
+    document.getElementById("header-new-btn").addEventListener("click", () => {
+      const type = currentTab === "wiki" ? "wiki" : "note";
+      const item = createNewItem(type);
+      openItem(item.id, true);
+    });
+
+    function createNewItem(type, title = "", dateStr = null) {
+      const item = {
+        id: "id_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        type,
+        dateStr,
+        title,
+        bodyHtml: "",
+        strokes: [],
+        media: [],
+        updatedAt: Date.now()
+      };
+      store.items.push(item);
+      saveStore();
+      return item;
+    }
+
+    // ノート一覧描画
+    function renderNotesList() {
+      const q = document.getElementById("search-notes").value.trim().toLowerCase();
+      const list = store.items
+        .filter(x => x.type === "note")
+        .filter(x => x.title.toLowerCase().includes(q) || stripHtml(x.bodyHtml).toLowerCase().includes(q))
+        .sort((a, b) => b.updatedAt - a.updatedAt);
+
+      const el = document.getElementById("notes-list");
+      if (!list.length) {
+        el.innerHTML = `<div class="empty-msg">ノートがありません<br>右上の「＋ 新規」から作成できます</div>`;
+        return;
+      }
+      el.innerHTML = list.map(n => `
+        <div class="card-item" data-id="${n.id}">
+          <div class="card-title">${escapeHtml(n.title || "無題のノート")}</div>
+          <div class="card-meta">
+            <span>${formatShortTime(n.updatedAt)}</span>
+            <span class="card-preview">${escapeHtml(stripHtml(n.bodyHtml).replace(/\n/g, " ") || "内容なし")}</span>
+          </div>
+        </div>
+      `).join("");
+      el.querySelectorAll(".card-item").forEach(c => c.addEventListener("click", () => openItem(c.dataset.id, true)));
+    }
+    document.getElementById("search-notes").addEventListener("input", renderNotesList);
+
+    // 辞典一覧描画
+    function renderWikiList() {
+      const q = document.getElementById("search-wiki").value.trim().toLowerCase();
+      const list = store.items
+        .filter(x => x.type === "wiki")
+        .filter(x => x.title.toLowerCase().includes(q) || stripHtml(x.bodyHtml).toLowerCase().includes(q))
+        .sort((a, b) => a.title.localeCompare(b.title, "ja"));
+
+      const el = document.getElementById("wiki-list");
+      if (!list.length) {
+        el.innerHTML = `<div class="empty-msg">辞典の言葉がまだありません<br>ノート内で単語を選択して「＋ 辞典リンク」を押すと登録されます</div>`;
+        return;
+      }
+      el.innerHTML = list.map(n => `
+        <div class="card-item" data-id="${n.id}">
+          <div class="card-title"><span class="badge">辞典</span>${escapeHtml(n.title || "無題の項目")}</div>
+          <div class="card-meta">
+            <span class="card-preview">${escapeHtml(stripHtml(n.bodyHtml).replace(/\n/g, " ") || "解説未入力")}</span>
+          </div>
+        </div>
+      `).join("");
+      el.querySelectorAll(".card-item").forEach(c => c.addEventListener("click", () => openItem(c.dataset.id, true)));
+    }
+    document.getElementById("search-wiki").addEventListener("input", renderWikiList);
+
+    // カレンダー描画
+    function renderCalendar() {
+      document.getElementById("cal-month-label").textContent = `${calYear}年 ${calMonth + 1}月`;
+      const grid = document.getElementById("cal-grid");
+      const dows = ["日", "月", "火", "水", "木", "金", "土"];
+      let html = dows.map(d => `<div class="cal-dow">${d}</div>`).join("");
+
+      const firstDay = new Date(calYear, calMonth, 1).getDay();
+      const lastDate = new Date(calYear, calMonth + 1, 0).getDate();
+      const todayStr = formatDateKey(new Date());
+
+      const diaryDates = new Set(store.items.filter(x => x.type === "diary" && x.dateStr).map(x => x.dateStr));
+
+      for (let i = 0; i < firstDay; i++) {
+        html += `<div class="cal-day other-month"></div>`;
+      }
+      for (let d = 1; d <= lastDate; d++) {
+        const dateObj = new Date(calYear, calMonth, d);
+        const key = formatDateKey(dateObj);
+        const cls = [
+          "cal-day",
+          key === todayStr ? "today" : "",
+          key === selectedDateStr ? "selected" : ""
+        ].join(" ");
+        const dot = diaryDates.has(key) ? `<div class="cal-dot"></div>` : "";
+        html += `<div class="${cls}" data-date="${key}"><span>${d}</span>${dot}</div>`;
+      }
+      grid.innerHTML = html;
+
+      grid.querySelectorAll(".cal-day[data-date]").forEach(el => {
+        el.addEventListener("click", () => {
+          selectedDateStr = el.dataset.date;
+          renderCalendar();
+        });
+      });
+
+      renderDiaryListForDate();
+    }
+
+    function renderDiaryListForDate() {
+      const [y, m, d] = selectedDateStr.split("-");
+      document.getElementById("cal-selected-label").textContent = `${Number(m)}月${Number(d)}日の日記`;
+      const list = store.items
+        .filter(x => x.type === "diary" && x.dateStr === selectedDateStr)
+        .sort((a, b) => b.updatedAt - a.updatedAt);
+
+      const el = document.getElementById("diary-list");
+      if (!list.length) {
+        el.innerHTML = `<div class="empty-msg" style="margin-top:24px;">この日の日記はまだありません<br>「＋ この日の日記」から複数書けます</div>`;
+        return;
+      }
+      el.innerHTML = list.map(n => `
+        <div class="card-item" data-id="${n.id}">
+          <div class="card-title">${escapeHtml(n.title || "無題の日記")}</div>
+          <div class="card-meta">
+            <span>${formatShortTime(n.updatedAt)}</span>
+            <span class="card-preview">${escapeHtml(stripHtml(n.bodyHtml).replace(/\n/g, " ") || "内容なし")}</span>
+          </div>
+        </div>
+      `).join("");
+      el.querySelectorAll(".card-item").forEach(c => c.addEventListener("click", () => openItem(c.dataset.id, true)));
+    }
+
+    document.getElementById("cal-prev").addEventListener("click", () => {
+      calMonth--;
+      if (calMonth < 0) { calMonth = 11; calYear--; }
+      renderCalendar();
+    });
+    document.getElementById("cal-next").addEventListener("click", () => {
+      calMonth++;
+      if (calMonth > 11) { calMonth = 0; calYear++; }
+      renderCalendar();
+    });
+    document.getElementById("cal-new-diary-btn").addEventListener("click", () => {
+      const item = createNewItem("diary", "", selectedDateStr);
+      openItem(item.id, true);
+    });
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    // エディタを開く
+    function openItem(id, resetStack = false) {
+      if (resetStack) {
+        navStack = [];
+      } else if (currentItemId && currentItemId !== id) {
+        saveEditorContent();
+        navStack.push(currentItemId);
+      }
+      currentItemId = id;
+      const item = getCurrentItem();
+      if (!item) return;
+
+      document.getElementById("main-header").style.display = "none";
+      document.getElementById("editor-header").style.display = "flex";
+      document.getElementById("tab-bar").style.display = "none";
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById("view-editor").classList.add("active");
+
+      document.getElementById("wiki-tag-hint").style.display = item.type === "wiki" ? "block" : "none";
+      document.getElementById("note-title").value = item.title || "";
+      document.getElementById("note-body").innerHTML = item.bodyHtml || "";
+      document.getElementById("editor-badge").textContent = item.type === "wiki" ? "辞典ページ" : (item.type === "diary" ? `${item.dateStr} 日記` : "ノート");
+
+      setDrawMode(false);
+      selectMedia(null);
+      renderMediaLayer();
+      requestAnimationFrame(() => {
+        resizeAndRedrawCanvases();
+      });
+    }
+
+    function saveEditorContent() {
+      const item = getCurrentItem();
+      if (!item) return;
+      item.title = document.getElementById("note-title").value;
+      item.bodyHtml = document.getElementById("note-body").innerHTML;
+      item.updatedAt = Date.now();
+      saveStore();
+    }
+
+    // 戻るボタン
+    document.getElementById("back-btn").addEventListener("click", () => {
+      saveEditorContent();
+      const item = getCurrentItem();
+      if (item && !item.title.trim() && !stripHtml(item.bodyHtml).trim() && (!item.strokes || !item.strokes.length) && (!item.media || !item.media.length)) {
+        store.items = store.items.filter(x => x.id !== item.id);
+        saveStore();
+      }
+
+      if (navStack.length > 0) {
+        const prevId = navStack.pop();
+        currentItemId = null;
+        openItem(prevId, false);
+        return;
+      }
+
+      currentItemId = null;
+      setDrawMode(false);
+      document.getElementById("editor-header").style.display = "none";
+      document.getElementById("main-header").style.display = "flex";
+      document.getElementById("tab-bar").style.display = "flex";
+      document.querySelector(`.tab-btn[data-tab="${currentTab}"]`).click();
+    });
+
+    // 削除ボタン
+    document.getElementById("delete-btn").addEventListener("click", () => {
+      if (!confirm("このページを削除しますか？")) return;
+      store.items = store.items.filter(x => x.id !== currentItemId);
+      saveStore();
+      currentItemId = null;
+      navStack = [];
+      document.getElementById("editor-header").style.display = "none";
+      document.getElementById("main-header").style.display = "flex";
+      document.getElementById("tab-bar").style.display = "flex";
+      document.querySelector(`.tab-btn[data-tab="${currentTab}"]`).click();
+    });
+
+    // 入力時の自動保存とキャンバス高さ同期
+    document.getElementById("note-title").addEventListener("input", saveEditorContent);
+    document.getElementById("note-body").addEventListener("input", () => {
+      saveEditorContent();
+      resizeAndRedrawCanvases();
+    });
+
+    // 選択範囲の記録（iOS Safari対策）
+    document.addEventListener("selectionchange", () => {
+      const sel = window.getSelection();
+      const bodyEl = document.getElementById("note-body");
+      if (sel && sel.rangeCount > 0 && bodyEl.contains(sel.anchorNode)) {
+        const r = sel.getRangeAt(0);
+        if (!r.collapsed) {
+          savedRange = r.cloneRange();
+        }
+      }
+    });
+
+    // ① 辞典リンク作成・ジャンプ
+    document.getElementById("tool-wiki").addEventListener("click", () => {
+      const bodyEl = document.getElementById("note-body");
+      let range = null;
+      const sel = window.getSelection();
+      if (sel && sel.rangeCount > 0 && bodyEl.contains(sel.anchorNode) && !sel.getRangeAt(0).collapsed) {
+        range = sel.getRangeAt(0);
+      } else if (savedRange) {
+        range = savedRange;
+      }
+
+      if (!range || !range.toString().trim()) {
+        alert("先に文章の中の単語や言葉を指でなぞって選択してください。");
+        return;
+      }
+
+      const word = range.toString().trim();
+      let wikiItem = store.items.find(x => x.type === "wiki" && x.title === word);
+      if (!wikiItem) {
+        wikiItem = createNewItem("wiki", word);
+      }
+
+      const span = document.createElement("span");
+      span.className = "wiki-link";
+      span.dataset.wikiId = wikiItem.id;
+      span.textContent = word;
+
+      range.deleteContents();
+      range.insertNode(span);
+      const space = document.createTextNode("\u00A0");
+      span.after(space);
+
+      savedRange = null;
+      saveEditorContent();
+      openItem(wikiItem.id, false);
+    });
+
+    // 本文内の辞典リンクタップ
+    document.getElementById("note-body").addEventListener("click", (e) => {
+      if (drawMode) return;
+      const link = e.target.closest(".wiki-link");
+      if (link && link.dataset.wikiId) {
+        e.preventDefault();
+        const target = store.items.find(x => x.id === link.dataset.wikiId);
+        if (target) {
+          openItem(target.id, false);
+        } else {
+          alert("リンク先の辞典ページが削除されています。");
+        }
+      }
+    });
+
+    // ② トラックパッド式・ポインター手描き＆本格描画モード
+    function initProPaletteUI() {
+      const grid = document.getElementById("palette-grid");
+      grid.innerHTML = PALETTE_36.map(hex =>
+        `<div class="pal-swatch" data-color="${hex}" style="background:${hex};"></div>`
+      ).join("");
+
+      grid.querySelectorAll(".pal-swatch").forEach(sw => {
+        sw.addEventListener("click", () => {
+          setActiveColor(sw.dataset.color);
+        });
+      });
+
+      // 混色皿キャンバス初期化
+      const mixCanvas = document.getElementById("mixing-palette");
+      const mctx = mixCanvas.getContext("2d", { willReadFrequently: true });
+      mctx.fillStyle = "#ffffff";
+      mctx.fillRect(0, 0, mixCanvas.width, mixCanvas.height);
+
+      let isMixing = false;
+      let lastMixPos = null;
+
+      function getMixCoords(clientX, clientY) {
+        const rect = mixCanvas.getBoundingClientRect();
+        return {
+          x: (clientX - rect.left) * (mixCanvas.width / rect.width),
+          y: (clientY - rect.top) * (mixCanvas.height / rect.height)
+        };
+      }
+
+      function mixPaintAt(x, y) {
+        const cx = Math.max(4, Math.min(mixCanvas.width - 5, Math.round(x)));
+        const cy = Math.max(4, Math.min(mixCanvas.height - 5, Math.round(y)));
+
+        // 周囲の絵の具の色を読み取って現在のペン色とブレンド
+        const imgData = mctx.getImageData(cx - 4, cy - 4, 9, 9).data;
+        let rSum = 0, gSum = 0, bSum = 0, count = 0;
+        for (let i = 0; i < imgData.length; i += 4) {
+          rSum += imgData[i];
+          gSum += imgData[i + 1];
+          bSum += imgData[i + 2];
+          count++;
+        }
+        const bgR = rSum / count;
+        const bgG = gSum / count;
+        const bgB = bSum / count;
+
+        const cur = hexToRgb(drawColor);
+        // 皿が白に近い場合は新しい絵の具を濃く出し、すでに色がある場合は滑らかに混色
+        const isCleanWhite = (bgR > 248 && bgG > 248 && bgB > 248);
+        const ratio = isCleanWhite ? 0.85 : 0.35;
+        const mixR = Math.round(bgR * (1 - ratio) + cur.r * ratio);
+        const mixG = Math.round(bgG * (1 - ratio) + cur.g * ratio);
+        const mixB = Math.round(bgB * (1 - ratio) + cur.b * ratio);
+        const mixedHex = rgbToHex(mixR, mixG, mixB);
+
+        mctx.save();
+        mctx.beginPath();
+        mctx.arc(cx, cy, 8, 0, Math.PI * 2);
+        mctx.fillStyle = mixedHex;
+        mctx.fill();
+        mctx.restore();
+
+        setActiveColor(mixedHex, true);
+      }
+
+      mixCanvas.addEventListener("touchstart", (e) => {
+        e.preventDefault();
+        isMixing = true;
+        const t = e.touches[0];
+        const p = getMixCoords(t.clientX, t.clientY);
+        lastMixPos = p;
+        mixPaintAt(p.x, p.y);
+      }, { passive: false });
+
+      mixCanvas.addEventListener("touchmove", (e) => {
+        e.preventDefault();
+        if (!isMixing) return;
+        const t = e.touches[0];
+        const p = getMixCoords(t.clientX, t.clientY);
+        if (lastMixPos) {
+          const steps = Math.max(1, Math.hypot(p.x - lastMixPos.x, p.y - lastMixPos.y) / 3);
+          for (let s = 1; s <= steps; s++) {
+            const ix = lastMixPos.x + (p.x - lastMixPos.x) * (s / steps);
+            const iy = lastMixPos.y + (p.y - lastMixPos.y) * (s / steps);
+            mixPaintAt(ix, iy);
+          }
+        }
+        lastMixPos = p;
+      }, { passive: false });
+
+      mixCanvas.addEventListener("touchend", () => { isMixing = false; lastMixPos = null; });
+      mixCanvas.addEventListener("mousedown", (e) => {
+        isMixing = true;
+        const p = getMixCoords(e.clientX, e.clientY);
+        mixPaintAt(p.x, p.y);
+      });
+      mixCanvas.addEventListener("mousemove", (e) => {
+        if (!isMixing) return;
+        const p = getMixCoords(e.clientX, e.clientY);
+        mixPaintAt(p.x, p.y);
+      });
+      window.addEventListener("mouseup", () => { isMixing = false; });
+
+      document.getElementById("btn-clear-mix").addEventListener("click", () => {
+        mctx.fillStyle = "#ffffff";
+        mctx.fillRect(0, 0, mixCanvas.width, mixCanvas.height);
+      });
+    }
+
+    function setActiveColor(hex, fromMix = false) {
+      isEraser = false;
+      setEyedropper(false);
+      document.getElementById("btn-eraser").classList.remove("active");
+      drawColor = hex;
+      document.getElementById("current-color-chip").style.background = hex;
+      document.getElementById("free-color-picker").value = hex;
+
+      document.querySelectorAll(".color-dot").forEach(d => {
+        d.classList.toggle("active", !fromMix && d.dataset.color.toLowerCase() === hex.toLowerCase());
+      });
+      document.querySelectorAll(".pal-swatch").forEach(sw => {
+        sw.classList.toggle("active", !fromMix && sw.dataset.color.toLowerCase() === hex.toLowerCase());
+      });
+    }
+
+    function setEyedropper(on) {
+      isEyedropper = on;
+      document.getElementById("btn-eyedropper").classList.toggle("active", on);
+      document.getElementById("hold-btn-icon").textContent = on ? "💧" : "✎";
+      document.getElementById("hold-btn-text").textContent = on ? "色を拾う" : "押して描く";
+    }
+
+    function pickColorAtPointer() {
+      const cUnder = document.getElementById("canvas-under");
+      const cOver = document.getElementById("canvas-over");
+      const x = Math.max(0, Math.min(cOver.width - 1, Math.round(pointerX)));
+      const y = Math.max(0, Math.min(cOver.height - 1, Math.round(pointerY)));
+
+      const pOver = cOver.getContext("2d").getImageData(x, y, 1, 1).data;
+      if (pOver[3] > 20) {
+        setActiveColor(rgbToHex(pOver[0], pOver[1], pOver[2]));
+        return;
+      }
+      const pUnder = cUnder.getContext("2d").getImageData(x, y, 1, 1).data;
+      if (pUnder[3] > 20) {
+        setActiveColor(rgbToHex(pUnder[0], pUnder[1], pUnder[2]));
+        return;
+      }
+      setActiveColor("#ffffff");
+    }
+
+    function setDrawMode(on) {
+      drawMode = on;
+      if (!on) {
+        trackpadTouchId = null;
+        drawTouchId = null;
+        setEyedropper(false);
+        finishDrawStroke();
+      }
+      document.getElementById("tool-draw").classList.toggle("active", on);
+      document.getElementById("draw-controller").classList.toggle("active", on);
+      document.getElementById("draw-pointer").style.display = on ? "block" : "none";
+      if (on) {
+        selectMedia(null);
+        const scrollEl = document.getElementById("paper-scroll");
+        pointerX = Math.round(scrollEl.clientWidth / 2);
+        pointerY = Math.round(scrollEl.scrollTop + 150);
+        updatePointerPos();
+      }
+    }
+
+    document.getElementById("tool-draw").addEventListener("click", () => setDrawMode(!drawMode));
+
+    function updatePointerPos() {
+      const ptr = document.getElementById("draw-pointer");
+      const diameter = Math.max(10, Math.min(26, Math.round(drawSize + 8)));
+      ptr.style.width = diameter + "px";
+      ptr.style.height = diameter + "px";
+      ptr.style.left = pointerX + "px";
+      ptr.style.top = pointerY + "px";
+    }
+
+    // レイヤー・色・太さ・消しゴム・アンドゥ・本格モード切り替え
+    document.querySelectorAll("[data-layer]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        drawLayer = btn.dataset.layer;
+        document.querySelectorAll("[data-layer]").forEach(b => b.classList.toggle("active", b === btn));
+      });
+    });
+    document.querySelectorAll(".color-dot").forEach(dot => {
+      dot.addEventListener("click", () => setActiveColor(dot.dataset.color));
+    });
+    document.getElementById("free-color-picker").addEventListener("input", (e) => {
+      setActiveColor(e.target.value);
+    });
+    document.querySelectorAll("[data-size]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        drawSize = parseFloat(btn.dataset.size);
+        document.querySelectorAll("[data-size]").forEach(b => b.classList.toggle("active", b === btn));
+        updatePointerPos();
+      });
+    });
+    document.getElementById("btn-eraser").addEventListener("click", (e) => {
+      setEyedropper(false);
+      isEraser = !isEraser;
+      e.target.classList.toggle("active", isEraser);
+    });
+    document.getElementById("btn-undo").addEventListener("click", () => {
+      const item = getCurrentItem();
+      if (!item || !item.strokes || !item.strokes.length) return;
+      item.strokes.pop();
+      saveStore();
+      redrawCanvases();
+    });
+
+    // 本格モード切り替え
+    document.getElementById("btn-pro-mode").addEventListener("click", (e) => {
+      proMode = !proMode;
+      e.target.classList.toggle("active", proMode);
+      document.getElementById("pro-draw-panel").classList.toggle("active", proMode);
+      document.getElementById("simple-colors").style.display = proMode ? "none" : "flex";
+      if (!proMode) {
+        drawBrush = "pen";
+        drawOpacity = 1.0;
+        setEyedropper(false);
+      }
+    });
+
+    document.querySelectorAll("[data-brush]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        isEraser = false;
+        setEyedropper(false);
+        document.getElementById("btn-eraser").classList.remove("active");
+        drawBrush = btn.dataset.brush;
+        document.querySelectorAll("[data-brush]").forEach(b => b.classList.toggle("active", b === btn));
+      });
+    });
+
+    document.getElementById("opacity-slider").addEventListener("input", (e) => {
+      const val = parseInt(e.target.value, 10);
+      drawOpacity = val / 100;
+      document.getElementById("opacity-val").textContent = val + "%";
+    });
+
+    document.getElementById("btn-eyedropper").addEventListener("click", () => {
+      isEraser = false;
+      document.getElementById("btn-eraser").classList.remove("active");
+      setEyedropper(!isEyedropper);
+    });
+
+    // トラックパッド指移動（マルチタッチ対応）
+    const trackpad = document.getElementById("trackpad");
+    let trackpadTouchId = null;
+    let lastTouchX = null;
+    let lastTouchY = null;
+
+    trackpad.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      if (trackpadTouchId !== null) return;
+      const t = e.changedTouches[0];
+      trackpadTouchId = t.identifier;
+      lastTouchX = t.clientX;
+      lastTouchY = t.clientY;
+    }, { passive: false });
+
+    trackpad.addEventListener("touchmove", (e) => {
+      e.preventDefault();
+      if (trackpadTouchId === null) return;
+      const t = Array.from(e.touches).find(touch => touch.identifier === trackpadTouchId);
+      if (!t || lastTouchX === null) return;
+
+      const dx = (t.clientX - lastTouchX) * 1.35;
+      const dy = (t.clientY - lastTouchY) * 1.35;
+      lastTouchX = t.clientX;
+      lastTouchY = t.clientY;
+
+      const sheet = document.getElementById("paper-sheet");
+      pointerX = Math.max(4, Math.min(sheet.clientWidth - 4, pointerX + dx));
+      pointerY = Math.max(4, Math.min(sheet.scrollHeight - 4, pointerY + dy));
+      updatePointerPos();
+
+      const scrollEl = document.getElementById("paper-scroll");
+      const viewTop = scrollEl.scrollTop;
+      const viewBottom = viewTop + scrollEl.clientHeight;
+      if (pointerY > viewBottom - 40) scrollEl.scrollTop += 6;
+      if (pointerY < viewTop + 40) scrollEl.scrollTop -= 6;
+
+      if (isPressingDraw && activeStroke) {
+        activeStroke.points.push({ x: pointerX, y: pointerY });
+        redrawCanvases();
+      }
+    }, { passive: false });
+
+    function endTrackpadTouch(e) {
+      if (trackpadTouchId === null) return;
+      const ended = Array.from(e.changedTouches).some(touch => touch.identifier === trackpadTouchId);
+      if (ended) {
+        trackpadTouchId = null;
+        lastTouchX = null;
+        lastTouchY = null;
+      }
+    }
+    trackpad.addEventListener("touchend", endTrackpadTouch);
+    trackpad.addEventListener("touchcancel", endTrackpadTouch);
+
+    // 描画ボタン（押している間だけ描けるホールド式・マルチタッチ対応）
+    const holdBtn = document.getElementById("hold-draw-btn");
+    let drawTouchId = null;
+
+    function beginDrawStroke() {
+      if (isEyedropper) {
+        pickColorAtPointer();
+        return;
+      }
+      isPressingDraw = true;
+      holdBtn.classList.add("pressing");
+      document.getElementById("draw-pointer").classList.add("drawing");
+
+      const item = getCurrentItem();
+      if (!item) return;
+      if (!item.strokes) item.strokes = [];
+      activeStroke = {
+        layer: drawLayer,
+        brush: proMode ? drawBrush : "pen",
+        color: drawColor,
+        size: isEraser ? drawSize * 2.5 : drawSize,
+        opacity: proMode ? drawOpacity : 1.0,
+        eraser: isEraser,
+        seed: Math.floor(Math.random() * 100000),
+        points: [{ x: pointerX, y: pointerY }]
+      };
+      item.strokes.push(activeStroke);
+      redrawCanvases();
+    }
+
+    function finishDrawStroke() {
+      if (!isPressingDraw) return;
+      isPressingDraw = false;
+      activeStroke = null;
+      holdBtn.classList.remove("pressing");
+      document.getElementById("draw-pointer").classList.remove("drawing");
+      saveStore();
+    }
+
+    holdBtn.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      if (drawTouchId !== null) return;
+      drawTouchId = e.changedTouches[0].identifier;
+      beginDrawStroke();
+    }, { passive: false });
+
+    function endHoldDrawTouch(e) {
+      if (drawTouchId === null) return;
+      const ended = Array.from(e.changedTouches).some(touch => touch.identifier === drawTouchId);
+      if (ended) {
+        drawTouchId = null;
+        finishDrawStroke();
+      }
+    }
+    holdBtn.addEventListener("touchend", endHoldDrawTouch, { passive: false });
+    holdBtn.addEventListener("touchcancel", endHoldDrawTouch, { passive: false });
+
+    holdBtn.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      beginDrawStroke();
+    });
+    window.addEventListener("mouseup", finishDrawStroke);
+
+    function resizeAndRedrawCanvases() {
+      const sheet = document.getElementById("paper-sheet");
+      const w = sheet.clientWidth;
+      const h = Math.max(sheet.scrollHeight, 600);
+      ["canvas-under", "canvas-over"].forEach(id => {
+        const c = document.getElementById(id);
+        c.width = w;
+        c.height = h;
+      });
+      redrawCanvases();
+    }
+
+    function hexToRgb(hex) {
+      const clean = (hex || "#111111").replace("#", "");
+      const num = parseInt(clean.length === 3 ? clean.split("").map(c => c + c).join("") : clean, 16);
+      return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+    }
+
+    function rgbToHex(r, g, b) {
+      return "#" + [r, g, b].map(v => Math.max(0, Math.min(255, v)).toString(16).padStart(2, "0")).join("");
+    }
+
+    function rgbaStr(hex, alpha) {
+      const { r, g, b } = hexToRgb(hex);
+      return `rgba(${r},${g},${b},${alpha})`;
+    }
+
+    function adjustShade(hex, delta) {
+      const { r, g, b } = hexToRgb(hex);
+      return rgbToHex(r + delta, g + delta, b + delta);
+    }
+
+    function pseudoRand(n) {
+      const x = Math.sin(n * 12.9898 + 78.233) * 43758.5453;
+      return x - Math.floor(x);
+    }
+
+    function redrawCanvases() {
+      const cUnder = document.getElementById("canvas-under");
+      const cOver = document.getElementById("canvas-over");
+      const ctxUnder = cUnder.getContext("2d");
+      const ctxOver = cOver.getContext("2d");
+      ctxUnder.clearRect(0, 0, cUnder.width, cUnder.height);
+      ctxOver.clearRect(0, 0, cOver.width, cOver.height);
+
+      const item = getCurrentItem();
+      if (!item || !item.strokes) return;
+
+      for (const s of item.strokes) {
+        if (!s.points || !s.points.length) continue;
+        const ctx = s.layer === "under" ? ctxUnder : ctxOver;
+        renderSingleStroke(ctx, s);
+      }
+    }
+
+    function renderSingleStroke(ctx, s) {
+      const pts = s.points;
+      const alpha = s.opacity !== undefined ? s.opacity : 1.0;
+      const brush = s.brush || "pen";
+      const seed = s.seed || 1;
+
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      if (s.eraser) {
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.strokeStyle = "rgba(0,0,0,1)";
+        ctx.lineWidth = s.size;
+        tracePath(ctx, pts);
+        ctx.stroke();
+        ctx.restore();
+        return;
+      }
+
+      ctx.globalCompositeOperation = "source-over";
+
+      if (brush === "pencil") {
+        // 鉛筆：芯の柔らかい線＋グラファイト粒子散布
+        ctx.strokeStyle = rgbaStr(s.color, alpha * 0.65);
+        ctx.lineWidth = Math.max(0.8, s.size * 0.85);
+        tracePath(ctx, pts);
+        ctx.stroke();
+
+        ctx.fillStyle = rgbaStr(s.color, alpha * 0.42);
+        const spread = Math.max(1.5, s.size * 0.7);
+        for (let i = 0; i < pts.length; i++) {
+          const p = pts[i];
+          const grainCount = Math.min(8, Math.ceil(s.size * 1.4));
+          for (let g = 0; g < grainCount; g++) {
+            const r1 = pseudoRand(seed + i * 17 + g * 31) - 0.5;
+            const r2 = pseudoRand(seed + i * 29 + g * 47) - 0.5;
+            const gx = p.x + r1 * spread * 2;
+            const gy = p.y + r2 * spread * 2;
+            ctx.fillRect(gx, gy, 1.1, 1.1);
+          }
+        }
+      } else if (brush === "watercolor") {
+        // 水彩：外側の淡い滲み＋内側の透明重ね塗り
+        ctx.strokeStyle = rgbaStr(s.color, alpha * 0.14);
+        ctx.lineWidth = s.size * 2.1;
+        tracePath(ctx, pts);
+        ctx.stroke();
+
+        ctx.strokeStyle = rgbaStr(s.color, alpha * 0.22);
+        ctx.lineWidth = s.size * 1.35;
+        tracePath(ctx, pts);
+        ctx.stroke();
+
+        ctx.strokeStyle = rgbaStr(s.color, alpha * 0.30);
+        ctx.lineWidth = s.size * 0.85;
+        tracePath(ctx, pts);
+        ctx.stroke();
+
+        // 水彩の濃淡ムラ
+        ctx.fillStyle = rgbaStr(s.color, alpha * 0.12);
+        for (let i = 0; i < pts.length; i += 3) {
+          const rad = s.size * (0.7 + pseudoRand(seed + i) * 0.7);
+          ctx.beginPath();
+          ctx.arc(pts[i].x, pts[i].y, rad, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (brush === "oil") {
+        // 油絵：厚塗りのベース＋剛毛ブラシの複数毛筋タッチ
+        ctx.strokeStyle = rgbaStr(s.color, alpha * 0.92);
+        ctx.lineWidth = s.size * 1.15;
+        tracePath(ctx, pts);
+        ctx.stroke();
+
+        const bristles = [-0.36, -0.18, 0, 0.18, 0.36];
+        bristles.forEach((ratio, idx) => {
+          const offset = s.size * ratio;
+          const shadeDelta = (idx % 2 === 0) ? 16 : -18;
+          ctx.strokeStyle = rgbaStr(adjustShade(s.color, shadeDelta), alpha * 0.55);
+          ctx.lineWidth = Math.max(0.8, s.size * 0.22);
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x + offset, pts[0].y + offset * 0.6);
+          if (pts.length === 1) {
+            ctx.lineTo(pts[0].x + offset + 0.2, pts[0].y + offset * 0.6);
+          } else {
+            for (let i = 1; i < pts.length; i++) {
+              ctx.lineTo(pts[i].x + offset, pts[i].y + offset * 0.6);
+            }
+          }
+          ctx.stroke();
+        });
+      } else {
+        // 標準ペン：滑らかな主線
+        ctx.strokeStyle = rgbaStr(s.color, alpha);
+        ctx.lineWidth = s.size;
+        tracePath(ctx, pts);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    function tracePath(ctx, pts) {
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      if (pts.length === 1) {
+        ctx.lineTo(pts[0].x + 0.1, pts[0].y);
+      } else {
+        for (let i = 1; i < pts.length; i++) {
+          ctx.lineTo(pts[i].x, pts[i].y);
+        }
+      }
+    }
+
+    // ④ 画像の追加・縮小・配置モード（トグル解除対応）・重ねて写真集化
+    document.getElementById("tool-img").addEventListener("click", () => {
+      document.getElementById("img-file-input").click();
+    });
+
+    document.getElementById("img-file-input").addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      const item = getCurrentItem();
+      if (!item) return;
+      if (!item.media) item.media = [];
+
+      const scrollTop = document.getElementById("paper-scroll").scrollTop;
+      for (let i = 0; i < files.length; i++) {
+        const dataUrl = await compressImage(files[i], 720, 0.78);
+        const mediaObj = {
+          id: "m_" + Date.now() + "_" + i,
+          images: [dataUrl],
+          x: 24 + (i * 14),
+          y: scrollTop + 90 + (i * 14),
+          width: 120,
+          mode: "standard"
+        };
+        item.media.push(mediaObj);
+        selectedMediaId = mediaObj.id;
+      }
+      e.target.value = "";
+      saveStore();
+      renderMediaLayer();
+      selectMedia(selectedMediaId);
+    });
+
+    function compressImage(file, maxSide, quality) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxSide || h > maxSide) {
+              if (w > h) { h = Math.round(h * maxSide / w); w = maxSide; }
+              else { w = Math.round(w * maxSide / h); h = maxSide; }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderMediaLayer() {
+      const item = getCurrentItem();
+      const layer = document.getElementById("media-layer");
+      const bodyEl = document.getElementById("note-body");
+
+      layer.innerHTML = "";
+      bodyEl.querySelectorAll(".note-media.wrap-mode").forEach(el => el.remove());
+
+      if (!item || !item.media) return;
+
+      item.media.forEach(m => {
+        const div = document.createElement("div");
+        div.className = "note-media" + (m.images.length > 1 ? " is-album" : "") + (m.id === selectedMediaId ? " selected" : "");
+        div.dataset.mediaId = m.id;
+        div.style.width = m.width + "px";
+
+        if (m.mode === "wrap") {
+          div.classList.add("wrap-mode");
+          div.style.zIndex = "4";
+        } else {
+          div.style.left = m.x + "px";
+          div.style.top = m.y + "px";
+          div.style.zIndex = m.mode === "under" ? "1" : (m.mode === "over" ? "5" : "4");
+          div.style.opacity = m.mode === "under" ? "0.45" : "1";
+        }
+
+        const img = document.createElement("img");
+        img.src = m.images[0];
+        div.appendChild(img);
+
+        if (m.images.length > 1) {
+          const badge = document.createElement("div");
+          badge.className = "album-badge";
+          badge.textContent = `📚 ${m.images.length}枚`;
+          div.appendChild(badge);
+        }
+
+        const handle = document.createElement("div");
+        handle.className = "resize-handle";
+        handle.textContent = "◢";
+        div.appendChild(handle);
+
+        attachMediaEvents(div, handle, m);
+
+        if (m.mode === "wrap") {
+          bodyEl.prepend(div);
+        } else {
+          layer.appendChild(div);
+        }
+      });
+    }
+
+    function selectMedia(id) {
+      selectedMediaId = id;
+      overlapTargetId = null;
+      const bar = document.getElementById("img-toolbar");
+      const item = getCurrentItem();
+      const m = item && item.media ? item.media.find(x => x.id === id) : null;
+
+      if (!m) {
+        bar.classList.remove("active");
+        document.querySelectorAll(".note-media").forEach(el => el.classList.remove("selected"));
+        return;
+      }
+
+      bar.classList.add("active");
+      document.getElementById("img-mode-over").classList.toggle("active", m.mode === "over");
+      document.getElementById("img-mode-under").classList.toggle("active", m.mode === "under");
+      document.getElementById("img-mode-wrap").classList.toggle("active", m.mode === "wrap");
+      document.getElementById("img-stack-btn").style.display = "none";
+      document.getElementById("img-album-open-btn").style.display = m.images.length > 1 ? "inline-block" : "none";
+
+      document.querySelectorAll(".note-media").forEach(el => {
+        el.classList.toggle("selected", el.dataset.mediaId === id);
+      });
+    }
+
+    function attachMediaEvents(div, handle, m) {
+      let startX = 0, startY = 0, origX = 0, origY = 0, origW = 0;
+      let isResizing = false;
+      let moved = false;
+
+      div.addEventListener("touchstart", (e) => {
+        if (drawMode) return;
+        e.stopPropagation();
+        selectMedia(m.id);
+        const t = e.touches[0];
+        startX = t.clientX;
+        startY = t.clientY;
+        origX = m.x;
+        origY = m.y;
+        origW = m.width;
+        isResizing = (e.target === handle);
+        moved = false;
+      }, { passive: false });
+
+      div.addEventListener("touchmove", (e) => {
+        if (drawMode) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const t = e.touches[0];
+        const dx = t.clientX - startX;
+        const dy = t.clientY - startY;
+        if (Math.abs(dx) > 3 || Math.abs(dy) > 3) moved = true;
+
+        if (isResizing) {
+          m.width = Math.max(40, Math.min(340, origW + dx));
+          div.style.width = m.width + "px";
+        } else if (m.mode !== "wrap") {
+          m.x = Math.max(0, origX + dx);
+          m.y = Math.max(0, origY + dy);
+          div.style.left = m.x + "px";
+          div.style.top = m.y + "px";
+          checkMediaOverlap(m, div);
+        }
+      }, { passive: false });
+
+      div.addEventListener("touchend", () => {
+        if (drawMode) return;
+        if (!moved && m.images.length > 1) {
+          openAlbumViewer(m.id);
+        }
+        saveStore();
+      });
+    }
+
+    function checkMediaOverlap(movingMedia, movingEl) {
+      const item = getCurrentItem();
+      const stackBtn = document.getElementById("img-stack-btn");
+      overlapTargetId = null;
+      if (!item || !item.media) return;
+
+      const r1 = movingEl.getBoundingClientRect();
+      for (const other of item.media) {
+        if (other.id === movingMedia.id || other.mode === "wrap") continue;
+        const el2 = document.querySelector(`.note-media[data-media-id="${other.id}"]`);
+        if (!el2) continue;
+        const r2 = el2.getBoundingClientRect();
+        const isOverlapping = !(r1.right < r2.left + 15 || r1.left > r2.right - 15 || r1.bottom < r2.top + 15 || r1.top > r2.bottom - 15);
+        if (isOverlapping) {
+          overlapTargetId = other.id;
+          break;
+        }
+      }
+
+      if (overlapTargetId) {
+        stackBtn.style.display = "inline-block";
+        stackBtn.classList.add("stack-ready");
+      } else {
+        stackBtn.style.display = "none";
+      }
+    }
+
+    document.getElementById("img-stack-btn").addEventListener("click", () => {
+      const item = getCurrentItem();
+      if (!item || !selectedMediaId || !overlapTargetId) return;
+      const moving = item.media.find(x => x.id === selectedMediaId);
+      const target = item.media.find(x => x.id === overlapTargetId);
+      if (!moving || !target) return;
+
+      target.images = target.images.concat(moving.images);
+      item.media = item.media.filter(x => x.id !== moving.id);
+      saveStore();
+      renderMediaLayer();
+      selectMedia(target.id);
+    });
+
+    // 同じボタンをもう一度押すとオフ（standard）に解除されるトグル処理
+    ["over", "under", "wrap"].forEach(mode => {
+      document.getElementById(`img-mode-${mode}`).addEventListener("click", () => {
+        const item = getCurrentItem();
+        const m = item && item.media ? item.media.find(x => x.id === selectedMediaId) : null;
+        if (!m) return;
+        m.mode = (m.mode === mode) ? "standard" : mode;
+        saveStore();
+        renderMediaLayer();
+        selectMedia(m.id);
+      });
+    });
+
+    document.getElementById("img-del-btn").addEventListener("click", () => {
+      const item = getCurrentItem();
+      if (!item || !selectedMediaId) return;
+      item.media = item.media.filter(x => x.id !== selectedMediaId);
+      saveStore();
+      selectMedia(null);
+      renderMediaLayer();
+    });
+
+    document.getElementById("paper-sheet").addEventListener("touchstart", (e) => {
+      if (!e.target.closest(".note-media") && !e.target.closest(".img-toolbar")) {
+        selectMedia(null);
+      }
+    });
+
+    // 写真集ビューア操作
+    document.getElementById("img-album-open-btn").addEventListener("click", () => {
+      if (selectedMediaId) openAlbumViewer(selectedMediaId);
+    });
+
+    function openAlbumViewer(mediaId) {
+      viewingAlbumMediaId = mediaId;
+      viewingAlbumIndex = 0;
+      updateAlbumViewer();
+      document.getElementById("album-modal").classList.add("active");
+    }
+
+    function updateAlbumViewer() {
+      const item = getCurrentItem();
+      const m = item && item.media ? item.media.find(x => x.id === viewingAlbumMediaId) : null;
+      if (!m || !m.images.length) {
+        document.getElementById("album-modal").classList.remove("active");
+        return;
+      }
+      if (viewingAlbumIndex >= m.images.length) viewingAlbumIndex = m.images.length - 1;
+      document.getElementById("album-modal-title").textContent = `写真集 (${viewingAlbumIndex + 1} / ${m.images.length})`;
+      document.getElementById("album-viewer-img").src = m.images[viewingAlbumIndex];
+    }
+
+    document.getElementById("album-prev-btn").addEventListener("click", () => {
+      const item = getCurrentItem();
+      const m = item && item.media ? item.media.find(x => x.id === viewingAlbumMediaId) : null;
+      if (!m) return;
+      viewingAlbumIndex = (viewingAlbumIndex - 1 + m.images.length) % m.images.length;
+      updateAlbumViewer();
+    });
+    document.getElementById("album-next-btn").addEventListener("click", () => {
+      const item = getCurrentItem();
+      const m = item && item.media ? item.media.find(x => x.id === viewingAlbumMediaId) : null;
+      if (!m) return;
+      viewingAlbumIndex = (viewingAlbumIndex + 1) % m.images.length;
+      updateAlbumViewer();
+    });
+    document.getElementById("album-close-btn").addEventListener("click", () => {
+      document.getElementById("album-modal").classList.remove("active");
+    });
+
+    document.getElementById("album-unstack-btn").addEventListener("click", () => {
+      const item = getCurrentItem();
+      const m = item && item.media ? item.media.find(x => x.id === viewingAlbumMediaId) : null;
+      if (!m) return;
+      const imgs = [...m.images];
+      m.images = [imgs[0]];
+      for (let i = 1; i < imgs.length; i++) {
+        item.media.push({
+          id: "m_" + Date.now() + "_" + i,
+          images: [imgs[i]],
+          x: m.x + (i * 18),
+          y: m.y + (i * 18),
+          width: m.width,
+          mode: "standard"
+        });
+      }
+      saveStore();
+      document.getElementById("album-modal").classList.remove("active");
+      renderMediaLayer();
+      selectMedia(m.id);
+    });
+
+    document.getElementById("album-remove-one-btn").addEventListener("click", () => {
+      const item = getCurrentItem();
+      const m = item && item.media ? item.media.find(x => x.id === viewingAlbumMediaId) : null;
+      if (!m) return;
+      m.images.splice(viewingAlbumIndex, 1);
+      if (m.images.length === 0) {
+        item.media = item.media.filter(x => x.id !== m.id);
+        document.getElementById("album-modal").classList.remove("active");
+      } else {
+        updateAlbumViewer();
+      }
+      saveStore();
+      renderMediaLayer();
+    });
+
+    // ⑤ Gemini連携（iPhone確実コピー＆確認画面）
+    function copyTextReliable(text) {
+      let copied = false;
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "0";
+        ta.style.left = "0";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        copied = document.execCommand("copy");
+        document.body.removeChild(ta);
+      } catch (e) {}
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      return copied;
+    }
+
+    document.getElementById("tool-gemini").addEventListener("click", () => {
+      document.getElementById("gemini-select-step").style.display = "flex";
+      document.getElementById("gemini-confirm-area").classList.remove("active");
+      document.getElementById("gemini-modal").classList.add("active");
+    });
+
+    document.getElementById("gemini-close-btn").addEventListener("click", () => {
+      document.getElementById("gemini-modal").classList.remove("active");
+    });
+
+    document.querySelectorAll(".gemini-option").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const title = document.getElementById("note-title").value.trim();
+        const body = stripHtml(document.getElementById("note-body").innerHTML).trim();
+        const prefix = btn.dataset.prompt;
+        const text = (prefix ? prefix + "\n\n" : "") + (title ? `【${title}】\n` : "") + body;
+
+        copyTextReliable(text);
+        document.getElementById("gemini-preview-text").value = text;
+        document.getElementById("gemini-select-step").style.display = "none";
+        document.getElementById("gemini-confirm-area").classList.add("active");
+        document.getElementById("gemini-status-msg").textContent = "✓ 文章をコピーしました！「Geminiを開く」を押したあと、入力欄に「ペースト」してください。";
+      });
+    });
+
+    document.getElementById("gemini-recopy-btn").addEventListener("click", () => {
+      const preview = document.getElementById("gemini-preview-text");
+      copyTextReliable(preview.value);
+      preview.focus();
+      preview.select();
+      document.getElementById("gemini-status-msg").textContent = "✓ もう一度コピーしました！下の「Geminiを開く」から貼り付けてください。";
+    });
+
+    document.getElementById("gemini-open-link").addEventListener("click", () => {
+      setTimeout(() => {
+        document.getElementById("gemini-modal").classList.remove("active");
+      }, 300);
+    });
+
+    // 初期表示
+    initProPaletteUI();
+    renderNotesList();
+  </script>
+</body>
+</html>
