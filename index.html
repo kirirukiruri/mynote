@@ -37,7 +37,7 @@
 
     /* スリム化したヘッダー */
     header {
-      padding: calc(env(safe-area-inset-top) + 4px) 10px 4px;
+      padding: calc(env(safe-area-inset-top) + 4px) 8px 4px;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
       display: flex;
@@ -45,6 +45,7 @@
       justify-content: space-between;
       min-height: 36px;
       z-index: 30;
+      gap: 4px;
     }
     header h1 {
       font-size: 14px;
@@ -57,12 +58,17 @@
       font-size: 12px;
       color: var(--ink);
       font-weight: 600;
-      padding: 4px 8px;
+      padding: 4px 7px;
       border-radius: 5px;
       cursor: pointer;
+      white-space: nowrap;
     }
-    .btn:active {
+    .btn:active:not(:disabled) {
       background: var(--surface-sub);
+    }
+    .btn:disabled {
+      color: #cccccc;
+      cursor: default;
     }
     .btn-primary {
       background: var(--ink);
@@ -77,6 +83,31 @@
     .btn-muted {
       color: var(--ink-sub);
       font-weight: 500;
+    }
+    .history-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .history-btn {
+      background: var(--surface-sub);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      padding: 3px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .history-btn:active:not(:disabled) {
+      background: #dcdcdc;
+    }
+    .history-btn:disabled {
+      background: var(--surface);
+      border-color: #eeeeee;
+      color: #cccccc;
+      cursor: default;
     }
 
     /* 画面コンテナ */
@@ -342,7 +373,13 @@
     .paper-sheet {
       position: relative;
       min-height: 100%;
-      padding: 12px 14px 180px;
+      padding: 10px 14px 180px;
+    }
+    .page-meta-tag {
+      font-size: 10px;
+      color: var(--ink-sub);
+      margin-bottom: 4px;
+      font-weight: 600;
     }
     #note-title {
       width: 100%;
@@ -383,7 +420,7 @@
       color: var(--ink-muted);
       pointer-events: none;
     }
-    /* 辞典リンク（モノトーン表現） */
+    /* 辞典リンク */
     .wiki-link {
       background: var(--surface-sub);
       border-bottom: 1.5px solid var(--ink);
@@ -783,10 +820,13 @@
     <button class="btn btn-primary" id="header-new-btn">＋ 新規</button>
   </header>
 
-  <!-- スリム化したエディタ専用ヘッダー -->
+  <!-- スリム化したエディタ専用ヘッダー（「＜ 一覧」「↶ 戻る」「↷ 進む」「削除」） -->
   <header id="editor-header" style="display:none;">
-    <button class="btn" id="back-btn">＜ 戻る</button>
-    <span id="editor-badge" style="font-size:11px;color:#666;font-weight:600;">ノート</span>
+    <button class="btn" id="back-btn">＜ 一覧</button>
+    <div class="history-group">
+      <button class="history-btn" id="undo-btn" disabled>↶ 戻る</button>
+      <button class="history-btn" id="redo-btn" disabled>↷ 進む</button>
+    </div>
     <button class="btn btn-muted" id="delete-btn">削除</button>
   </header>
 
@@ -844,6 +884,7 @@
 
       <div class="paper-scroll" id="paper-scroll">
         <div class="paper-sheet" id="paper-sheet">
+          <div class="page-meta-tag" id="editor-badge">ノート</div>
           <div class="wiki-tag-hint" id="wiki-tag-hint">📖 辞典ページ（この中の言葉もさらに辞典リンクにできます）</div>
           <input type="text" id="note-title" placeholder="タイトル">
           <canvas id="canvas-under" class="draw-canvas"></canvas>
@@ -877,7 +918,6 @@
             <button class="seg-btn" data-size="16">太</button>
           </div>
           <button class="seg-btn" id="btn-eraser" style="border:1px solid #999;border-radius:5px;background:#fff;">消しゴム</button>
-          <button class="seg-btn" id="btn-undo" style="border:1px solid #999;border-radius:5px;background:#fff;">戻る</button>
           <button class="seg-btn" id="btn-pro-mode" style="border:1px solid #111;border-radius:5px;background:#fff;margin-left:auto;">🎨 本格モード</button>
         </div>
 
@@ -993,6 +1033,12 @@
     let currentItemId = null;
     let savedRange = null;
 
+    // 全操作共通の履歴（Undo / Redo）
+    let undoStack = [];
+    let redoStack = [];
+    let textHistoryTimer = null;
+    const MAX_HISTORY = 40;
+
     // カレンダー状態
     const now = new Date();
     let calYear = now.getFullYear();
@@ -1057,6 +1103,101 @@
       tmp.innerHTML = html || "";
       return tmp.textContent || tmp.innerText || "";
     }
+
+    // 回り込み画像要素を除いた純粋な本文HTMLを取得
+    function getCleanBodyHtml() {
+      const clone = document.getElementById("note-body").cloneNode(true);
+      clone.querySelectorAll(".note-media").forEach(el => el.remove());
+      return clone.innerHTML;
+    }
+
+    // 共通履歴（Undo / Redo）の記録と復元
+    function createItemSnapshot(item) {
+      return JSON.stringify({
+        title: item.title || "",
+        bodyHtml: item.bodyHtml || "",
+        strokes: item.strokes || [],
+        media: item.media || []
+      });
+    }
+
+    function resetHistory(item) {
+      clearTimeout(textHistoryTimer);
+      undoStack = item ? [createItemSnapshot(item)] : [];
+      redoStack = [];
+      updateHistoryButtons();
+    }
+
+    function recordHistory() {
+      clearTimeout(textHistoryTimer);
+      const item = getCurrentItem();
+      if (!item) return;
+      const snap = createItemSnapshot(item);
+      if (undoStack.length > 0 && undoStack[undoStack.length - 1] === snap) return;
+      undoStack.push(snap);
+      if (undoStack.length > MAX_HISTORY) undoStack.shift();
+      redoStack = [];
+      updateHistoryButtons();
+    }
+
+    function scheduleTextHistory() {
+      clearTimeout(textHistoryTimer);
+      textHistoryTimer = setTimeout(() => {
+        recordHistory();
+      }, 450);
+    }
+
+    function applySnapshot(snapStr) {
+      const item = getCurrentItem();
+      if (!item) return;
+      const data = JSON.parse(snapStr);
+      item.title = data.title;
+      item.bodyHtml = data.bodyHtml;
+      item.strokes = data.strokes;
+      item.media = data.media;
+      item.updatedAt = Date.now();
+      saveStore();
+
+      document.getElementById("note-title").value = item.title;
+      document.getElementById("note-body").innerHTML = item.bodyHtml;
+      if (selectedMediaId && !item.media.some(m => m.id === selectedMediaId)) {
+        selectMedia(null);
+      }
+      renderMediaLayer();
+      if (selectedMediaId) selectMedia(selectedMediaId);
+      requestAnimationFrame(() => {
+        resizeAndRedrawCanvases();
+      });
+      updateHistoryButtons();
+    }
+
+    function performUndo() {
+      if (textHistoryTimer) {
+        clearTimeout(textHistoryTimer);
+        textHistoryTimer = null;
+        recordHistory();
+      }
+      if (undoStack.length <= 1) return;
+      const currentSnap = undoStack.pop();
+      redoStack.push(currentSnap);
+      const prevSnap = undoStack[undoStack.length - 1];
+      applySnapshot(prevSnap);
+    }
+
+    function performRedo() {
+      if (redoStack.length === 0) return;
+      const nextSnap = redoStack.pop();
+      undoStack.push(nextSnap);
+      applySnapshot(nextSnap);
+    }
+
+    function updateHistoryButtons() {
+      document.getElementById("undo-btn").disabled = undoStack.length <= 1;
+      document.getElementById("redo-btn").disabled = redoStack.length === 0;
+    }
+
+    document.getElementById("undo-btn").addEventListener("click", performUndo);
+    document.getElementById("redo-btn").addEventListener("click", performRedo);
 
     // タブ切り替え
     document.querySelectorAll(".tab-btn").forEach(btn => {
@@ -1268,6 +1409,7 @@
       setDrawMode(false);
       selectMedia(null);
       renderMediaLayer();
+      resetHistory(item);
       requestAnimationFrame(() => {
         resizeAndRedrawCanvases();
       });
@@ -1277,13 +1419,14 @@
       const item = getCurrentItem();
       if (!item) return;
       item.title = document.getElementById("note-title").value;
-      item.bodyHtml = document.getElementById("note-body").innerHTML;
+      item.bodyHtml = getCleanBodyHtml();
       item.updatedAt = Date.now();
       saveStore();
     }
 
-    // 戻るボタン
+    // 一覧へ戻るボタン
     document.getElementById("back-btn").addEventListener("click", () => {
+      clearTimeout(textHistoryTimer);
       saveEditorContent();
       const item = getCurrentItem();
       if (item && !item.title.trim() && !stripHtml(item.bodyHtml).trim() && (!item.strokes || !item.strokes.length) && (!item.media || !item.media.length)) {
@@ -1309,6 +1452,7 @@
     // 削除ボタン
     document.getElementById("delete-btn").addEventListener("click", () => {
       if (!confirm("このページを削除しますか？")) return;
+      clearTimeout(textHistoryTimer);
       store.items = store.items.filter(x => x.id !== currentItemId);
       saveStore();
       currentItemId = null;
@@ -1319,10 +1463,14 @@
       document.querySelector(`.tab-btn[data-tab="${currentTab}"]`).click();
     });
 
-    // 入力時の自動保存とキャンバス高さ同期
-    document.getElementById("note-title").addEventListener("input", saveEditorContent);
+    // 入力時の自動保存と共通履歴記録
+    document.getElementById("note-title").addEventListener("input", () => {
+      saveEditorContent();
+      scheduleTextHistory();
+    });
     document.getElementById("note-body").addEventListener("input", () => {
       saveEditorContent();
+      scheduleTextHistory();
       resizeAndRedrawCanvases();
     });
 
@@ -1372,6 +1520,7 @@
 
       savedRange = null;
       saveEditorContent();
+      recordHistory();
       openItem(wikiItem.id, false);
     });
 
@@ -1424,7 +1573,6 @@
         const cx = Math.max(4, Math.min(mixCanvas.width - 5, Math.round(x)));
         const cy = Math.max(4, Math.min(mixCanvas.height - 5, Math.round(y)));
 
-        // 周囲の絵の具の色を読み取って現在のペン色とブレンド
         const imgData = mctx.getImageData(cx - 4, cy - 4, 9, 9).data;
         let rSum = 0, gSum = 0, bSum = 0, count = 0;
         for (let i = 0; i < imgData.length; i += 4) {
@@ -1438,7 +1586,6 @@
         const bgB = bSum / count;
 
         const cur = hexToRgb(drawColor);
-        // 皿が白に近い場合は新しい絵の具を濃く出し、すでに色がある場合は滑らかに混色
         const isCleanWhite = (bgR > 248 && bgG > 248 && bgB > 248);
         const ratio = isCleanWhite ? 0.85 : 0.35;
         const mixR = Math.round(bgR * (1 - ratio) + cur.r * ratio);
@@ -1573,7 +1720,7 @@
       ptr.style.top = pointerY + "px";
     }
 
-    // レイヤー・色・太さ・消しゴム・アンドゥ・本格モード切り替え
+    // レイヤー・色・太さ・消しゴム・本格モード切り替え
     document.querySelectorAll("[data-layer]").forEach(btn => {
       btn.addEventListener("click", () => {
         drawLayer = btn.dataset.layer;
@@ -1597,13 +1744,6 @@
       setEyedropper(false);
       isEraser = !isEraser;
       e.target.classList.toggle("active", isEraser);
-    });
-    document.getElementById("btn-undo").addEventListener("click", () => {
-      const item = getCurrentItem();
-      if (!item || !item.strokes || !item.strokes.length) return;
-      item.strokes.pop();
-      saveStore();
-      redrawCanvases();
     });
 
     // 本格モード切り替え
@@ -1733,6 +1873,7 @@
       holdBtn.classList.remove("pressing");
       document.getElementById("draw-pointer").classList.remove("drawing");
       saveStore();
+      recordHistory();
     }
 
     holdBtn.addEventListener("touchstart", (e) => {
@@ -1837,7 +1978,6 @@
       ctx.globalCompositeOperation = "source-over";
 
       if (brush === "pencil") {
-        // 鉛筆：芯の柔らかい線＋グラファイト粒子散布
         ctx.strokeStyle = rgbaStr(s.color, alpha * 0.65);
         ctx.lineWidth = Math.max(0.8, s.size * 0.85);
         tracePath(ctx, pts);
@@ -1857,7 +1997,6 @@
           }
         }
       } else if (brush === "watercolor") {
-        // 水彩：外側の淡い滲み＋内側の透明重ね塗り
         ctx.strokeStyle = rgbaStr(s.color, alpha * 0.14);
         ctx.lineWidth = s.size * 2.1;
         tracePath(ctx, pts);
@@ -1873,7 +2012,6 @@
         tracePath(ctx, pts);
         ctx.stroke();
 
-        // 水彩の濃淡ムラ
         ctx.fillStyle = rgbaStr(s.color, alpha * 0.12);
         for (let i = 0; i < pts.length; i += 3) {
           const rad = s.size * (0.7 + pseudoRand(seed + i) * 0.7);
@@ -1882,7 +2020,6 @@
           ctx.fill();
         }
       } else if (brush === "oil") {
-        // 油絵：厚塗りのベース＋剛毛ブラシの複数毛筋タッチ
         ctx.strokeStyle = rgbaStr(s.color, alpha * 0.92);
         ctx.lineWidth = s.size * 1.15;
         tracePath(ctx, pts);
@@ -1906,7 +2043,6 @@
           ctx.stroke();
         });
       } else {
-        // 標準ペン：滑らかな主線
         ctx.strokeStyle = rgbaStr(s.color, alpha);
         ctx.lineWidth = s.size;
         tracePath(ctx, pts);
@@ -1956,6 +2092,7 @@
       }
       e.target.value = "";
       saveStore();
+      recordHistory();
       renderMediaLayer();
       selectMedia(selectedMediaId);
     });
@@ -2103,10 +2240,12 @@
 
       div.addEventListener("touchend", () => {
         if (drawMode) return;
-        if (!moved && m.images.length > 1) {
+        if (moved) {
+          saveStore();
+          recordHistory();
+        } else if (m.images.length > 1) {
           openAlbumViewer(m.id);
         }
-        saveStore();
       });
     }
 
@@ -2147,6 +2286,7 @@
       target.images = target.images.concat(moving.images);
       item.media = item.media.filter(x => x.id !== moving.id);
       saveStore();
+      recordHistory();
       renderMediaLayer();
       selectMedia(target.id);
     });
@@ -2159,6 +2299,7 @@
         if (!m) return;
         m.mode = (m.mode === mode) ? "standard" : mode;
         saveStore();
+        recordHistory();
         renderMediaLayer();
         selectMedia(m.id);
       });
@@ -2169,6 +2310,7 @@
       if (!item || !selectedMediaId) return;
       item.media = item.media.filter(x => x.id !== selectedMediaId);
       saveStore();
+      recordHistory();
       selectMedia(null);
       renderMediaLayer();
     });
@@ -2238,6 +2380,7 @@
         });
       }
       saveStore();
+      recordHistory();
       document.getElementById("album-modal").classList.remove("active");
       renderMediaLayer();
       selectMedia(m.id);
@@ -2255,6 +2398,7 @@
         updateAlbumViewer();
       }
       saveStore();
+      recordHistory();
       renderMediaLayer();
     });
 
@@ -2296,7 +2440,7 @@
     document.querySelectorAll(".gemini-option").forEach(btn => {
       btn.addEventListener("click", () => {
         const title = document.getElementById("note-title").value.trim();
-        const body = stripHtml(document.getElementById("note-body").innerHTML).trim();
+        const body = stripHtml(getCleanBodyHtml()).trim();
         const prefix = btn.dataset.prompt;
         const text = (prefix ? prefix + "\n\n" : "") + (title ? `【${title}】\n` : "") + body;
 
