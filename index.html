@@ -590,7 +590,7 @@
       transform: scale(1.1);
     }
 
-    /* 本格描画モードパネル */
+    /* パレット開閉パネル */
     .pro-draw-panel {
       display: none;
       flex-direction: column;
@@ -872,7 +872,7 @@
         <input type="file" id="img-file-input" accept="image/*" multiple style="display:none;">
       </div>
 
-      <!-- 画像選択時の操作バー（同じボタンをもう一度押すと解除） -->
+      <!-- 画像選択時の操作バー -->
       <div class="img-toolbar" id="img-toolbar">
         <button id="img-mode-over">文字の上</button>
         <button id="img-mode-under">文字の下</button>
@@ -918,10 +918,10 @@
             <button class="seg-btn" data-size="16">太</button>
           </div>
           <button class="seg-btn" id="btn-eraser" style="border:1px solid #999;border-radius:5px;background:#fff;">消しゴム</button>
-          <button class="seg-btn" id="btn-pro-mode" style="border:1px solid #111;border-radius:5px;background:#fff;margin-left:auto;">🎨 本格モード</button>
+          <button class="seg-btn" id="btn-pro-mode" style="border:1px solid #111;border-radius:5px;background:#fff;margin-left:auto;">🎨 パレット</button>
         </div>
 
-        <!-- 本格描画モードパネル（切り替え式） -->
+        <!-- パレット開閉パネル（閉じても色・濃さ・筆の設定は保持） -->
         <div class="pro-draw-panel" id="pro-draw-panel">
           <div class="pro-row">
             <div class="seg-group">
@@ -1001,7 +1001,7 @@
     </div>
   </div>
 
-  <!-- Gemini連携モーダル（コピー完了＆確認枠つき） -->
+  <!-- Gemini連携モーダル -->
   <div class="modal-backdrop" id="gemini-modal">
     <div class="modal-box">
       <div class="modal-header">
@@ -1045,9 +1045,9 @@
     let calMonth = now.getMonth();
     let selectedDateStr = formatDateKey(now);
 
-    // 手描き状態
+    // 手描き状態（パレット開閉とは独立して保持）
     let drawMode = false;
-    let proMode = false;
+    let paletteOpen = false;
     let drawLayer = "over";
     let drawBrush = "pen";
     let drawColor = "#111111";
@@ -1486,7 +1486,7 @@
       }
     });
 
-    // ① 辞典リンク作成・ジャンプ
+    // 辞典リンク作成・ジャンプ
     document.getElementById("tool-wiki").addEventListener("click", () => {
       const bodyEl = document.getElementById("note-body");
       let range = null;
@@ -1539,7 +1539,7 @@
       }
     });
 
-    // ② トラックパッド式・ポインター手描き＆本格描画モード
+    // トラックパッド式・ポインター手描き＆パレット開閉（設定保持）
     function initProPaletteUI() {
       const grid = document.getElementById("palette-grid");
       grid.innerHTML = PALETTE_36.map(hex =>
@@ -1647,20 +1647,39 @@
       });
     }
 
+    function syncToolControlsUI() {
+      document.getElementById("current-color-chip").style.background = drawColor;
+      document.getElementById("free-color-picker").value = drawColor;
+
+      document.querySelectorAll(".color-dot").forEach(d => {
+        d.classList.toggle("active", !isEraser && d.dataset.color.toLowerCase() === drawColor.toLowerCase());
+      });
+      document.querySelectorAll(".pal-swatch").forEach(sw => {
+        sw.classList.toggle("active", !isEraser && sw.dataset.color.toLowerCase() === drawColor.toLowerCase());
+      });
+      document.querySelectorAll("[data-brush]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.brush === drawBrush);
+      });
+      document.querySelectorAll("[data-size]").forEach(btn => {
+        btn.classList.toggle("active", parseFloat(btn.dataset.size) === drawSize);
+      });
+      document.getElementById("btn-eraser").classList.toggle("active", isEraser);
+      document.getElementById("btn-eyedropper").classList.toggle("active", isEyedropper);
+
+      const pct = Math.round(drawOpacity * 100);
+      document.getElementById("opacity-slider").value = pct;
+      document.getElementById("opacity-val").textContent = pct + "%";
+    }
+
     function setActiveColor(hex, fromMix = false) {
       isEraser = false;
       setEyedropper(false);
-      document.getElementById("btn-eraser").classList.remove("active");
       drawColor = hex;
-      document.getElementById("current-color-chip").style.background = hex;
-      document.getElementById("free-color-picker").value = hex;
-
-      document.querySelectorAll(".color-dot").forEach(d => {
-        d.classList.toggle("active", !fromMix && d.dataset.color.toLowerCase() === hex.toLowerCase());
-      });
-      document.querySelectorAll(".pal-swatch").forEach(sw => {
-        sw.classList.toggle("active", !fromMix && sw.dataset.color.toLowerCase() === hex.toLowerCase());
-      });
+      syncToolControlsUI();
+      if (fromMix) {
+        document.querySelectorAll(".color-dot").forEach(d => d.classList.remove("active"));
+        document.querySelectorAll(".pal-swatch").forEach(sw => sw.classList.remove("active"));
+      }
     }
 
     function setEyedropper(on) {
@@ -1720,7 +1739,7 @@
       ptr.style.top = pointerY + "px";
     }
 
-    // レイヤー・色・太さ・消しゴム・本格モード切り替え
+    // レイヤー・色・太さ・消しゴム・パレット開閉
     document.querySelectorAll("[data-layer]").forEach(btn => {
       btn.addEventListener("click", () => {
         drawLayer = btn.dataset.layer;
@@ -1746,17 +1765,13 @@
       e.target.classList.toggle("active", isEraser);
     });
 
-    // 本格モード切り替え
+    // パレット開閉トグル（閉じても drawColor / drawOpacity / drawBrush はそのまま保持）
     document.getElementById("btn-pro-mode").addEventListener("click", (e) => {
-      proMode = !proMode;
-      e.target.classList.toggle("active", proMode);
-      document.getElementById("pro-draw-panel").classList.toggle("active", proMode);
-      document.getElementById("simple-colors").style.display = proMode ? "none" : "flex";
-      if (!proMode) {
-        drawBrush = "pen";
-        drawOpacity = 1.0;
-        setEyedropper(false);
-      }
+      paletteOpen = !paletteOpen;
+      e.currentTarget.classList.toggle("active", paletteOpen);
+      document.getElementById("pro-draw-panel").classList.toggle("active", paletteOpen);
+      document.getElementById("simple-colors").style.display = paletteOpen ? "none" : "flex";
+      syncToolControlsUI();
     });
 
     document.querySelectorAll("[data-brush]").forEach(btn => {
@@ -1854,10 +1869,10 @@
       if (!item.strokes) item.strokes = [];
       activeStroke = {
         layer: drawLayer,
-        brush: proMode ? drawBrush : "pen",
+        brush: drawBrush,
         color: drawColor,
         size: isEraser ? drawSize * 2.5 : drawSize,
-        opacity: proMode ? drawOpacity : 1.0,
+        opacity: drawOpacity,
         eraser: isEraser,
         seed: Math.floor(Math.random() * 100000),
         points: [{ x: pointerX, y: pointerY }]
@@ -2064,7 +2079,7 @@
       }
     }
 
-    // ④ 画像の追加・縮小・配置モード（トグル解除対応）・重ねて写真集化
+    // 画像の追加・縮小・配置モード・重ねて写真集化
     document.getElementById("tool-img").addEventListener("click", () => {
       document.getElementById("img-file-input").click();
     });
@@ -2291,7 +2306,6 @@
       selectMedia(target.id);
     });
 
-    // 同じボタンをもう一度押すとオフ（standard）に解除されるトグル処理
     ["over", "under", "wrap"].forEach(mode => {
       document.getElementById(`img-mode-${mode}`).addEventListener("click", () => {
         const item = getCurrentItem();
@@ -2402,7 +2416,7 @@
       renderMediaLayer();
     });
 
-    // ⑤ Gemini連携（iPhone確実コピー＆確認画面）
+    // Gemini連携
     function copyTextReliable(text) {
       let copied = false;
       try {
