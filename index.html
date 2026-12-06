@@ -234,7 +234,6 @@
       line-height: 1.7;
     }
 
-    /* カレンダー */
     .cal-header {
       display: flex;
       align-items: center;
@@ -323,7 +322,6 @@
       gap: 6px;
     }
 
-    /* エディタ上部バー */
     .editor-toolbar {
       display: flex;
       align-items: center;
@@ -460,7 +458,6 @@
       display: none;
     }
 
-    /* 病院日記専用：上部服薬・体調記録ボックス */
     .medical-box {
       display: none;
       flex-direction: column;
@@ -488,7 +485,7 @@
     }
     .med-grid {
       display: grid;
-      grid-template-columns: 112px minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr);
       gap: 6px;
     }
     .med-grid.collapsed {
@@ -498,6 +495,13 @@
       display: flex;
       flex-direction: column;
       gap: 2px;
+      min-width: 0;
+      width: 100%;
+    }
+    .med-field input[type="time"] {
+      -webkit-appearance: none;
+      appearance: none;
+      max-width: 100%;
       min-width: 0;
     }
     .med-header-actions {
@@ -705,7 +709,6 @@
       display: flex;
     }
 
-    /* 下部トラックパッド手描きコントローラー */
     .draw-controller {
       display: none;
       flex-direction: column;
@@ -947,7 +950,6 @@
       padding: 0 8px;
     }
 
-    /* モーダル共通 */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -983,7 +985,6 @@
       flex-shrink: 0;
     }
 
-    /* PDF出力設定モーダル */
     .pdf-controls {
       display: flex;
       flex-direction: column;
@@ -1213,7 +1214,6 @@
           <div class="wiki-tag-hint" id="wiki-tag-hint">📖 辞典ページ（この中の言葉もさらに辞典リンクにできます）</div>
           <input type="text" id="note-title" placeholder="タイトル">
 
-          <!-- 病院日記専用：上部服薬・体調記録欄 -->
           <div class="medical-box" id="medical-box">
             <div class="medical-box-header">
               <span>🏥 服薬・体調記録（主治医報告用）</span>
@@ -1238,7 +1238,7 @@
                 <input type="text" id="med-dose" placeholder="例：1錠 / 10mg / 半錠 / 休薬日">
               </div>
               <div class="med-field full">
-                <label>体調など（変化・ASD / ADHD / アダルトチルドレンの気づき）</label>
+                <label>体調など（変化・ASD / ADHD / アダルトチルドレン）</label>
                 <textarea id="med-condition" placeholder="薬を飲んだ後の変化、体調、気持ちや特性について"></textarea>
               </div>
             </div>
@@ -1346,7 +1346,6 @@
     </button>
   </nav>
 
-  <!-- PDF範囲・項目選択モーダル -->
   <div class="modal-backdrop" id="pdf-modal">
     <div class="modal-box">
       <div class="modal-header">
@@ -1389,7 +1388,6 @@
     </div>
   </div>
 
-  <!-- 写真集ビューアモーダル -->
   <div class="modal-backdrop" id="album-modal">
     <div class="modal-box">
       <div class="modal-header">
@@ -1408,7 +1406,6 @@
     </div>
   </div>
 
-  <!-- Gemini連携モーダル -->
   <div class="modal-backdrop" id="gemini-modal">
     <div class="modal-box">
       <div class="modal-header">
@@ -1430,8 +1427,7 @@
       </div>
     </div>
   </div>
-
-  <script>
+    <script>
     const STORAGE_KEY = "mono_wiki_note_v1";
     let store = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"items":[]}');
 
@@ -2096,7 +2092,6 @@
       }
     });
 
-    // PDF範囲・項目選択＆直接PDFバイナリ生成（iPhoneファイル保存対応）
     function getFilteredPdfCandidates() {
       const allowMed = document.getElementById("pdf-chk-medical").checked;
       const allowDiary = document.getElementById("pdf-chk-diary").checked;
@@ -2208,7 +2203,6 @@
       renderPdfCandidateList(false);
     });
 
-    // 日本語テキストを折り返して描画するヘルパー
     function wrapTextLines(ctx, text, maxWidth) {
       const rawLines = String(text || "").split(/\r?\n/);
       const result = [];
@@ -2232,9 +2226,7 @@
       return result;
     }
 
-    // A4高解像度ページ群をレンダリングして本物のPDFバイナリ（Blob）を生成
     function buildMultiPagePdfBlob(candidates, rangeText) {
-      // A4比率 (210mm x 297mm) -> 1240 x 1754 px (約150dpi: 文字がくっきり読める大きさ)
       const PAGE_W = 1240;
       const PAGE_H = 1754;
       const MARGIN_X = 64;
@@ -2300,18 +2292,17 @@
           const doseText = item.medOffDay
             ? (item.medDose && item.medDose !== "休薬日" ? `休薬日（${item.medDose}）` : "休薬日")
             : (item.medDose || "—");
-          const timeText = item.medOffDay ? "—" : (item.medTime || "—");
-          const row1 = `時間: ${timeText}   ／   薬名: ${item.medName || "—"}   ／   量: ${doseText}`;
-          medLines.push(...wrapTextLines(ctx, row1, innerW));
+          const timeText = item.medOffDay ? "休薬日" : (item.medTime || "—");
+          const medSummary = [item.medName || "—", doseText, timeText].join(" / ");
+          medLines.push(...wrapTextLines(ctx, `服薬: ${medSummary}`, innerW));
           if ((item.medCondition || "").trim()) {
-            medLines.push(...wrapTextLines(ctx, `体調・気づき: ${item.medCondition.trim()}`, innerW));
+            medLines.push(...wrapTextLines(ctx, `体調: ${item.medCondition.trim()}`, innerW));
           }
         }
 
         const bodyText = stripHtml(item.bodyHtml).trim();
         const bodyLines = bodyText ? wrapTextLines(ctx, bodyText, innerW) : [];
 
-        // 必要高さを事前計算し、ページ末尾に収まらない場合のみ改ページ（1ページに複数詰め込み）
         const headH = 34;
         const medH = medLines.length > 0 ? (medLines.length * lineHeight + 12) : 0;
         const bodyH = bodyLines.length > 0 ? (bodyLines.length * lineHeight + 6) : 0;
@@ -2321,14 +2312,12 @@
           startNewPage(false);
         }
 
-        // 外枠
         ctx.strokeStyle = "#555555";
         ctx.lineWidth = 2;
         ctx.strokeRect(MARGIN_X, curY, CONTENT_W, boxH);
 
         let y = curY + innerPadY;
 
-        // 見出し行
         ctx.fillStyle = "#111111";
         ctx.font = `bold 23px ${FONT_FAMILY}`;
         ctx.fillText(headLine, MARGIN_X + innerPadX, y + 22);
@@ -2342,7 +2331,6 @@
         ctx.stroke();
         y += 8;
 
-        // 服薬・体調ブロック
         if (medLines.length > 0) {
           const medBoxH = medLines.length * lineHeight + 8;
           ctx.fillStyle = "#f2f5f9";
@@ -2357,7 +2345,6 @@
           y += medBoxH + 8;
         }
 
-        // 本文
         if (bodyLines.length > 0) {
           ctx.fillStyle = "#111111";
           ctx.font = `22px ${FONT_FAMILY}`;
@@ -2371,7 +2358,6 @@
         curY += boxH + 14;
       }
 
-      // ページ番号を右下に付与
       pages.forEach((pg, idx) => {
         const pctx = pg.getContext("2d");
         pctx.fillStyle = "#666666";
@@ -2384,7 +2370,6 @@
       return assemblePdfFromCanvases(pages);
     }
 
-    // JPEG画像埋め込み式の標準PDF 1.4バイナリを組み立てる
     function assemblePdfFromCanvases(canvases) {
       const encoder = new TextEncoder();
       const chunks = [];
@@ -2400,16 +2385,13 @@
         byteLen += u8.length;
       }
 
-      const offsets = [0]; // 1-indexed object offsets
-
+      const offsets = [0];
       pushStr("%PDF-1.4\n%\xFF\xFF\xFF\xFF\n");
 
       const pageCount = canvases.length;
-      // Object 1: Catalog
       offsets[1] = byteLen;
       pushStr("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
 
-      // Object 2: Pages (kids: 3, 6, 9, ...)
       const kidsRefs = [];
       for (let i = 0; i < pageCount; i++) {
         kidsRefs.push(`${3 + i * 3} 0 R`);
@@ -2417,7 +2399,6 @@
       offsets[2] = byteLen;
       pushStr(`2 0 obj\n<< /Type /Pages /Kids [${kidsRefs.join(" ")}] /Count ${pageCount} >>\nendobj\n`);
 
-      // A4 points: 595.28 x 841.89
       const A4_PT_W = "595.28";
       const A4_PT_H = "841.89";
 
@@ -2495,7 +2476,6 @@
         const fileName = `記録レポート_${formatDateKey(new Date())}.pdf`;
         const pdfFile = new File([pdfBlob], fileName, { type: "application/pdf" });
 
-        // iOS Safari / PWA で共有シート（「“ファイル”に保存」）が使える場合は優先起動
         if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
           try {
             await navigator.share({
@@ -2511,7 +2491,6 @@
           }
         }
 
-        // フォールバック：a[download] で直接ダウンロード保存
         const url = URL.createObjectURL(pdfBlob);
         const a = document.createElement("a");
         a.href = url;
@@ -2530,7 +2509,6 @@
       }
     });
 
-    // パレット・混色皿・手描き
     function initProPaletteUI() {
       const grid = document.getElementById("palette-grid");
       grid.innerHTML = PALETTE_36.map(hex =>
@@ -3640,11 +3618,11 @@
         if (item && item.type === "medical") {
           const lines = [];
           if (item.dateStr) lines.push(`日付: ${item.dateStr}`);
-          if (item.medOffDay) lines.push(`服薬状況: 休薬日`);
+          if (item.medOffDay) lines.push(`服薬: 休薬日`);
           if (!item.medOffDay && item.medTime) lines.push(`飲んだ時間: ${item.medTime}`);
           if (item.medName) lines.push(`薬名: ${item.medName}`);
           if (item.medDose) lines.push(`量: ${item.medDose}`);
-          if (item.medCondition) lines.push(`体調・気づき: ${item.medCondition}`);
+          if (item.medCondition) lines.push(`体調: ${item.medCondition}`);
           if (lines.length) medBlock = lines.join("\n") + "\n\n";
         }
 
