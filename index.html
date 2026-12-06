@@ -3,18 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>マイノート - アニメ＆記憶スタジオ</title>
+<title>ノートスタジオ</title>
 <style>
   :root {
-    --bg: #f4f3ef;
+    --bg: #f5f4f0;
     --paper: #ffffff;
-    --ink: #1a1a1a;
-    --muted: #6b6b6b;
-    --line: #dcd9d0;
-    --accent: #222222;
+    --ink: #181818;
+    --muted: #666666;
+    --line: #d8d5cc;
+    --accent: #202020;
     --soft: #eceae3;
-    --danger: #c62828;
-    --pin-pivot: #f4b400;
+    --sel-bg: #d9d9d9;
+    --danger: #b71c1c;
+    --pin-fixed: #f5c400;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -29,247 +30,212 @@
     width: 100%; height: 100%;
   }
 
-  /* 上部ヘッダー */
+  /* トップバー */
   .topbar {
-    height: 48px; padding: 0 10px;
+    height: 46px; padding: 0 10px;
     background: var(--paper); border-bottom: 1px solid var(--line);
-    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
     flex-shrink: 0;
   }
   .topbar-left, .topbar-right { display: flex; align-items: center; gap: 6px; }
-  .topbar-title { font-weight: 700; font-size: 15px; white-space: nowrap; }
+  .topbar-title { font-size: 15px; font-weight: 700; white-space: nowrap; }
   .btn {
     border: 1px solid var(--line); background: var(--paper); color: var(--ink);
-    border-radius: 7px; padding: 6px 10px; font-size: 12px; font-weight: 600;
+    border-radius: 7px; padding: 6px 10px; font-size: 12px; font-weight: 700;
     cursor: pointer; white-space: nowrap;
   }
-  .btn:active, .btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-  .btn-danger { color: var(--danger); border-color: #e5b8b8; }
+  .btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-danger { color: var(--danger); border-color: #e0b4b4; }
 
-  /* メイン領域 */
+  /* メインビュー */
   .main { flex: 1; position: relative; overflow: hidden; }
-  .view { display: none; width: 100%; height: 100%; overflow-y: auto; padding: 12px; }
+  .view { display: none; width: 100%; height: 100%; overflow-y: auto; padding: 10px; }
   .view.active { display: block; }
   #view-editor.active { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
 
-  /* 一覧・カレンダー・辞典・記憶 */
-  .card {
-    background: var(--paper); border: 1px solid var(--line); border-radius: 10px;
-    padding: 12px; margin-bottom: 10px;
+  /* ノート一覧 */
+  .note-card {
+    background: var(--paper); border: 1px solid var(--line); border-radius: 9px;
+    padding: 11px 12px; margin-bottom: 8px; cursor: pointer;
+    transition: background 0.12s ease;
   }
-  .card-title { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+  .note-card.selected {
+    background: var(--sel-bg);
+    border-color: #999999;
+  }
+  .note-card-title { font-size: 14px; font-weight: 700; }
+  .note-card-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* カレンダー・辞典・記憶 */
+  .card {
+    background: var(--paper); border: 1px solid var(--line); border-radius: 9px;
+    padding: 11px; margin-bottom: 8px;
+  }
+  .card-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
   .card-sub { font-size: 12px; color: var(--muted); }
   .row-flex { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
   .search-input, .select-input, .num-input {
     border: 1px solid var(--line); border-radius: 7px; padding: 6px 8px;
-    font-size: 13px; background: var(--paper); color: var(--ink);
+    font-size: 12px; background: var(--paper); color: var(--ink);
   }
-  .num-input { width: 64px; text-align: center; }
-
+  .num-input { width: 62px; text-align: center; }
   .cal-grid {
     display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
-    background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 8px;
-    margin-bottom: 10px;
+    background: var(--paper); border: 1px solid var(--line); border-radius: 9px;
+    padding: 8px; margin-bottom: 8px;
   }
   .cal-cell {
-    aspect-ratio: 1 / 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    border-radius: 6px; font-size: 12px; cursor: pointer; border: 1px solid transparent;
+    aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center;
+    border-radius: 6px; font-size: 12px; cursor: pointer;
   }
-  .cal-cell.selected { background: var(--accent); color: #fff; font-weight: 700; }
-  .cal-cell.has-entry { border-color: #999; font-weight: 700; }
+  .cal-cell.selected { background: var(--sel-bg); font-weight: 700; border: 1px solid #888; }
+  .cal-cell.has-entry { font-weight: 700; text-decoration: underline; }
 
-  /* 編集画面：上部ツールバー（文字・手描き・画像・辞典・タイムマシン・コマ撮り） */
+  /* 編集ツールバー */
   .editor-toolbar {
-    display: flex; align-items: center; gap: 6px; padding: 6px 8px;
-    background: var(--paper); border-bottom: 1px solid var(--line); overflow-x: auto; flex-shrink: 0;
+    display: flex; align-items: center; gap: 5px; padding: 5px 8px;
+    background: var(--paper); border-bottom: 1px solid var(--line);
+    overflow-x: auto; flex-shrink: 0;
   }
   .tool-chip {
     border: 1px solid var(--line); background: var(--bg); color: var(--ink);
-    border-radius: 7px; padding: 5px 9px; font-size: 12px; font-weight: 600;
+    border-radius: 7px; padding: 5px 8px; font-size: 12px; font-weight: 700;
     cursor: pointer; white-space: nowrap;
   }
   .tool-chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
+  /* 紙面 */
   .paper-scroll {
-    flex: 1; overflow: auto; padding: 12px; background: var(--bg);
+    flex: 1; overflow: auto; padding: 10px; background: var(--bg);
     display: flex; justify-content: center; align-items: flex-start;
   }
   .paper-sheet {
-    position: relative; width: 100%; max-width: 720px; min-height: 500px;
-    background: var(--paper); border: 1px solid var(--line); border-radius: 10px;
-    padding: 12px 14px 24px; box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    width: 100%; max-width: 720px; min-height: 440px;
+    background: var(--paper); border: 1px solid var(--line); border-radius: 9px;
+    padding: 10px 12px 18px;
   }
-  .title-row {
-    display: flex; align-items: center; gap: 8px;
-    border-bottom: 1px solid var(--line); padding-bottom: 8px; margin-bottom: 8px;
-    position: relative; z-index: 5;
+  .title-wrap {
+    border-bottom: 1px solid var(--line); padding-bottom: 6px; margin-bottom: 8px;
   }
   #note-title {
-    flex: 1; border: none; outline: none; font-size: 18px; font-weight: 700;
-    background: transparent; color: var(--ink);
+    width: 100%; border: none; outline: none; background: transparent;
+    font-size: 17px; font-weight: 700; color: var(--ink);
   }
-  .title-excluded-badge {
-    font-size: 10px; color: var(--muted); background: var(--soft);
-    padding: 2px 6px; border-radius: 999px; white-space: nowrap;
-  }
-
-  /* 撮影対象エリア（タイトル除外） */
   .capture-area {
-    position: relative; min-height: 420px; width: 100%;
+    position: relative; width: 100%; min-height: 360px;
   }
   #note-body {
-    position: relative; z-index: 2; min-height: 410px; outline: none;
-    font-size: 16px; line-height: 1.75; white-space: pre-wrap; word-break: break-word;
-    padding: 4px 2px;
+    position: relative; z-index: 2; min-height: 350px; outline: none;
+    font-size: 15px; line-height: 1.7; white-space: pre-wrap; word-break: break-word;
+    padding: 2px; pointer-events: none;
   }
   #note-body:empty:before {
     content: attr(data-placeholder); color: #aaa; pointer-events: none;
   }
-  #layer-under, #layer-over, #layer-onion {
+  #layer-under, #layer-over, #layer-onion, #layer-ui {
     position: absolute; inset: 0; width: 100%; height: 100%;
     pointer-events: none;
   }
   #layer-under { z-index: 1; }
+  #media-layer { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
   #layer-over { z-index: 3; }
-  #layer-onion {
-    z-index: 4;
-    opacity: 0.35;
-    filter: grayscale(100%) contrast(1.1);
-  }
-  #media-layer {
-    position: absolute; inset: 0; z-index: 2; pointer-events: none;
-  }
-  .placed-img {
-    position: absolute; pointer-events: auto; max-width: 240px; height: auto;
-    user-select: none; -webkit-user-drag: none; touch-action: none;
-    transform-origin: center center;
-  }
+  #layer-onion { z-index: 4; opacity: 0.35; filter: grayscale(100%); }
+  #layer-ui { z-index: 5; }
+  #pin-layer { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
 
-  /* 鋲マーカー（通常＝移動可 / 黄色＝固定＆回転可） */
-  .pin-layer {
-    position: absolute; inset: 0; z-index: 6; pointer-events: none;
+  .placed-img {
+    position: absolute; pointer-events: auto; user-select: none;
+    -webkit-user-drag: none; touch-action: none; transform-origin: center center;
   }
+  .placed-img.selected { outline: 2px solid #333; }
+
   .pin-marker {
     position: absolute; width: 20px; height: 20px; margin-left: -10px; margin-top: -10px;
-    border-radius: 50%; background: var(--accent); border: 2px solid #fff;
-    box-shadow: 0 1px 4px rgba(0,0,0,0.35); pointer-events: auto; cursor: pointer;
-    touch-action: none; display: flex; align-items: center; justify-content: center;
-    color: #fff; font-size: 9px; font-weight: 700;
+    border-radius: 50%; background: var(--accent); color: #fff;
+    border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.35);
+    pointer-events: auto; cursor: pointer; touch-action: none;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px; font-weight: 700;
   }
-  .pin-marker.pivot-active {
-    background: var(--pin-pivot); color: #1a1a1a; border-color: #1a1a1a;
-    transform: scale(1.18);
+  .pin-marker.fixed {
+    background: var(--pin-fixed); color: #181818; border-color: #181818;
   }
-  .pin-marker.selected:not(.pivot-active) {
-    box-shadow: 0 0 0 2px var(--accent), 0 1px 4px rgba(0,0,0,0.35);
+  .pin-marker.selected:not(.fixed) {
+    box-shadow: 0 0 0 2px #181818, 0 1px 4px rgba(0,0,0,0.35);
   }
-
-  /* 一番下の上：色・太さ・バケツ・図形・鋲・削除／4丸矢印・もどる・すすむ */
-  .draw-dock {
-    background: var(--paper); border-top: 1px solid var(--line);
-    padding: 7px 8px; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0;
-  }
-  .dock-row-top {
-    display: flex; align-items: center; gap: 6px; overflow-x: auto; font-size: 12px;
-  }
-  .dock-row-mid {
-    display: flex; align-items: center; justify-content: space-between; gap: 6px; overflow-x: auto;
-  }
-  .rot-group {
-    display: flex; align-items: center; gap: 4px;
-  }
-  .rot-btn {
-    width: 34px; height: 32px; border: 1px solid var(--line); border-radius: 7px;
-    background: var(--bg); color: var(--ink); font-size: 15px; font-weight: 700;
-    cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
-  }
-  .rot-btn:active { background: var(--accent); color: #fff; }
-  .history-group {
-    display: flex; align-items: center; gap: 5px;
-  }
-
-  /* 太さスライド調整ポップオーバー */
-  .size-popover {
-    display: none; align-items: center; gap: 8px;
-    background: var(--soft); border: 1px solid var(--line); border-radius: 8px;
-    padding: 5px 10px; font-size: 12px;
-  }
-  .size-popover.active { display: flex; }
-  .size-popover input[type="range"] { width: 110px; }
-
-  /* 一番下：左に「かく」「つかむ」、右に広めの「パッド」、近くに「タップ」 */
-  .action-row {
-    display: flex; gap: 6px; align-items: stretch;
-  }
-  .left-mode-stack {
-    display: flex; flex-direction: column; gap: 5px; width: 108px; flex-shrink: 0;
-  }
-  .mode-square-btn {
-    height: 36px; border: 1.5px solid var(--accent); border-radius: 8px;
-    background: var(--paper); color: var(--ink); font-size: 13px; font-weight: 700;
-    cursor: pointer; touch-action: none;
-  }
-  .mode-square-btn.active {
-    background: var(--accent); color: #fff;
-  }
-  .tap-side-btn {
-    width: 66px; border: 1.5px solid var(--accent); border-radius: 8px;
-    background: var(--soft); color: var(--ink); font-size: 13px; font-weight: 700;
-    cursor: pointer; flex-shrink: 0;
-  }
-  .tap-side-btn:active, .tap-side-btn.active {
-    background: var(--accent); color: #fff;
-  }
-  .pad-wide-btn {
-    flex: 1; min-height: 77px; border: 1.5px dashed var(--accent); border-radius: 10px;
-    background: #faf9f5; color: var(--ink); font-size: 14px; font-weight: 700;
-    cursor: pointer; touch-action: none; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; gap: 2px;
-  }
-  .pad-wide-btn:active, .pad-wide-btn.active {
-    background: var(--soft); border-style: solid;
-  }
-  .pad-sub { font-size: 10px; color: var(--muted); font-weight: 600; }
 
   /* タイムマシン＆コマ撮りバー */
-  .tm-bar, .stopmo-bar {
-    background: #faf9f5; border-top: 1px solid var(--line);
-    padding: 7px 8px; display: none; align-items: center; gap: 6px; flex-wrap: wrap;
-    flex-shrink: 0; font-size: 12px;
+  .sub-bar {
+    display: none; align-items: center; gap: 6px; flex-wrap: wrap;
+    padding: 6px 8px; background: #faf9f5; border-top: 1px solid var(--line);
+    font-size: 12px; flex-shrink: 0;
   }
-  .tm-bar.active, .stopmo-bar.active { display: flex; }
-  .stopmo-preview-box {
+  .sub-bar.active { display: flex; }
+  .sm-preview {
     display: none; align-items: center; gap: 8px; width: 100%;
-    padding: 6px 8px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px;
+    padding: 6px; background: var(--paper); border: 1px solid var(--line); border-radius: 7px;
   }
-  .stopmo-preview-box.active { display: flex; }
-  .stopmo-preview-box img {
-    max-width: 140px; max-height: 90px; border: 1px solid var(--line); border-radius: 4px;
-  }
+  .sm-preview.active { display: flex; }
+  .sm-preview img { max-width: 130px; max-height: 85px; border: 1px solid var(--line); }
 
-  /* 下部タブバー（ノート・カレンダー・辞典・一番右端に記憶） */
+  /* 下部操作エリア */
+  .bottom-dock {
+    background: var(--paper); border-top: 1px solid var(--line);
+    padding: 6px 8px; display: flex; flex-direction: column; gap: 6px;
+    flex-shrink: 0;
+  }
+  .tool-strip {
+    display: flex; align-items: center; gap: 5px; overflow-x: auto;
+  }
+  .color-swatch {
+    width: 18px; height: 18px; border-radius: 4px; border: 1px solid #888;
+    display: inline-block; flex-shrink: 0;
+  }
+  .size-bar {
+    display: none; align-items: center; gap: 8px;
+    background: var(--soft); border: 1px solid var(--line); border-radius: 7px;
+    padding: 4px 8px; font-size: 12px;
+  }
+  .size-bar.active { display: flex; }
+
+  .ab-pad-row {
+    display: flex; align-items: stretch; gap: 6px;
+  }
+  .ab-box {
+    width: 82px; height: 66px; border: 1.5px solid var(--accent); border-radius: 9px;
+    background: var(--paper); color: var(--ink); font-size: 13px; font-weight: 700;
+    cursor: pointer; touch-action: none; flex-shrink: 0;
+  }
+  .ab-box.active { background: var(--accent); color: #fff; }
+  .pad-box {
+    flex: 1; height: 66px; border: 1.5px dashed var(--accent); border-radius: 9px;
+    background: #faf9f5; color: var(--ink); font-size: 13px; font-weight: 700;
+    cursor: pointer; touch-action: none;
+  }
+  .pad-box.active { background: var(--soft); border-style: solid; }
+
+  /* タブバー */
   .tabbar {
-    height: 54px; background: var(--paper); border-top: 1px solid var(--line);
+    height: 52px; background: var(--paper); border-top: 1px solid var(--line);
     display: grid; grid-template-columns: repeat(4, 1fr); flex-shrink: 0;
   }
   .tab-btn {
     border: none; background: transparent; color: var(--muted);
-    font-size: 12px; font-weight: 600; cursor: pointer;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    font-size: 12px; font-weight: 700; cursor: pointer;
   }
-  .tab-btn.active { color: var(--ink); font-weight: 700; background: var(--soft); }
+  .tab-btn.active { color: var(--ink); background: var(--soft); }
 </style>
 </head>
 <body>
 <div class="app">
   <header class="topbar">
     <div class="topbar-left">
-      <button class="btn" id="btn-back" style="display:none;">＜ 一覧</button>
+      <button class="btn" id="btn-back" style="display:none;">＜ ノート一覧</button>
       <span class="topbar-title" id="topbar-title">ノート</span>
     </div>
     <div class="topbar-right">
-      <button class="btn btn-danger" id="btn-editor-delete" style="display:none;">削除</button>
-      <button class="btn" id="btn-new-note">＋ 新規</button>
+      <button class="btn" id="btn-new">＋新規</button>
+      <button class="btn btn-danger" id="btn-delete">－削除</button>
     </div>
   </header>
 
@@ -279,7 +245,7 @@
       <div id="notes-list"></div>
     </section>
 
-    <!-- カレンダー日記 -->
+    <!-- カレンダー -->
     <section id="view-calendar" class="view">
       <div class="row-flex" style="margin-bottom:8px;">
         <button class="btn" id="cal-prev">＜</button>
@@ -288,176 +254,136 @@
       </div>
       <div class="cal-grid" id="cal-grid"></div>
       <div class="row-flex" style="margin-bottom:8px;">
-        <span id="cal-selected-label" style="font-size:13px;font-weight:700;"></span>
-        <button class="btn" id="cal-add-diary">＋ この日の日記</button>
+        <span id="cal-selected-label" style="font-size:12px;font-weight:700;"></span>
+        <button class="btn" id="cal-add-diary">＋ 日記</button>
       </div>
       <div id="diary-list"></div>
     </section>
 
     <!-- 辞典 -->
     <section id="view-wiki" class="view">
-      <div class="row-flex" style="margin-bottom:10px;">
-        <input type="search" id="wiki-search" class="search-input" style="flex:1;" placeholder="辞典を検索...">
-        <button class="btn" id="btn-new-wiki">＋ 項目追加</button>
+      <div class="row-flex" style="margin-bottom:8px;">
+        <input type="search" id="wiki-search" class="search-input" style="flex:1;" placeholder="検索">
+        <button class="btn" id="btn-new-wiki">＋ 項目</button>
       </div>
       <div id="wiki-list"></div>
     </section>
 
-    <!-- 記憶（カセット単位でタイムマシン・コマ撮りを保存／読み込み） -->
+    <!-- 記憶 -->
     <section id="view-memory" class="view">
       <div class="card">
-        <div class="card-title">記憶テープ管理（メモ単位）</div>
-        <div class="card-sub" style="margin-bottom:8px;">
-          対象メモを選んで、タイムマシンとコマ撮りの記憶をJSONカセットとして保存・読み込みできます。
-        </div>
-        <div class="row-flex" style="margin-bottom:10px;">
-          <label style="font-size:12px;font-weight:600;">対象メモ：</label>
+        <div class="card-title">記憶カセット（メモ単位）</div>
+        <div class="row-flex" style="margin-bottom:8px;">
           <select id="memory-memo-select" class="select-input" style="flex:1;"></select>
         </div>
-        <div class="row-flex" style="margin-bottom:8px;">
-          <button class="btn" id="btn-export-tm">💾 タイムマシン記憶を保存</button>
-          <button class="btn" id="btn-import-tm">📂 タイムマシン記憶を読込</button>
+        <div class="row-flex" style="margin-bottom:6px;">
+          <button class="btn" id="btn-export-tm">タイムマシン保存</button>
+          <button class="btn" id="btn-import-tm">タイムマシン読込</button>
           <input type="file" id="file-import-tm" accept=".json,application/json" style="display:none;">
         </div>
         <div class="row-flex">
-          <button class="btn" id="btn-export-sm">🎞️ コマ撮り記憶を保存</button>
-          <button class="btn" id="btn-import-sm">📂 コマ撮り記憶を読込</button>
+          <button class="btn" id="btn-export-sm">コマ撮り保存</button>
+          <button class="btn" id="btn-import-sm">コマ撮り読込</button>
           <input type="file" id="file-import-sm" accept=".json,application/json" style="display:none;">
         </div>
       </div>
-      <div class="card" id="memory-status-card">
-        <div class="card-title">選択中メモの記憶状態</div>
-        <div class="card-sub" id="memory-status-text">メモを選択してください。</div>
+      <div class="card">
+        <div class="card-sub" id="memory-status-text"></div>
       </div>
     </section>
 
-    <!-- 編集画面 -->
+    <!-- ノート編集 -->
     <section id="view-editor" class="view">
-      <!-- 上部ツールバー：文字・手描き・画像・辞典・タイムマシン・コマ撮り -->
       <div class="editor-toolbar">
-        <button class="tool-chip" id="top-tool-text">文字</button>
-        <button class="tool-chip active" id="top-tool-draw">手描き</button>
-        <button class="tool-chip" id="top-tool-img">画像</button>
-        <button class="tool-chip" id="top-tool-wiki">辞典</button>
-        <button class="tool-chip" id="top-tool-tm">タイムマシン</button>
-        <button class="tool-chip" id="top-tool-stopmo">コマ撮り</button>
+        <button class="tool-chip" id="top-text">文字</button>
+        <button class="tool-chip active" id="top-draw">手描き</button>
+        <button class="tool-chip" id="top-img">画像</button>
+        <button class="tool-chip" id="top-wiki">辞典</button>
+        <button class="tool-chip" id="top-tm">タイムマシン</button>
+        <button class="tool-chip" id="top-stopmo">コマ撮り</button>
         <input type="file" id="img-input" accept="image/*" style="display:none;">
       </div>
 
-      <div class="paper-scroll" id="paper-scroll">
-        <div class="paper-sheet" id="paper-sheet">
-          <!-- タイトル欄（コマ撮り撮影対象外） -->
-          <div class="title-row">
-            <input type="text" id="note-title" placeholder="タイトル">
-            <span class="title-excluded-badge">タイトルは撮影外</span>
+      <div class="paper-scroll">
+        <div class="paper-sheet">
+          <div class="title-wrap">
+            <input type="text" id="note-title" placeholder="タイトル入力">
           </div>
-
-          <!-- 内容エリア（コマ撮り撮影対象：文字・画像・手描き・図形） -->
           <div class="capture-area" id="capture-area">
             <canvas id="layer-under"></canvas>
             <div id="media-layer"></div>
-            <div id="note-body" contenteditable="true" data-placeholder="ここに文字・手描き・図形・画像を作成..."></div>
+            <div id="note-body" contenteditable="true" data-placeholder="本文"></div>
             <canvas id="layer-over"></canvas>
             <canvas id="layer-onion"></canvas>
-            <div class="pin-layer" id="pin-layer"></div>
+            <canvas id="layer-ui"></canvas>
+            <div id="pin-layer"></div>
           </div>
         </div>
       </div>
 
-      <!-- タイムマシンバー -->
-      <div class="tm-bar" id="tm-bar">
+      <div class="sub-bar" id="tm-bar">
         <strong>タイムマシン</strong>
-        <button class="btn" id="btn-tm-prev">＜ 1手前</button>
-        <input type="range" id="tm-slider" min="0" max="0" value="0" style="flex:1;min-width:90px;">
-        <button class="btn" id="btn-tm-next">1手先 ＞</button>
-        <span id="tm-status">0 / 0</span>
+        <button class="btn" id="btn-tm-prev">＜</button>
+        <input type="range" id="tm-slider" min="0" max="0" value="0" style="flex:1;min-width:80px;">
+        <button class="btn" id="btn-tm-next">＞</button>
+        <span id="tm-status">0/0</span>
       </div>
 
-      <!-- コマ撮りバー -->
-      <div class="stopmo-bar" id="stopmo-bar">
-        <button class="btn" id="btn-sm-shoot">● 撮る</button>
-        <button class="btn" id="btn-sm-play">▶ 再生</button>
-        <label style="display:flex;align-items:center;gap:4px;">
-          <span>速さ(fps):</span>
-          <input type="number" id="btn-sm-fps" class="num-input" min="1" max="30" value="6">
-        </label>
-        <button class="btn" id="btn-sm-gif">GIF書き出し</button>
+      <div class="sub-bar" id="stopmo-bar">
+        <button class="btn" id="btn-sm-shoot">撮影</button>
+        <button class="btn" id="btn-sm-play">再生</button>
+        <input type="number" id="btn-sm-fps" class="num-input" min="1" max="30" value="6">
+        <span>fps</span>
+        <button class="btn" id="btn-sm-gif">GIF</button>
         <button class="btn btn-danger" id="btn-sm-clear">クリア</button>
-        <span id="sm-count-label" style="margin-left:auto;font-weight:700;">0コマ</span>
-
-        <div class="stopmo-preview-box" id="sm-preview-box">
-          <img id="sm-preview-img" alt="コマ撮りプレビュー">
-          <div style="flex:1;">
-            <div style="font-weight:700;margin-bottom:4px;">コマ撮り再生 / GIFプレビュー</div>
-            <a id="sm-gif-download" class="btn" download="stopmotion.gif" style="display:none;text-decoration:none;">GIFをダウンロード</a>
-          </div>
+        <span id="sm-count" style="margin-left:auto;font-weight:700;">0コマ</span>
+        <div class="sm-preview" id="sm-preview">
+          <img id="sm-preview-img" alt="">
+          <a id="sm-gif-dl" class="btn" download="stopmotion.gif" style="display:none;text-decoration:none;">保存</a>
           <button class="btn" id="sm-preview-close">閉じる</button>
         </div>
       </div>
 
-      <!-- 一番下の上＆一番下 -->
-      <div class="draw-dock" id="draw-dock">
-        <!-- 上段：色・太さ・バケツ・図形・鋲・削除 -->
-        <div class="dock-row-top">
-          <button class="btn" id="btn-color-pick">🎨 色</button>
-          <input type="color" id="draw-color" value="#111111" style="width:28px;height:28px;padding:0;border:none;background:none;cursor:pointer;">
-          <button class="btn" id="btn-size-pick">📏 太さ</button>
-          <span id="draw-size-label" style="font-weight:700;min-width:28px;">4px</span>
-          <button class="btn" id="btn-bucket">🪣 バケツ</button>
-          <button class="btn" id="btn-shape-mode">📐 図形</button>
-          <button class="btn" id="btn-pin-mode">📌 鋲</button>
-          <button class="btn btn-danger" id="btn-pin-delete">🗑 削除</button>
-          <span id="mode-hint" style="color:var(--muted);"></span>
+      <div class="bottom-dock">
+        <div class="tool-strip">
+          <span class="color-swatch" id="color-swatch" style="background:#181818;"></span>
+          <button class="btn" id="btn-color">色</button>
+          <input type="color" id="color-input" value="#181818" style="width:24px;height:24px;padding:0;border:none;background:none;">
+          <button class="btn" id="btn-size">太さ</button>
+          <span id="size-label" style="font-size:12px;font-weight:700;min-width:28px;">0px</span>
+          <button class="btn" id="btn-fill">ぬり</button>
+          <button class="btn" id="btn-shape">図形</button>
+          <button class="btn" id="btn-pin">鋲</button>
+          <button class="btn" id="btn-undo">もどる</button>
+          <button class="btn" id="btn-redo">すすむ</button>
+          <button class="btn btn-danger" id="btn-erase-sel">削除</button>
         </div>
 
-        <!-- 太さスライド調整（太さボタンを押したとき表示） -->
-        <div class="size-popover" id="size-popover">
-          <span>太さ調整:</span>
-          <input type="range" id="draw-size-range" min="1" max="60" value="4">
-          <span id="draw-size-range-val">4px</span>
+        <div class="size-bar" id="size-bar">
+          <input type="range" id="size-range" min="0" max="60" value="0" style="flex:1;">
+          <span id="size-range-label">0px</span>
         </div>
 
-        <!-- 下段：4つの丸矢印アイコン・もどる・すすむ -->
-        <div class="dock-row-mid">
-          <div class="rot-group" title="回転操作">
-            <button class="rot-btn" id="rot-ccw-fine" title="左へ少し回す(-15°)">↺</button>
-            <button class="rot-btn" id="rot-cw-fine" title="右へ少し回す(+15°)">↻</button>
-            <button class="rot-btn" id="rot-ccw-quarter" title="左へ90°回す">⟲</button>
-            <button class="rot-btn" id="rot-cw-quarter" title="右へ90°回す">⟳</button>
-          </div>
-          <div class="history-group">
-            <button class="btn" id="btn-undo">もどる</button>
-            <button class="btn" id="btn-redo">すすむ</button>
-          </div>
-        </div>
-
-        <!-- 一番下：左に「かく」「つかむ」、近くに「タップ」、右に広めの「パッド」 -->
-        <div class="action-row">
-          <div class="left-mode-stack">
-            <button class="mode-square-btn active" id="btn-left-draw">かく</button>
-            <button class="mode-square-btn" id="btn-left-grasp">つかむ</button>
-          </div>
-          <button class="tap-side-btn" id="btn-tap-btn">タップ</button>
-          <button class="pad-wide-btn" id="btn-pad-btn">
-            <span>パッド</span>
-            <span class="pad-sub" id="pad-sub-label">なぞって操作・カーソル移動</span>
-          </button>
+        <div class="ab-pad-row">
+          <button class="ab-box active" id="btn-a">A<br><span id="a-sub" style="font-size:11px;">つかむ</span></button>
+          <button class="ab-box" id="btn-b">B<br><span id="b-sub" style="font-size:11px;">描く</span></button>
+          <button class="pad-box" id="btn-pad">パッド</button>
         </div>
       </div>
     </section>
   </main>
 
   <nav class="tabbar">
-    <button class="tab-btn active" data-tab="notes"><span>ノート</span></button>
-    <button class="tab-btn" data-tab="calendar"><span>カレンダー</span></button>
-    <button class="tab-btn" data-tab="wiki"><span>辞典</span></button>
-    <button class="tab-btn" data-tab="memory"><span>記憶</span></button>
+    <button class="tab-btn active" data-tab="notes">ノート</button>
+    <button class="tab-btn" data-tab="calendar">カレンダー</button>
+    <button class="tab-btn" data-tab="wiki">辞典</button>
+    <button class="tab-btn" data-tab="memory">記憶</button>
   </nav>
 </div>
 
 <script>
 (() => {
-  const STORAGE_KEY = 'mynote_studio_v2_data';
+  const STORAGE_KEY = 'note_studio_ab_v1';
 
   function todayStr() {
     const d = new Date();
@@ -470,7 +396,7 @@
         id: 'p-' + Date.now(),
         type: 'note',
         date: todayStr(),
-        title: '最初のメモ',
+        title: 'メモ 1',
         body: '',
         underData: '',
         overData: '',
@@ -481,11 +407,9 @@
         stopMotion: []
       }
     ],
-    wiki: [
-      { id: 'w-1', term: 'コマ撮り', desc: 'タイトルを除いた内容エリアを1コマずつ撮影し、再生やGIF書き出しができる機能。' },
-      { id: 'w-2', term: '鋲（びょう）', desc: '1回で移動でき、もう一度押して黄色にすると固定されて鋲を中心に回転できる関節。' }
-    ],
+    wiki: [],
     activePageId: null,
+    selectedNoteIds: [],
     activeTab: 'notes',
     calYear: new Date().getFullYear(),
     calMonth: new Date().getMonth(),
@@ -493,16 +417,14 @@
   });
 
   let state = loadState();
-  if (!state.activePageId && state.pages.length > 0) {
-    state.activePageId = state.pages[0].id;
-  }
+  if (!state.activePageId && state.pages.length > 0) state.activePageId = state.pages[0].id;
+  if (!Array.isArray(state.selectedNoteIds)) state.selectedNoteIds = [];
 
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return defaultData();
-      const parsed = JSON.parse(raw);
-      return Object.assign(defaultData(), parsed);
+      return Object.assign(defaultData(), JSON.parse(raw));
     } catch {
       return defaultData();
     }
@@ -521,8 +443,9 @@
   };
   const topbarTitle = document.getElementById('topbar-title');
   const btnBack = document.getElementById('btn-back');
-  const btnNewNote = document.getElementById('btn-new-note');
-  const btnEditorDelete = document.getElementById('btn-editor-delete');
+  const btnNew = document.getElementById('btn-new');
+  const btnDelete = document.getElementById('btn-delete');
+
   const captureArea = document.getElementById('capture-area');
   const noteTitle = document.getElementById('note-title');
   const noteBody = document.getElementById('note-body');
@@ -531,85 +454,108 @@
   const layerUnder = document.getElementById('layer-under');
   const layerOver = document.getElementById('layer-over');
   const layerOnion = document.getElementById('layer-onion');
+  const layerUi = document.getElementById('layer-ui');
   const ctxUnder = layerUnder.getContext('2d', { willReadFrequently: true });
   const ctxOver = layerOver.getContext('2d', { willReadFrequently: true });
   const ctxOnion = layerOnion.getContext('2d', { willReadFrequently: true });
-
-  const drawColorBtn = document.getElementById('btn-color-pick');
-  const drawColorInput = document.getElementById('draw-color');
-  const drawSizeBtn = document.getElementById('btn-size-pick');
-  const drawSizeLabel = document.getElementById('draw-size-label');
-  const sizePopover = document.getElementById('size-popover');
-  const drawSizeRange = document.getElementById('draw-size-range');
-  const drawSizeRangeVal = document.getElementById('draw-size-range-val');
-  const btnBucket = document.getElementById('btn-bucket');
-  const btnShapeMode = document.getElementById('btn-shape-mode');
-  const btnPinMode = document.getElementById('btn-pin-mode');
-  const btnPinDelete = document.getElementById('btn-pin-delete');
-  const modeHint = document.getElementById('mode-hint');
-
-  const btnLeftDraw = document.getElementById('btn-left-draw');
-  const btnLeftGrasp = document.getElementById('btn-left-grasp');
-  const btnTapBtn = document.getElementById('btn-tap-btn');
-  const btnPadBtn = document.getElementById('btn-pad-btn');
-  const padSubLabel = document.getElementById('pad-sub-label');
+  const ctxUi = layerUi.getContext('2d');
 
   // topMode: 'text' | 'draw' | 'img' | 'wiki' | 'tm' | 'stopmo'
   let topMode = 'draw';
-  // subTool: 'draw' | 'shape' | 'pin'
-  let subTool = 'draw';
-  // leftAction: 'draw' | 'grasp'
-  let leftAction = 'draw';
-  let bucketActive = false;
+  // toolMode: 'draw' | 'shape' | 'pin'
+  let toolMode = 'draw';
+  let fillActive = false;
 
-  let cursorPt = { x: 140, y: 140 };
-  let isDrawingStroke = false;
-  let lastStrokePt = null;
-  let shapePoints = [];
+  let cursor = { x: 160, y: 160 };
+  let activePinId = null;
   let selectedPinId = null;
+  let selectedImgId = null;
+  let selectedStrokeRect = null;
+  let selectionBox = null; // { x1, y1, x2, y2 }
+  let rangeStart = null;
+  let isRangeSelecting = false;
+  let shapeVerts = [];
+  let isDrawing = false;
+  let lastDrawPt = null;
 
-  function escapeHtml(str) {
+  function esc(str) {
     return String(str).replace(/[&<>"']/g, s => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     }[s]));
   }
 
-  function drawDataUrlToCanvas(dataUrl, ctx, w, h) {
+  function loadImageToCtx(dataUrl, ctx, w, h) {
     if (!dataUrl) return;
-    const img = new Image();
-    img.onload = () => {
+    const im = new Image();
+    im.onload = () => {
       ctx.clearRect(0, 0, w, h);
-      ctx.drawImage(img, 0, 0, w, h);
+      ctx.drawImage(im, 0, 0, w, h);
     };
-    img.src = dataUrl;
+    im.src = dataUrl;
   }
 
   function resizeCanvases() {
     const rect = captureArea.getBoundingClientRect();
-    const w = Math.max(300, Math.floor(rect.width));
-    const h = Math.max(400, Math.floor(rect.height));
-    if (layerUnder.width === w && layerUnder.height === h) return;
+    const w = Math.max(280, Math.floor(rect.width));
+    const h = Math.max(340, Math.floor(rect.height));
+    if (layerOver.width === w && layerOver.height === h) {
+      drawCursorAndSelection();
+      return;
+    }
+    const uSnap = layerUnder.width > 0 ? layerUnder.toDataURL() : '';
+    const oSnap = layerOver.width > 0 ? layerOver.toDataURL() : '';
+    const nSnap = layerOnion.width > 0 ? layerOnion.toDataURL() : '';
 
-    const snapUnder = layerUnder.width > 0 ? layerUnder.toDataURL() : '';
-    const snapOver = layerOver.width > 0 ? layerOver.toDataURL() : '';
-    const snapOnion = layerOnion.width > 0 ? layerOnion.toDataURL() : '';
-
-    [layerUnder, layerOver, layerOnion].forEach(c => {
+    [layerUnder, layerOver, layerOnion, layerUi].forEach(c => {
       c.width = w;
       c.height = h;
     });
 
-    if (snapUnder) drawDataUrlToCanvas(snapUnder, ctxUnder, w, h);
-    if (snapOver) drawDataUrlToCanvas(snapOver, ctxOver, w, h);
-    if (snapOnion) drawDataUrlToCanvas(snapOnion, ctxOnion, w, h);
+    if (uSnap) loadImageToCtx(uSnap, ctxUnder, w, h);
+    if (oSnap) loadImageToCtx(oSnap, ctxOver, w, h);
+    if (nSnap) loadImageToCtx(nSnap, ctxOnion, w, h);
+    drawCursorAndSelection();
   }
 
-  function getAreaPoint(clientX, clientY) {
-    const rect = captureArea.getBoundingClientRect();
-    return {
-      x: Math.max(0, Math.min(layerOver.width - 1, clientX - rect.left)),
-      y: Math.max(0, Math.min(layerOver.height - 1, clientY - rect.top))
-    };
+  function drawCursorAndSelection() {
+    if (!ctxUi || layerUi.width === 0) return;
+    ctxUi.clearRect(0, 0, layerUi.width, layerUi.height);
+
+    if (selectionBox) {
+      const x = Math.min(selectionBox.x1, selectionBox.x2);
+      const y = Math.min(selectionBox.y1, selectionBox.y2);
+      const w = Math.abs(selectionBox.x2 - selectionBox.x1);
+      const h = Math.abs(selectionBox.y2 - selectionBox.y1);
+      ctxUi.save();
+      ctxUi.strokeStyle = '#202020';
+      ctxUi.lineWidth = 1.5;
+      ctxUi.setLineDash([5, 4]);
+      ctxUi.strokeRect(x, y, w, h);
+      ctxUi.restore();
+    }
+
+    if (selectedStrokeRect) {
+      ctxUi.save();
+      ctxUi.strokeStyle = '#1976d2';
+      ctxUi.lineWidth = 1.5;
+      ctxUi.setLineDash([4, 3]);
+      ctxUi.strokeRect(selectedStrokeRect.x, selectedStrokeRect.y, selectedStrokeRect.w, selectedStrokeRect.h);
+      ctxUi.restore();
+    }
+
+    // カーソル表示
+    ctxUi.save();
+    ctxUi.beginPath();
+    ctxUi.arc(cursor.x, cursor.y, 7, 0, Math.PI * 2);
+    ctxUi.strokeStyle = '#181818';
+    ctxUi.lineWidth = 2;
+    ctxUi.stroke();
+
+    ctxUi.beginPath();
+    ctxUi.arc(cursor.x, cursor.y, 2, 0, Math.PI * 2);
+    ctxUi.fillStyle = '#181818';
+    ctxUi.fill();
+    ctxUi.restore();
   }
   // === PART1_END ===
  // === PART2_START ===
@@ -618,7 +564,7 @@
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch (e) {
-      console.warn('保存容量の上限またはエラー:', e);
+      console.warn('保存エラー:', e);
     }
   }
 
@@ -666,7 +612,7 @@
     const idx = typeof page.tmIndex === 'number' && page.tmIndex >= 0 ? page.tmIndex : Math.max(0, list.length - 1);
     slider.max = Math.max(0, list.length - 1);
     slider.value = list.length > 0 ? idx : 0;
-    status.textContent = list.length > 0 ? `${idx + 1} / ${list.length}` : '0 / 0';
+    status.textContent = list.length > 0 ? `${idx + 1}/${list.length}` : '0/0';
   }
 
   function undoStep() {
@@ -689,86 +635,82 @@
     syncTmUi();
   }
 
-  function updateActionLabels() {
-    if (subTool === 'shape') {
-      btnLeftDraw.textContent = '点';
-      btnShapeMode.classList.add('active');
-      btnPinMode.classList.remove('active');
-      modeHint.textContent = '頂点を打って始点近くで完成';
-    } else if (subTool === 'pin') {
-      btnLeftDraw.textContent = '鋲';
-      btnPinMode.classList.add('active');
-      btnShapeMode.classList.remove('active');
-      modeHint.textContent = '打った鋲をもう一度押すと黄色になり回転可';
-    } else {
-      btnLeftDraw.textContent = 'かく';
-      btnShapeMode.classList.remove('active');
-      btnPinMode.classList.remove('active');
-      modeHint.textContent = bucketActive ? 'バケツ有効：カーソル位置を塗ります' : '';
-    }
+  function updateABLabels() {
+    const aSub = document.getElementById('a-sub');
+    const bSub = document.getElementById('b-sub');
+    document.getElementById('btn-shape').classList.toggle('active', toolMode === 'shape');
+    document.getElementById('btn-pin').classList.toggle('active', toolMode === 'pin');
+    document.getElementById('btn-fill').classList.toggle('active', fillActive);
 
-    btnLeftDraw.classList.toggle('active', leftAction === 'draw');
-    btnLeftGrasp.classList.toggle('active', leftAction === 'grasp');
-    btnBucket.classList.toggle('active', bucketActive);
+    // Aは常に「つかむ」（範囲選択中は範囲選択確定／解除も兼ねる）
+    aSub.textContent = isRangeSelecting ? '範囲確定' : 'つかむ';
 
-    if (leftAction === 'grasp') {
-      padSubLabel.textContent = 'つかみ移動・回転操作';
-    } else if (subTool === 'shape') {
-      padSubLabel.textContent = 'なぞって点の位置調整';
-    } else if (subTool === 'pin') {
-      padSubLabel.textContent = 'なぞって鋲の位置・角度調整';
+    if (toolMode === 'shape') {
+      bSub.textContent = '頂点描く';
+    } else if (toolMode === 'pin') {
+      bSub.textContent = '鋲を押す';
     } else {
-      padSubLabel.textContent = 'なぞってカーソル移動・描画';
+      bSub.textContent = '描く';
     }
+    drawCursorAndSelection();
   }
 
-  function setTopMode(nextTopMode) {
-    topMode = nextTopMode;
+  function setTopMode(nextMode) {
+    topMode = nextMode;
     document.querySelectorAll('.editor-toolbar .tool-chip').forEach(el => el.classList.remove('active'));
-    const mapId = {
-      text: 'top-tool-text',
-      draw: 'top-tool-draw',
-      img: 'top-tool-img',
-      wiki: 'top-tool-wiki',
-      tm: 'top-tool-tm',
-      stopmo: 'top-tool-stopmo'
+    const idMap = {
+      text: 'top-text',
+      draw: 'top-draw',
+      img: 'top-img',
+      wiki: 'top-wiki',
+      tm: 'top-tm',
+      stopmo: 'top-stopmo'
     };
-    const activeChip = document.getElementById(mapId[nextTopMode]);
+    const activeChip = document.getElementById(idMap[nextMode]);
     if (activeChip) activeChip.classList.add('active');
 
-    document.getElementById('tm-bar').classList.toggle('active', nextTopMode === 'tm');
-    document.getElementById('stopmo-bar').classList.toggle('active', nextTopMode === 'stopmo');
+    document.getElementById('tm-bar').classList.toggle('active', nextMode === 'tm');
+    document.getElementById('stopmo-bar').classList.toggle('active', nextMode === 'stopmo');
 
-    if (nextTopMode === 'text') {
+    if (nextMode === 'text') {
       noteBody.style.pointerEvents = 'auto';
       noteBody.focus();
-    } else if (nextTopMode === 'draw') {
+    } else {
       noteBody.style.pointerEvents = 'none';
-      leftAction = 'draw';
-      updateActionLabels();
-    } else if (nextTopMode === 'img') {
-      document.getElementById('img-input').click();
-    } else if (nextTopMode === 'wiki') {
-      openWikiLinkHelper();
-    } else if (nextTopMode === 'tm') {
-      syncTmUi();
-    } else if (nextTopMode === 'stopmo') {
-      updateOnionSkin();
-      updateStopmoCountLabel();
+      if (nextMode === 'img') {
+        document.getElementById('img-input').click();
+      } else if (nextMode === 'wiki') {
+        insertWikiTerm();
+      } else if (nextMode === 'tm') {
+        syncTmUi();
+      } else if (nextMode === 'stopmo') {
+        updateOnionSkin();
+        updateStopmoCount();
+      }
     }
   }
 
   function renderImages(page) {
     mediaLayer.innerHTML = '';
-    (page.images || []).forEach(imgItem => {
+    (page.images || []).forEach(item => {
       const el = document.createElement('img');
       el.className = 'placed-img';
-      el.src = imgItem.src;
-      el.dataset.id = imgItem.id;
-      el.style.left = (imgItem.x || 40) + 'px';
-      el.style.top = (imgItem.y || 40) + 'px';
-      el.style.width = (imgItem.w || 160) + 'px';
-      el.style.transform = `rotate(${imgItem.angle || 0}deg)`;
+      if (item.id === selectedImgId) el.classList.add('selected');
+      el.src = item.src;
+      el.dataset.id = item.id;
+      el.style.left = (item.x || 40) + 'px';
+      el.style.top = (item.y || 40) + 'px';
+      el.style.width = (item.w || 150) + 'px';
+      el.style.transform = `rotate(${item.angle || 0}deg)`;
+      el.addEventListener('click', ev => {
+        ev.stopPropagation();
+        selectedImgId = item.id;
+        selectedPinId = null;
+        selectedStrokeRect = null;
+        renderImages(page);
+        renderPins(page);
+        drawCursorAndSelection();
+      });
       mediaLayer.appendChild(el);
     });
   }
@@ -778,19 +720,21 @@
     (page.pins || []).forEach((pin, idx) => {
       const el = document.createElement('div');
       el.className = 'pin-marker';
-      if (pin.pivoting) el.classList.add('pivot-active');
+      if (pin.fixed) el.classList.add('fixed');
       if (pin.id === selectedPinId) el.classList.add('selected');
       el.style.left = pin.x + 'px';
       el.style.top = pin.y + 'px';
       el.textContent = String(idx + 1);
-      el.title = pin.pivoting ? '黄色：固定＆回転モード（もう一度押すと移動可）' : '通常：移動可（もう一度押すと黄色になり回転可）';
 
+      // 鋲を押すと：1回で鋲を打つ／もう一度押すと鋲固定／もう一度押すと鋲解除
       el.addEventListener('click', ev => {
         ev.stopPropagation();
         selectedPinId = pin.id;
-        // 鋲を打っただけ＝移動可 → もう一度押す＝黄色になり固定＆回転可 → もう一度押す＝鋲ありで移動可
-        pin.pivoting = !pin.pivoting;
+        selectedImgId = null;
+        selectedStrokeRect = null;
+        pin.fixed = !pin.fixed;
         renderPins(page);
+        drawCursorAndSelection();
         saveState();
       });
 
@@ -805,91 +749,102 @@
     resizeCanvases();
     ctxUnder.clearRect(0, 0, layerUnder.width, layerUnder.height);
     ctxOver.clearRect(0, 0, layerOver.width, layerOver.height);
-    if (page.underData) drawDataUrlToCanvas(page.underData, ctxUnder, layerUnder.width, layerUnder.height);
-    if (page.overData) drawDataUrlToCanvas(page.overData, ctxOver, layerOver.width, layerOver.height);
+    if (page.underData) loadImageToCtx(page.underData, ctxUnder, layerUnder.width, layerUnder.height);
+    if (page.overData) loadImageToCtx(page.overData, ctxOver, layerOver.width, layerOver.height);
     renderImages(page);
     renderPins(page);
     updateOnionSkin();
-    updateStopmoCountLabel();
+    updateStopmoCount();
     syncTmUi();
-    updateActionLabels();
+    updateABLabels();
     if (recordInitial && (!page.timeMachine || page.timeMachine.length === 0)) {
       snapshotPageToTM(page);
     }
   }
 
-  function deleteNoteById(pageId) {
-    const target = state.pages.find(p => p.id === pageId);
-    if (!target) return;
-    const label = target.title || '無題のメモ';
-    if (!confirm(`「${label}」を削除しますか？`)) return;
-
-    state.pages = state.pages.filter(p => p.id !== pageId);
-    if (state.pages.length === 0) {
-      const fresh = {
-        id: 'p-' + Date.now(),
-        type: 'note',
-        date: todayStr(),
-        title: '新しいメモ',
-        body: '',
-        underData: '',
-        overData: '',
-        images: [],
-        pins: [],
-        timeMachine: [],
-        tmIndex: -1,
-        stopMotion: []
-      };
-      state.pages.push(fresh);
-    }
-    if (state.activePageId === pageId) {
-      state.activePageId = state.pages[0].id;
-      if (state.activeTab === 'editor') {
-        switchView('notes');
-      }
-    }
-    saveState();
-    renderNotesList();
-    renderMemoryMemoSelect();
-  }
-
   function renderNotesList() {
     const listEl = document.getElementById('notes-list');
-    const notesOnly = state.pages.filter(p => p.type !== 'diary');
-    if (notesOnly.length === 0) {
-      listEl.innerHTML = '<div class="card"><div class="card-sub">ノートがありません。「＋ 新規」から作成できます。</div></div>';
+    const notes = state.pages.filter(p => p.type !== 'diary');
+    if (notes.length === 0) {
+      listEl.innerHTML = '<div class="card"><div class="card-sub">メモはありません</div></div>';
       return;
     }
-    listEl.innerHTML = notesOnly.map(p => {
-      const plainText = (p.body || '').replace(/<[^>]+>/g, '').trim();
-      const preview = plainText ? plainText.slice(0, 60) : `${(p.stopMotion || []).length}コマ / タイムマシン${(p.timeMachine || []).length}手`;
+    listEl.innerHTML = notes.map(p => {
+      const isSel = state.selectedNoteIds.includes(p.id);
+      const plain = (p.body || '').replace(/<[^>]+>/g, '').trim();
       return `
-        <div class="card" data-open-id="${escapeHtml(p.id)}">
-          <div class="row-flex">
-            <div style="flex:1;cursor:pointer;" class="note-open-area">
-              <div class="card-title">${escapeHtml(p.title || '無題のメモ')}</div>
-              <div class="card-sub">${escapeHtml(preview)}</div>
-            </div>
-            <button class="btn btn-danger note-delete-btn" data-del-id="${escapeHtml(p.id)}">削除</button>
-          </div>
+        <div class="note-card ${isSel ? 'selected' : ''}" data-id="${esc(p.id)}">
+          <div class="note-card-title">${esc(p.title || '無題')}</div>
+          <div class="note-card-meta">${esc(plain.slice(0, 40) || p.date || '')}</div>
         </div>
       `;
     }).join('');
 
-    listEl.querySelectorAll('.note-open-area').forEach(el => {
-      el.addEventListener('click', () => {
-        const card = el.closest('.card');
-        if (!card) return;
-        openEditor(card.dataset.openId);
+    listEl.querySelectorAll('.note-card').forEach(card => {
+      let clickTimer = null;
+      card.addEventListener('click', () => {
+        const id = card.dataset.id;
+        if (clickTimer) {
+          clearTimeout(clickTimer);
+          clickTimer = null;
+          openEditor(id);
+          return;
+        }
+        clickTimer = setTimeout(() => {
+          clickTimer = null;
+          const idx = state.selectedNoteIds.indexOf(id);
+          if (idx >= 0) {
+            state.selectedNoteIds.splice(idx, 1);
+          } else {
+            state.selectedNoteIds.push(id);
+          }
+          state.activePageId = id;
+          saveState();
+          renderNotesList();
+        }, 220);
       });
     });
+  }
 
-    listEl.querySelectorAll('.note-delete-btn').forEach(btn => {
-      btn.addEventListener('click', ev => {
-        ev.stopPropagation();
-        deleteNoteById(btn.dataset.delId);
+  function deleteSelectedOrCurrent() {
+    if (state.activeTab === 'editor') {
+      const cur = getCurrentPage();
+      if (!cur) return;
+      if (!confirm(`「${cur.title || '無題'}」を削除しますか？`)) return;
+      state.pages = state.pages.filter(p => p.id !== cur.id);
+      state.selectedNoteIds = state.selectedNoteIds.filter(id => id !== cur.id);
+      if (state.pages.length === 0) {
+        state.pages.push({
+          id: 'p-' + Date.now(), type: 'note', date: todayStr(), title: 'メモ 1',
+          body: '', underData: '', overData: '', images: [], pins: [],
+          timeMachine: [], tmIndex: -1, stopMotion: []
+        });
+      }
+      state.activePageId = state.pages[0].id;
+      saveState();
+      switchView('notes');
+      return;
+    }
+
+    const targets = state.selectedNoteIds.length > 0
+      ? state.selectedNoteIds
+      : (state.activePageId ? [state.activePageId] : []);
+    if (targets.length === 0) return;
+    if (!confirm(`選択した${targets.length}件のメモを削除しますか？`)) return;
+
+    state.pages = state.pages.filter(p => !targets.includes(p.id));
+    state.selectedNoteIds = [];
+    if (state.pages.length === 0) {
+      state.pages.push({
+        id: 'p-' + Date.now(), type: 'note', date: todayStr(), title: 'メモ 1',
+        body: '', underData: '', overData: '', images: [], pins: [],
+        timeMachine: [], tmIndex: -1, stopMotion: []
       });
-    });
+    }
+    state.activePageId = state.pages[0].id;
+    saveState();
+    renderNotesList();
+    renderMemoryMemoSelect();
   }
 
   function openEditor(pageId) {
@@ -912,17 +867,16 @@
 
     const isEditor = tabName === 'editor';
     btnBack.style.display = isEditor ? 'inline-block' : 'none';
-    btnEditorDelete.style.display = isEditor ? 'inline-block' : 'none';
-    btnNewNote.style.display = isEditor ? 'none' : 'inline-block';
+    btnNew.style.display = isEditor ? 'none' : 'inline-block';
 
-    const titles = {
+    const titleMap = {
       notes: 'ノート',
       calendar: 'カレンダー',
       wiki: '辞典',
       memory: '記憶',
       editor: 'ノート編集'
     };
-    topbarTitle.textContent = titles[tabName] || 'ノート';
+    topbarTitle.textContent = titleMap[tabName] || 'ノート';
 
     if (tabName === 'notes') renderNotesList();
     if (tabName === 'calendar') renderCalendar();
@@ -937,23 +891,170 @@
     saveState();
   }
 
-  // 描画・図形・鋲・バケツ・掴み・回転
-  function drawSegment(ptA, ptB) {
-    const color = drawColorInput.value;
-    const size = Number(drawSizeRange.value) || 4;
-    ctxOver.save();
-    ctxOver.strokeStyle = color;
-    ctxOver.lineWidth = size;
-    ctxOver.lineCap = 'round';
-    ctxOver.lineJoin = 'round';
-    ctxOver.beginPath();
-    ctxOver.moveTo(ptA.x, ptA.y);
-    ctxOver.lineTo(ptB.x, ptB.y);
-    ctxOver.stroke();
-    ctxOver.restore();
+  // カーソル位置のヒット判定と選択・つかみ移動・回転
+  function hitTestAtCursor() {
+    const page = getCurrentPage();
+    if (!page) return null;
+
+    const hitPin = (page.pins || []).find(pin => Math.hypot(pin.x - cursor.x, pin.y - cursor.y) <= 16);
+    if (hitPin) return { type: 'pin', id: hitPin.id };
+
+    const hitImg = [...(page.images || [])].reverse().find(img => {
+      const w = img.w || 150;
+      const h = w * 0.75;
+      return cursor.x >= img.x && cursor.x <= img.x + w && cursor.y >= img.y && cursor.y <= img.y + h;
+    });
+    if (hitImg) return { type: 'img', id: hitImg.id };
+
+    // キャンバス上の不透明ピクセル判定
+    if (layerOver.width > 0 && layerOver.height > 0) {
+      const px = Math.floor(cursor.x);
+      const py = Math.floor(cursor.y);
+      const d = ctxOver.getImageData(Math.max(0, px - 6), Math.max(0, py - 6), 13, 13).data;
+      for (let i = 3; i < d.length; i += 4) {
+        if (d[i] > 20) {
+          return {
+            type: 'stroke',
+            rect: { x: Math.max(0, px - 36), y: Math.max(0, py - 36), w: 72, h: 72 }
+          };
+        }
+      }
+    }
+    return null;
   }
 
-  function floodFillAt(ctx, startX, startY, fillHex) {
+  function selectAtCursor() {
+    const hit = hitTestAtCursor();
+    selectedPinId = null;
+    selectedImgId = null;
+    selectedStrokeRect = null;
+    if (!hit) {
+      drawCursorAndSelection();
+      return;
+    }
+    if (hit.type === 'pin') selectedPinId = hit.id;
+    if (hit.type === 'img') selectedImgId = hit.id;
+    if (hit.type === 'stroke') selectedStrokeRect = hit.rect;
+    drawCursorAndSelection();
+  }
+
+  function applyMoveOrRotateFromPad(dx, dy) {
+    const page = getCurrentPage();
+    if (!page) return;
+
+    const fixedPin = (page.pins || []).find(p => p.fixed);
+    if (fixedPin) {
+      // 鋲固定中は鋲を中心に回転
+      const deg = (dx + dy) * 0.8;
+      if (selectedImgId) {
+        const im = (page.images || []).find(i => i.id === selectedImgId);
+        if (im) {
+          im.angle = ((im.angle || 0) + deg) % 360;
+          renderImages(page);
+        }
+      }
+      if (layerOver.width > 0 && layerOver.height > 0) {
+        const w = layerOver.width;
+        const h = layerOver.height;
+        const snap = layerOver.toDataURL();
+        const imgObj = new Image();
+        imgObj.onload = () => {
+          ctxOver.save();
+          ctxOver.clearRect(0, 0, w, h);
+          ctxOver.translate(fixedPin.x, fixedPin.y);
+          ctxOver.rotate((deg * Math.PI) / 180);
+          ctxOver.translate(-fixedPin.x, -fixedPin.y);
+          ctxOver.drawImage(imgObj, 0, 0, w, h);
+          ctxOver.restore();
+        };
+        imgObj.src = snap;
+      }
+      return;
+    }
+
+    // 通常の移動（つかみ中）
+    if (selectedImgId) {
+      const im = (page.images || []).find(i => i.id === selectedImgId);
+      if (im) {
+        im.x = (im.x || 40) + dx;
+        im.y = (im.y || 40) + dy;
+        renderImages(page);
+      }
+    } else if (selectedStrokeRect && layerOver.width > 0 && layerOver.height > 0) {
+      const r = selectedStrokeRect;
+      const sx = Math.max(0, Math.floor(r.x));
+      const sy = Math.max(0, Math.floor(r.y));
+      const sw = Math.min(layerOver.width - sx, Math.floor(r.w));
+      const sh = Math.min(layerOver.height - sy, Math.floor(r.h));
+      if (sw > 0 && sh > 0) {
+        const patch = ctxOver.getImageData(sx, sy, sw, sh);
+        ctxOver.clearRect(sx, sy, sw, sh);
+        const nx = Math.max(0, Math.min(layerOver.width - sw, sx + dx));
+        const ny = Math.max(0, Math.min(layerOver.height - sh, sy + dy));
+        ctxOver.putImageData(patch, nx, ny);
+        selectedStrokeRect = { x: nx, y: ny, w: sw, h: sh };
+      }
+    }
+
+    // 固定されていない鋲は対象と一緒に移動
+    (page.pins || []).forEach(p => {
+      if (!p.fixed && (!selectedPinId || p.id === selectedPinId)) {
+        p.x += dx;
+        p.y += dy;
+      }
+    });
+    renderPins(page);
+    drawCursorAndSelection();
+  }
+
+  function deleteSelectedCanvasItem() {
+    const page = getCurrentPage();
+    if (!page) return;
+
+    if (selectedPinId) {
+      page.pins = (page.pins || []).filter(p => p.id !== selectedPinId);
+      selectedPinId = null;
+      renderPins(page);
+      snapshotPageToTM(page);
+      return;
+    }
+    if (selectedImgId) {
+      page.images = (page.images || []).filter(i => i.id !== selectedImgId);
+      selectedImgId = null;
+      renderImages(page);
+      snapshotPageToTM(page);
+      return;
+    }
+    if (selectedStrokeRect) {
+      const r = selectedStrokeRect;
+      ctxOver.clearRect(r.x, r.y, r.w, r.h);
+      selectedStrokeRect = null;
+      drawCursorAndSelection();
+      snapshotPageToTM(page);
+      return;
+    }
+    if (selectionBox) {
+      const x = Math.min(selectionBox.x1, selectionBox.x2);
+      const y = Math.min(selectionBox.y1, selectionBox.y2);
+      const w = Math.abs(selectionBox.x2 - selectionBox.x1);
+      const h = Math.abs(selectionBox.y2 - selectionBox.y1);
+      ctxOver.clearRect(x, y, w, h);
+      page.images = (page.images || []).filter(im => {
+        const cx = (im.x || 0) + (im.w || 150) / 2;
+        const cy = (im.y || 0) + 60;
+        return !(cx >= x && cx <= x + w && cy >= y && cy <= y + h);
+      });
+      page.pins = (page.pins || []).filter(p => !(p.x >= x && p.x <= x + w && p.y >= y && p.y <= y + h));
+      selectionBox = null;
+      renderImages(page);
+      renderPins(page);
+      drawCursorAndSelection();
+      snapshotPageToTM(page);
+    }
+  }
+
+  // ぬり（フラッドフィル）
+  function floodFill(ctx, startX, startY, hexColor) {
     const w = ctx.canvas.width;
     const h = ctx.canvas.height;
     const sx = Math.floor(startX);
@@ -961,103 +1062,100 @@
     if (sx < 0 || sy < 0 || sx >= w || sy >= h) return;
 
     const imgData = ctx.getImageData(0, 0, w, h);
-    const data = imgData.data;
-    const idx0 = (sy * w + sx) * 4;
-    const tr = data[idx0], tg = data[idx0 + 1], tb = data[idx0 + 2], ta = data[idx0 + 3];
-
-    const fr = parseInt(fillHex.slice(1, 3), 16);
-    const fg = parseInt(fillHex.slice(3, 5), 16);
-    const fb = parseInt(fillHex.slice(5, 7), 16);
+    const d = imgData.data;
+    const i0 = (sy * w + sx) * 4;
+    const tr = d[i0], tg = d[i0 + 1], tb = d[i0 + 2], ta = d[i0 + 3];
+    const fr = parseInt(hexColor.slice(1, 3), 16);
+    const fg = parseInt(hexColor.slice(3, 5), 16);
+    const fb = parseInt(hexColor.slice(5, 7), 16);
     if (tr === fr && tg === fg && tb === fb && ta === 255) return;
 
-    const visited = new Uint8Array(w * h);
+    const seen = new Uint8Array(w * h);
     const stack = [sx, sy];
     while (stack.length > 0) {
       const y = stack.pop();
       const x = stack.pop();
       if (x < 0 || y < 0 || x >= w || y >= h) continue;
       const pos = y * w + x;
-      if (visited[pos]) continue;
-      visited[pos] = 1;
+      if (seen[pos]) continue;
+      seen[pos] = 1;
       const i = pos * 4;
       if (
-        Math.abs(data[i] - tr) <= 18 &&
-        Math.abs(data[i + 1] - tg) <= 18 &&
-        Math.abs(data[i + 2] - tb) <= 18 &&
-        Math.abs(data[i + 3] - ta) <= 18
+        Math.abs(d[i] - tr) <= 18 &&
+        Math.abs(d[i + 1] - tg) <= 18 &&
+        Math.abs(d[i + 2] - tb) <= 18 &&
+        Math.abs(d[i + 3] - ta) <= 18
       ) {
-        data[i] = fr;
-        data[i + 1] = fg;
-        data[i + 2] = fb;
-        data[i + 3] = 255;
+        d[i] = fr;
+        d[i + 1] = fg;
+        d[i + 2] = fb;
+        d[i + 3] = 255;
         stack.push(x + 1, y, x - 1, y, x, y + 1, x, y - 1);
       }
     }
     ctx.putImageData(imgData, 0, 0);
   }
 
-  function handlePointTapAction(pt) {
-    cursorPt = { x: pt.x, y: pt.y };
+  // Bボタン押下：描く / 頂点描く / 鋲を押す
+  function triggerBAction() {
     const page = getCurrentPage();
+    if (!page) return;
+    const size = Number(document.getElementById('size-range').value) || 0;
+    const color = document.getElementById('color-input').value;
 
-    if (bucketActive) {
-      floodFillAt(ctxUnder, pt.x, pt.y, drawColorInput.value);
-      bucketActive = false;
-      updateActionLabels();
+    if (fillActive) {
+      floodFill(ctxUnder, cursor.x, cursor.y, color);
+      fillActive = false;
+      updateABLabels();
       snapshotPageToTM(page);
       return;
     }
 
-    if (subTool === 'shape') {
-      // 始点近くをタップしたら図形確定
-      if (shapePoints.length >= 3) {
-        const p0 = shapePoints[0];
-        const dist = Math.hypot(pt.x - p0.x, pt.y - p0.y);
-        if (dist <= 18) {
+    if (toolMode === 'shape') {
+      if (shapeVerts.length >= 3) {
+        const p0 = shapeVerts[0];
+        if (Math.hypot(cursor.x - p0.x, cursor.y - p0.y) <= 18) {
           ctxOver.save();
-          ctxOver.strokeStyle = drawColorInput.value;
-          ctxOver.lineWidth = Number(drawSizeRange.value) || 4;
+          ctxOver.strokeStyle = color;
+          ctxOver.lineWidth = Math.max(2, size || 3);
           ctxOver.lineJoin = 'round';
           ctxOver.beginPath();
-          ctxOver.moveTo(shapePoints[0].x, shapePoints[0].y);
-          for (let i = 1; i < shapePoints.length; i++) {
-            ctxOver.lineTo(shapePoints[i].x, shapePoints[i].y);
-          }
+          ctxOver.moveTo(shapeVerts[0].x, shapeVerts[0].y);
+          for (let i = 1; i < shapeVerts.length; i++) ctxOver.lineTo(shapeVerts[i].x, shapeVerts[i].y);
           ctxOver.closePath();
           ctxOver.stroke();
           ctxOver.restore();
-          shapePoints = [];
+          shapeVerts = [];
           snapshotPageToTM(page);
           return;
         }
       }
-      shapePoints.push({ x: pt.x, y: pt.y });
+      shapeVerts.push({ x: cursor.x, y: cursor.y });
       ctxOver.save();
-      ctxOver.fillStyle = drawColorInput.value;
+      ctxOver.fillStyle = color;
       ctxOver.beginPath();
-      ctxOver.arc(pt.x, pt.y, 4, 0, Math.PI * 2);
+      ctxOver.arc(cursor.x, cursor.y, 4, 0, Math.PI * 2);
       ctxOver.fill();
-      if (shapePoints.length >= 2) {
-        const prev = shapePoints[shapePoints.length - 2];
-        ctxOver.strokeStyle = drawColorInput.value;
-        ctxOver.lineWidth = Math.max(2, (Number(drawSizeRange.value) || 4) * 0.7);
+      if (shapeVerts.length >= 2) {
+        const prev = shapeVerts[shapeVerts.length - 2];
+        ctxOver.strokeStyle = color;
+        ctxOver.lineWidth = Math.max(2, size || 3);
         ctxOver.beginPath();
         ctxOver.moveTo(prev.x, prev.y);
-        ctxOver.lineTo(pt.x, pt.y);
+        ctxOver.lineTo(cursor.x, cursor.y);
         ctxOver.stroke();
       }
       ctxOver.restore();
       return;
     }
 
-    if (subTool === 'pin') {
+    if (toolMode === 'pin') {
       if (!Array.isArray(page.pins)) page.pins = [];
       const newPin = {
         id: 'pin-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
-        x: pt.x,
-        y: pt.y,
-        angle: 0,
-        pivoting: false // 打っただけ＝移動可
+        x: cursor.x,
+        y: cursor.y,
+        fixed: false
       };
       page.pins.push(newPin);
       selectedPinId = newPin.id;
@@ -1066,274 +1164,212 @@
       return;
     }
 
-    // 通常の点描画
+    // 通常の描く操作
     ctxOver.save();
-    ctxOver.fillStyle = drawColorInput.value;
+    ctxOver.fillStyle = color;
     ctxOver.beginPath();
-    ctxOver.arc(pt.x, pt.y, Math.max(2, (Number(drawSizeRange.value) || 4) / 2), 0, Math.PI * 2);
+    ctxOver.arc(cursor.x, cursor.y, Math.max(2, size / 2), 0, Math.PI * 2);
     ctxOver.fill();
     ctxOver.restore();
     snapshotPageToTM(page);
   }
 
-  function rotateAroundActivePivot(deltaDeg) {
-    const page = getCurrentPage();
-    if (!page) return;
-    const pivot = (page.pins || []).find(p => p.pivoting) || (page.pins || []).find(p => p.id === selectedPinId);
+  // Aボタン：カーソル合わせて1回押すと選択／押し続けるとつかむ／何もない所で移動してAで範囲選択
+  const btnA = document.getElementById('btn-a');
+  const btnB = document.getElementById('btn-b');
+  const btnPad = document.getElementById('btn-pad');
 
-    // 画像がある場合は回転角度を更新
-    if (Array.isArray(page.images) && page.images.length > 0) {
-      const targetImg = page.images[page.images.length - 1];
-      targetImg.angle = ((targetImg.angle || 0) + deltaDeg) % 360;
-      renderImages(page);
-    }
+  let aHoldTimer = null;
+  let aIsHolding = false;
+  let aDidHoldMove = false;
 
-    // 黄色（固定＆回転可）の鋲がある場合は、その鋲を中心にキャンバス描画を回転
-    if (pivot && pivot.pivoting && layerOver.width > 0 && layerOver.height > 0) {
-      const w = layerOver.width;
-      const h = layerOver.height;
-      const snap = layerOver.toDataURL();
-      const img = new Image();
-      img.onload = () => {
-        ctxOver.save();
-        ctxOver.clearRect(0, 0, w, h);
-        ctxOver.translate(pivot.x, pivot.y);
-        ctxOver.rotate((deltaDeg * Math.PI) / 180);
-        ctxOver.translate(-pivot.x, -pivot.y);
-        ctxOver.drawImage(img, 0, 0, w, h);
-        ctxOver.restore();
-        snapshotPageToTM(page);
-      };
-      img.src = snap;
-    } else {
-      snapshotPageToTM(page);
-    }
-  }
-
-  function moveActiveTarget(dx, dy) {
-    const page = getCurrentPage();
-    if (!page) return;
-    const pivotingPin = (page.pins || []).find(p => p.pivoting);
-    // 黄色（固定＆回転可）の鋲がある間は位置移動しない
-    if (pivotingPin) return;
-
-    if (Array.isArray(page.images) && page.images.length > 0) {
-      const targetImg = page.images[page.images.length - 1];
-      targetImg.x = (targetImg.x || 40) + dx;
-      targetImg.y = (targetImg.y || 40) + dy;
-      renderImages(page);
-    }
-    if (Array.isArray(page.pins) && page.pins.length > 0) {
-      page.pins.forEach(pin => {
-        if (!pin.pivoting) {
-          pin.x += dx;
-          pin.y += dy;
-        }
-      });
-      renderPins(page);
-    }
-  }
-
-  // キャンバス直接ポインタ操作
-  layerOver.style.pointerEvents = 'auto';
-  layerOver.style.touchAction = 'none';
-
-  layerOver.addEventListener('pointerdown', e => {
-    if (topMode !== 'draw') return;
-    const pt = getAreaPoint(e.clientX, e.clientY);
-    cursorPt = pt;
-
-    if (leftAction === 'grasp') {
-      lastStrokePt = pt;
-      isDrawingStroke = true;
-      return;
-    }
-
-    if (bucketActive || subTool === 'shape' || subTool === 'pin') {
-      handlePointTapAction(pt);
-      return;
-    }
-
-    isDrawingStroke = true;
-    lastStrokePt = pt;
-    drawSegment(pt, pt);
-  });
-
-  layerOver.addEventListener('pointermove', e => {
-    if (!isDrawingStroke || topMode !== 'draw') return;
-    const pt = getAreaPoint(e.clientX, e.clientY);
-    cursorPt = pt;
-
-    if (leftAction === 'grasp') {
-      if (lastStrokePt) {
-        moveActiveTarget(pt.x - lastStrokePt.x, pt.y - lastStrokePt.y);
-      }
-      lastStrokePt = pt;
-      return;
-    }
-
-    if (lastStrokePt && subTool === 'draw' && !bucketActive) {
-      drawSegment(lastStrokePt, pt);
-    }
-    lastStrokePt = pt;
-  });
-
-  function finishCanvasPointer() {
-    if (!isDrawingStroke) return;
-    isDrawingStroke = false;
-    lastStrokePt = null;
-    if (topMode === 'draw' && subTool === 'draw' && !bucketActive) {
-      snapshotPageToTM(getCurrentPage());
-    }
-  }
-  layerOver.addEventListener('pointerup', finishCanvasPointer);
-  layerOver.addEventListener('pointercancel', finishCanvasPointer);
-
-  // パッド（右側の広めボタン）操作：なぞってカーソル移動／つかみ移動
-  let padLast = null;
-  btnPadBtn.addEventListener('pointerdown', e => {
+  btnA.addEventListener('pointerdown', e => {
     e.preventDefault();
-    btnPadBtn.classList.add('active');
-    padLast = { x: e.clientX, y: e.clientY };
-    if (leftAction === 'draw' && subTool === 'draw' && !bucketActive) {
-      isDrawingStroke = true;
-      lastStrokePt = { ...cursorPt };
-      drawSegment(cursorPt, cursorPt);
-    }
-  });
+    btnA.classList.add('active');
+    aIsHolding = false;
+    aDidHoldMove = false;
 
-  btnPadBtn.addEventListener('pointermove', e => {
-    if (!padLast) return;
-    const dx = (e.clientX - padLast.x) * 1.4;
-    const dy = (e.clientY - padLast.y) * 1.4;
-    padLast = { x: e.clientX, y: e.clientY };
-
-    if (leftAction === 'grasp') {
-      moveActiveTarget(dx, dy);
+    const hit = hitTestAtCursor();
+    if (!hit && !isRangeSelecting) {
+      // 何もないところにカーソルを置いて移動→Aで範囲選択開始
+      isRangeSelecting = true;
+      rangeStart = { x: cursor.x, y: cursor.y };
+      selectionBox = { x1: cursor.x, y1: cursor.y, x2: cursor.x, y2: cursor.y };
+      updateABLabels();
       return;
     }
 
-    const nextPt = {
-      x: Math.max(0, Math.min(layerOver.width - 1, cursorPt.x + dx)),
-      y: Math.max(0, Math.min(layerOver.height - 1, cursorPt.y + dy))
-    };
-    if (isDrawingStroke && subTool === 'draw' && !bucketActive) {
-      drawSegment(cursorPt, nextPt);
+    if (isRangeSelecting) {
+      // 移動後にAを押して範囲選択確定
+      isRangeSelecting = false;
+      updateABLabels();
+      return;
     }
-    cursorPt = nextPt;
+
+    aHoldTimer = setTimeout(() => {
+      aIsHolding = true;
+      activePinId = selectedPinId;
+      selectAtCursor();
+    }, 280);
   });
 
-  function endPadAction() {
-    if (!padLast) return;
-    padLast = null;
-    btnPadBtn.classList.remove('active');
-    if (isDrawingStroke) {
-      isDrawingStroke = false;
-      lastStrokePt = null;
+  btnA.addEventListener('pointerup', () => {
+    btnA.classList.remove('active');
+    if (aHoldTimer) {
+      clearTimeout(aHoldTimer);
+      aHoldTimer = null;
+    }
+    if (!aIsHolding && !aDidHoldMove && !isRangeSelecting) {
+      // 1回押すと選択
+      selectAtCursor();
+    }
+    aIsHolding = false;
+  });
+
+  btnA.addEventListener('pointercancel', () => {
+    btnA.classList.remove('active');
+    if (aHoldTimer) clearTimeout(aHoldTimer);
+    aIsHolding = false;
+  });
+
+  // Bボタン押下中・クリックで描画／頂点／鋲
+  let bDrawingStroke = false;
+  btnB.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    btnB.classList.add('active');
+    triggerBAction();
+    if (toolMode === 'draw' && !fillActive) {
+      bDrawingStroke = true;
+      lastDrawPt = { x: cursor.x, y: cursor.y };
+    }
+  });
+  btnB.addEventListener('pointerup', () => {
+    btnB.classList.remove('active');
+    if (bDrawingStroke) {
+      bDrawingStroke = false;
+      lastDrawPt = null;
+      snapshotPageToTM(getCurrentPage());
+    }
+  });
+  btnB.addEventListener('pointercancel', () => {
+    btnB.classList.remove('active');
+    bDrawingStroke = false;
+    lastDrawPt = null;
+  });
+
+  // パッド操作：なぞるとカーソル移動／A押し続け中はつかみ移動／範囲選択中は枠拡張／B押し続け中は線描画
+  let padLastPt = null;
+  btnPad.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    btnPad.classList.add('active');
+    padLastPt = { x: e.clientX, y: e.clientY };
+  });
+
+  btnPad.addEventListener('pointermove', e => {
+    if (!padLastPt) return;
+    const dx = (e.clientX - padLastPt.x) * 1.4;
+    const dy = (e.clientY - padLastPt.y) * 1.4;
+    padLastPt = { x: e.clientX, y: e.clientY };
+
+    if (aIsHolding) {
+      aDidHoldMove = true;
+      applyMoveOrRotateFromPad(dx, dy);
+      return;
+    }
+
+    const nx = Math.max(0, Math.min(layerUi.width - 1, cursor.x + dx));
+    const ny = Math.max(0, Math.min(layerUi.height - 1, cursor.y + dy));
+
+    if (bDrawingStroke && toolMode === 'draw' && !fillActive && lastDrawPt) {
+      const size = Number(document.getElementById('size-range').value) || 0;
+      if (size > 0) {
+        ctxOver.save();
+        ctxOver.strokeStyle = document.getElementById('color-input').value;
+        ctxOver.lineWidth = size;
+        ctxOver.lineCap = 'round';
+        ctxOver.lineJoin = 'round';
+        ctxOver.beginPath();
+        ctxOver.moveTo(lastDrawPt.x, lastDrawPt.y);
+        ctxOver.lineTo(nx, ny);
+        ctxOver.stroke();
+        ctxOver.restore();
+      }
+      lastDrawPt = { x: nx, y: ny };
+    }
+
+    cursor = { x: nx, y: ny };
+    if (isRangeSelecting && rangeStart) {
+      selectionBox = { x1: rangeStart.x, y1: rangeStart.y, x2: cursor.x, y2: cursor.y };
+    }
+    drawCursorAndSelection();
+  });
+
+  function endPadMove() {
+    if (!padLastPt) return;
+    padLastPt = null;
+    btnPad.classList.remove('active');
+    if (aIsHolding) {
       snapshotPageToTM(getCurrentPage());
     }
   }
-  btnPadBtn.addEventListener('pointerup', endPadAction);
-  btnPadBtn.addEventListener('pointercancel', endPadAction);
+  btnPad.addEventListener('pointerup', endPadMove);
+  btnPad.addEventListener('pointercancel', endPadMove);
 
-  // 「タップ」ボタン：現在カーソル位置または選択対象に対してタップ実行
-  btnTapBtn.addEventListener('click', () => {
-    handlePointTapAction(cursorPt);
+  // ツール列ボタン
+  const colorInput = document.getElementById('color-input');
+  const colorSwatch = document.getElementById('color-swatch');
+  document.getElementById('btn-color').addEventListener('click', () => colorInput.click());
+  colorInput.addEventListener('input', () => {
+    colorSwatch.style.background = colorInput.value;
   });
 
-  // 左下の「かく」「つかむ」
-  btnLeftDraw.addEventListener('click', () => {
-    leftAction = 'draw';
-    updateActionLabels();
+  const sizeBar = document.getElementById('size-bar');
+  const sizeRange = document.getElementById('size-range');
+  const sizeLabel = document.getElementById('size-label');
+  const sizeRangeLabel = document.getElementById('size-range-label');
+  document.getElementById('btn-size').addEventListener('click', () => {
+    sizeBar.classList.toggle('active');
+  });
+  sizeRange.addEventListener('input', () => {
+    const v = sizeRange.value + 'px';
+    sizeLabel.textContent = v;
+    sizeRangeLabel.textContent = v;
   });
 
-  btnLeftGrasp.addEventListener('click', () => {
-    leftAction = 'grasp';
-    bucketActive = false;
-    updateActionLabels();
-  });
-
-  // 上段ボタン：色・太さ・バケツ・図形・鋲・削除
-  drawColorBtn.addEventListener('click', () => drawColorInput.click());
-  drawColorInput.addEventListener('input', () => {
-    drawColorBtn.style.borderColor = drawColorInput.value;
-  });
-
-  drawSizeBtn.addEventListener('click', () => {
-    sizePopover.classList.toggle('active');
-  });
-  drawSizeRange.addEventListener('input', () => {
-    const v = drawSizeRange.value + 'px';
-    drawSizeLabel.textContent = v;
-    drawSizeRangeVal.textContent = v;
-  });
-
-  btnBucket.addEventListener('click', () => {
-    bucketActive = !bucketActive;
-    if (bucketActive) {
-      subTool = 'draw';
-      leftAction = 'draw';
-      shapePoints = [];
+  document.getElementById('btn-fill').addEventListener('click', () => {
+    fillActive = !fillActive;
+    if (fillActive) {
+      toolMode = 'draw';
+      shapeVerts = [];
     }
-    updateActionLabels();
+    updateABLabels();
   });
 
-  btnShapeMode.addEventListener('click', () => {
-    // もう一度押すと「かく」に切り替わる
-    if (subTool === 'shape') {
-      subTool = 'draw';
-      shapePoints = [];
-    } else {
-      subTool = 'shape';
-      leftAction = 'draw';
-      bucketActive = false;
-      shapePoints = [];
-    }
-    updateActionLabels();
+  document.getElementById('btn-shape').addEventListener('click', () => {
+    toolMode = toolMode === 'shape' ? 'draw' : 'shape';
+    fillActive = false;
+    shapeVerts = [];
+    updateABLabels();
   });
 
-  btnPinMode.addEventListener('click', () => {
-    // 押すと鋲が打てるようになり、左ボタンが「鋲」に変わる
-    if (subTool === 'pin') {
-      subTool = 'draw';
-    } else {
-      subTool = 'pin';
-      leftAction = 'draw';
-      bucketActive = false;
-      shapePoints = [];
-    }
-    updateActionLabels();
+  document.getElementById('btn-pin').addEventListener('click', () => {
+    toolMode = toolMode === 'pin' ? 'draw' : 'pin';
+    fillActive = false;
+    shapeVerts = [];
+    updateABLabels();
   });
 
-  btnPinDelete.addEventListener('click', () => {
-    const page = getCurrentPage();
-    if (!page || !Array.isArray(page.pins) || page.pins.length === 0) return;
-    const idx = page.pins.findIndex(p => p.id === selectedPinId);
-    if (idx >= 0) {
-      page.pins.splice(idx, 1);
-    } else {
-      page.pins.pop();
-    }
-    selectedPinId = page.pins.length > 0 ? page.pins[page.pins.length - 1].id : null;
-    renderPins(page);
-    snapshotPageToTM(page);
-  });
-
-  // 下段の4つの丸矢印・もどる・すすむ
-  document.getElementById('rot-ccw-fine').addEventListener('click', () => rotateAroundActivePivot(-15));
-  document.getElementById('rot-cw-fine').addEventListener('click', () => rotateAroundActivePivot(15));
-  document.getElementById('rot-ccw-quarter').addEventListener('click', () => rotateAroundActivePivot(-90));
-  document.getElementById('rot-cw-quarter').addEventListener('click', () => rotateAroundActivePivot(90));
   document.getElementById('btn-undo').addEventListener('click', undoStep);
   document.getElementById('btn-redo').addEventListener('click', redoStep);
+  document.getElementById('btn-erase-sel').addEventListener('click', deleteSelectedCanvasItem);
 
-  // 上部ツールバー（文字・手描き・画像・辞典・タイムマシン・コマ撮り）
-  document.getElementById('top-tool-text').addEventListener('click', () => setTopMode('text'));
-  document.getElementById('top-tool-draw').addEventListener('click', () => setTopMode('draw'));
-  document.getElementById('top-tool-img').addEventListener('click', () => setTopMode('img'));
-  document.getElementById('top-tool-wiki').addEventListener('click', () => setTopMode('wiki'));
-  document.getElementById('top-tool-tm').addEventListener('click', () => setTopMode('tm'));
-  document.getElementById('top-tool-stopmo').addEventListener('click', () => setTopMode('stopmo'));
+  // 上部ツールバー
+  document.getElementById('top-text').addEventListener('click', () => setTopMode('text'));
+  document.getElementById('top-draw').addEventListener('click', () => setTopMode('draw'));
+  document.getElementById('top-img').addEventListener('click', () => setTopMode('img'));
+  document.getElementById('top-wiki').addEventListener('click', () => setTopMode('wiki'));
+  document.getElementById('top-tm').addEventListener('click', () => setTopMode('tm'));
+  document.getElementById('top-stopmo').addEventListener('click', () => setTopMode('stopmo'));
 
   document.getElementById('img-input').addEventListener('change', e => {
     const file = e.target.files && e.target.files[0];
@@ -1342,14 +1378,16 @@
     reader.onload = () => {
       const page = getCurrentPage();
       if (!Array.isArray(page.images)) page.images = [];
-      page.images.push({
+      const newImg = {
         id: 'img-' + Date.now(),
         src: reader.result,
-        x: 48,
-        y: 48,
-        w: 160,
+        x: cursor.x,
+        y: cursor.y,
+        w: 150,
         angle: 0
-      });
+      };
+      page.images.push(newImg);
+      selectedImgId = newImg.id;
       renderImages(page);
       snapshotPageToTM(page);
     };
@@ -1358,170 +1396,157 @@
     setTopMode('draw');
   });
 
-  function openWikiLinkHelper() {
+  function insertWikiTerm() {
     const terms = (state.wiki || []).map(w => w.term);
-    const chosen = terms.length > 0
-      ? prompt(`挿入する辞典項目名を入力してください（登録例: ${terms.join(' / ')}）`, terms[0])
-      : prompt('辞典リンクとして挿入する言葉を入力してください');
-    if (chosen) {
+    const val = terms.length > 0
+      ? prompt(`辞典項目を入力（例: ${terms.join(' / ')}）`, terms[0])
+      : prompt('辞典項目を入力');
+    if (val) {
       const page = getCurrentPage();
       noteBody.style.pointerEvents = 'auto';
       noteBody.focus();
-      document.execCommand('insertText', false, `【${chosen}】`);
+      document.execCommand('insertText', false, `【${val}】`);
       page.body = noteBody.innerHTML;
       snapshotPageToTM(page);
     }
     setTopMode('draw');
   }
 
-  // タイムマシン操作
+  // タイムマシン
   document.getElementById('btn-tm-prev').addEventListener('click', () => {
-    const page = getCurrentPage();
-    if (!page || !page.timeMachine || page.timeMachine.length === 0) return;
-    const cur = typeof page.tmIndex === 'number' && page.tmIndex >= 0 ? page.tmIndex : page.timeMachine.length - 1;
+    const p = getCurrentPage();
+    if (!p || !p.timeMachine || p.timeMachine.length === 0) return;
+    const cur = typeof p.tmIndex === 'number' && p.tmIndex >= 0 ? p.tmIndex : p.timeMachine.length - 1;
     if (cur > 0) {
-      page.tmIndex = cur - 1;
-      applySnapshot(page, page.timeMachine[page.tmIndex]);
+      p.tmIndex = cur - 1;
+      applySnapshot(p, p.timeMachine[p.tmIndex]);
       syncTmUi();
     }
   });
   document.getElementById('btn-tm-next').addEventListener('click', () => {
-    const page = getCurrentPage();
-    if (!page || !page.timeMachine || page.timeMachine.length === 0) return;
-    const cur = typeof page.tmIndex === 'number' && page.tmIndex >= 0 ? page.tmIndex : 0;
-    if (cur < page.timeMachine.length - 1) {
-      page.tmIndex = cur + 1;
-      applySnapshot(page, page.timeMachine[page.tmIndex]);
+    const p = getCurrentPage();
+    if (!p || !p.timeMachine || p.timeMachine.length === 0) return;
+    const cur = typeof p.tmIndex === 'number' && p.tmIndex >= 0 ? p.tmIndex : 0;
+    if (cur < p.timeMachine.length - 1) {
+      p.tmIndex = cur + 1;
+      applySnapshot(p, p.timeMachine[p.tmIndex]);
       syncTmUi();
     }
   });
   document.getElementById('tm-slider').addEventListener('input', e => {
-    const page = getCurrentPage();
-    if (!page || !page.timeMachine || page.timeMachine.length === 0) return;
-    const idx = Math.max(0, Math.min(page.timeMachine.length - 1, Number(e.target.value) || 0));
-    page.tmIndex = idx;
-    applySnapshot(page, page.timeMachine[idx]);
+    const p = getCurrentPage();
+    if (!p || !p.timeMachine || p.timeMachine.length === 0) return;
+    const idx = Math.max(0, Math.min(p.timeMachine.length - 1, Number(e.target.value) || 0));
+    p.tmIndex = idx;
+    applySnapshot(p, p.timeMachine[idx]);
     syncTmUi();
   });
 
-  // コマ撮り（タイトル除外・直前1コマ透かし・再生・GIF書き出し）
-  function buildCaptureFrameDataUrl() {
-    const w = Math.max(300, layerOver.width || 400);
-    const h = Math.max(400, layerOver.height || 500);
+  // コマ撮り（タイトル除外）
+  function buildFrameDataUrl() {
+    const w = Math.max(280, layerOver.width || 360);
+    const h = Math.max(340, layerOver.height || 440);
     const out = document.createElement('canvas');
     out.width = w;
     out.height = h;
-    const octx = out.getContext('2d');
-    octx.fillStyle = '#ffffff';
-    octx.fillRect(0, 0, w, h);
-    if (layerUnder.width > 0) octx.drawImage(layerUnder, 0, 0, w, h);
+    const g = out.getContext('2d');
+    g.fillStyle = '#ffffff';
+    g.fillRect(0, 0, w, h);
+    if (layerUnder.width > 0) g.drawImage(layerUnder, 0, 0, w, h);
 
-    const plain = (noteBody.innerText || '').trim();
-    if (plain) {
-      octx.save();
-      octx.fillStyle = '#1a1a1a';
-      octx.font = '16px sans-serif';
-      plain.split('\n').forEach((line, idx) => {
-        octx.fillText(line, 12, 28 + idx * 24);
-      });
-      octx.restore();
+    const text = (noteBody.innerText || '').trim();
+    if (text) {
+      g.save();
+      g.fillStyle = '#181818';
+      g.font = '15px sans-serif';
+      text.split('\n').forEach((line, idx) => g.fillText(line, 10, 24 + idx * 22));
+      g.restore();
     }
 
     const page = getCurrentPage();
-    (page.images || []).forEach(imgItem => {
-      const domImg = mediaLayer.querySelector(`.placed-img[data-id="${imgItem.id}"]`);
-      if (domImg && domImg.complete) {
-        const cx = (imgItem.x || 0) + (imgItem.w || 160) / 2;
-        const cy = (imgItem.y || 0) + (domImg.offsetHeight || 120) / 2;
-        octx.save();
-        octx.translate(cx, cy);
-        octx.rotate(((imgItem.angle || 0) * Math.PI) / 180);
-        octx.drawImage(domImg, -(imgItem.w || 160) / 2, -(domImg.offsetHeight || 120) / 2, imgItem.w || 160, domImg.offsetHeight || 120);
-        octx.restore();
+    (page.images || []).forEach(im => {
+      const dom = mediaLayer.querySelector(`.placed-img[data-id="${im.id}"]`);
+      if (dom && dom.complete) {
+        const iw = im.w || 150;
+        const ih = dom.offsetHeight || 110;
+        g.save();
+        g.translate((im.x || 0) + iw / 2, (im.y || 0) + ih / 2);
+        g.rotate(((im.angle || 0) * Math.PI) / 180);
+        g.drawImage(dom, -iw / 2, -ih / 2, iw, ih);
+        g.restore();
       }
     });
 
-    if (layerOver.width > 0) octx.drawImage(layerOver, 0, 0, w, h);
+    if (layerOver.width > 0) g.drawImage(layerOver, 0, 0, w, h);
     return out.toDataURL('image/png');
   }
 
   function updateOnionSkin() {
-    const page = getCurrentPage();
-    const frames = (page && page.stopMotion) || [];
+    const p = getCurrentPage();
+    const frames = (p && p.stopMotion) || [];
     ctxOnion.clearRect(0, 0, layerOnion.width, layerOnion.height);
-    if (frames.length === 0) return;
-    const lastFrame = frames[frames.length - 1];
-    drawDataUrlToCanvas(lastFrame, ctxOnion, layerOnion.width, layerOnion.height);
+    if (frames.length > 0) {
+      loadImageToCtx(frames[frames.length - 1], ctxOnion, layerOnion.width, layerOnion.height);
+    }
   }
 
-  function updateStopmoCountLabel() {
-    const page = getCurrentPage();
-    const count = (page && page.stopMotion && page.stopMotion.length) || 0;
-    document.getElementById('sm-count-label').textContent = `${count}コマ`;
+  function updateStopmoCount() {
+    const p = getCurrentPage();
+    document.getElementById('sm-count').textContent = `${((p && p.stopMotion && p.stopMotion.length) || 0)}コマ`;
   }
 
   document.getElementById('btn-sm-shoot').addEventListener('click', () => {
-    const page = getCurrentPage();
-    if (!Array.isArray(page.stopMotion)) page.stopMotion = [];
-    page.stopMotion.push(buildCaptureFrameDataUrl());
-    updateStopmoCountLabel();
+    const p = getCurrentPage();
+    if (!Array.isArray(p.stopMotion)) p.stopMotion = [];
+    p.stopMotion.push(buildFrameDataUrl());
+    updateStopmoCount();
     updateOnionSkin();
     saveState();
   });
 
-  let playTimer = null;
+  let smTimer = null;
   document.getElementById('btn-sm-play').addEventListener('click', () => {
-    const page = getCurrentPage();
-    const frames = (page && page.stopMotion) || [];
+    const p = getCurrentPage();
+    const frames = (p && p.stopMotion) || [];
     if (frames.length === 0) return;
-    if (playTimer) {
-      clearInterval(playTimer);
-      playTimer = null;
-    }
+    if (smTimer) { clearInterval(smTimer); smTimer = null; }
     const fps = Math.max(1, Math.min(30, Number(document.getElementById('btn-sm-fps').value) || 6));
-    const box = document.getElementById('sm-preview-box');
+    const box = document.getElementById('sm-preview');
     const imgEl = document.getElementById('sm-preview-img');
-    const dlLink = document.getElementById('sm-gif-download');
-    dlLink.style.display = 'none';
+    document.getElementById('sm-gif-dl').style.display = 'none';
     box.classList.add('active');
-
-    let i = 0;
+    let idx = 0;
     imgEl.src = frames[0];
-    playTimer = setInterval(() => {
-      i = (i + 1) % frames.length;
-      imgEl.src = frames[i];
+    smTimer = setInterval(() => {
+      idx = (idx + 1) % frames.length;
+      imgEl.src = frames[idx];
     }, Math.round(1000 / fps));
   });
 
   document.getElementById('sm-preview-close').addEventListener('click', () => {
-    if (playTimer) {
-      clearInterval(playTimer);
-      playTimer = null;
-    }
-    document.getElementById('sm-preview-box').classList.remove('active');
+    if (smTimer) { clearInterval(smTimer); smTimer = null; }
+    document.getElementById('sm-preview').classList.remove('active');
   });
 
   document.getElementById('btn-sm-clear').addEventListener('click', () => {
-    const page = getCurrentPage();
-    if (!page || !page.stopMotion || page.stopMotion.length === 0) return;
-    if (!confirm('コマ撮りデータをすべてクリアしますか？')) return;
-    page.stopMotion = [];
-    updateStopmoCountLabel();
+    const p = getCurrentPage();
+    if (!p || !p.stopMotion || p.stopMotion.length === 0) return;
+    if (!confirm('コマ撮りをクリアしますか？')) return;
+    p.stopMotion = [];
+    updateStopmoCount();
     updateOnionSkin();
     saveState();
   });
 
-  // 軽量GIFエンコーダ（Webブラウザ単体でGIF生成）
-  function encodeGifFromCanvases(canvases, delayMs) {
+  function encodeGif(canvases, delayMs) {
     const width = canvases[0].width;
     const height = canvases[0].height;
     const out = [];
-    const writeByte = b => out.push(b & 0xff);
-    const writeBytes = arr => arr.forEach(writeByte);
-    const writeWord = v => { writeByte(v & 0xff); writeByte((v >> 8) & 0xff); };
-    const writeStr = s => { for (let i = 0; i < s.length; i++) writeByte(s.charCodeAt(i)); };
+    const wb = b => out.push(b & 0xff);
+    const wba = arr => arr.forEach(wb);
+    const ww = v => { wb(v & 0xff); wb((v >> 8) & 0xff); };
+    const ws = s => { for (let i = 0; i < s.length; i++) wb(s.charCodeAt(i)); };
 
-    // 固定64色パレット（6x6x6ウェブセーフ + グレースケール）
     const palette = [];
     for (let r = 0; r < 6; r++) {
       for (let g = 0; g < 6; g++) {
@@ -1532,29 +1557,21 @@
     }
     while (palette.length < 256) palette.push([255, 255, 255]);
 
-    function nearestIdx(r, g, b) {
-      const ri = Math.min(5, Math.round(r / 51));
-      const gi = Math.min(5, Math.round(g / 51));
-      const bi = Math.min(5, Math.round(b / 51));
-      return ri * 36 + gi * 6 + bi;
+    function nearest(r, g, b) {
+      return Math.min(5, Math.round(r / 51)) * 36 +
+             Math.min(5, Math.round(g / 51)) * 6 +
+             Math.min(5, Math.round(b / 51));
     }
 
-    function lzwEncode(indices, minCodeSize) {
+    function lzw(indices, minCodeSize) {
       const clearCode = 1 << minCodeSize;
       const eoiCode = clearCode + 1;
       let codeSize = minCodeSize + 1;
       let dict = new Map();
       let nextCode = eoiCode + 1;
-
-      function resetDict() {
-        dict = new Map();
-        codeSize = minCodeSize + 1;
-        nextCode = eoiCode + 1;
-      }
-
       const bytes = [];
-      let bitBuf = 0;
-      let bitCount = 0;
+      let bitBuf = 0, bitCount = 0;
+
       function emit(code) {
         bitBuf |= (code << bitCount);
         bitCount += codeSize;
@@ -1564,7 +1581,7 @@
           bitCount -= 8;
         }
       }
-      function flushBits() {
+      function flush() {
         if (bitCount > 0) {
           bytes.push(bitBuf & 0xff);
           bitBuf = 0;
@@ -1572,144 +1589,126 @@
         }
       }
 
-      resetDict();
       emit(clearCode);
       let cur = String(indices[0] || 0);
       for (let i = 1; i < indices.length; i++) {
         const k = indices[i];
-        const nextKey = cur + ',' + k;
-        if (dict.has(nextKey)) {
-          cur = nextKey;
+        const nk = cur + ',' + k;
+        if (dict.has(nk)) {
+          cur = nk;
         } else {
-          emit(Number(cur.split(',').slice(-1)[0]) >= 0 && cur.indexOf(',') === -1 ? Number(cur) : dict.get(cur));
+          emit(cur.indexOf(',') === -1 ? Number(cur) : dict.get(cur));
           if (nextCode < 4096) {
-            dict.set(nextKey, nextCode++);
-            if (nextCode > (1 << codeSize) && codeSize < 12) {
-              codeSize++;
-            }
+            dict.set(nk, nextCode++);
+            if (nextCode > (1 << codeSize) && codeSize < 12) codeSize++;
           } else {
             emit(clearCode);
-            resetDict();
+            dict = new Map();
+            codeSize = minCodeSize + 1;
+            nextCode = eoiCode + 1;
           }
           cur = String(k);
         }
       }
       emit(cur.indexOf(',') === -1 ? Number(cur) : dict.get(cur));
       emit(eoiCode);
-      flushBits();
+      flush();
 
-      const subBlocks = [];
+      const blocks = [];
       for (let p = 0; p < bytes.length; p += 255) {
         const chunk = bytes.slice(p, p + 255);
-        subBlocks.push(chunk.length, ...chunk);
+        blocks.push(chunk.length, ...chunk);
       }
-      subBlocks.push(0);
-      return subBlocks;
+      blocks.push(0);
+      return blocks;
     }
 
-    writeStr('GIF89a');
-    writeWord(width);
-    writeWord(height);
-    writeByte(0xf7); // グローバルカラーテーブル有・8bit
-    writeByte(0);
-    writeByte(0);
-    for (let i = 0; i < 256; i++) {
-      writeBytes(palette[i]);
-    }
-    // ループ拡張
-    writeBytes([0x21, 0xff, 0x0b]);
-    writeStr('NETSCAPE2.0');
-    writeBytes([0x03, 0x01, 0x00, 0x00, 0x00]);
+    ws('GIF89a');
+    ww(width);
+    ww(height);
+    wb(0xf7);
+    wb(0);
+    wb(0);
+    for (let i = 0; i < 256; i++) wba(palette[i]);
+    wba([0x21, 0xff, 0x0b]);
+    ws('NETSCAPE2.0');
+    wba([0x03, 0x01, 0x00, 0x00, 0x00]);
 
     const delayCs = Math.max(2, Math.round(delayMs / 10));
     canvases.forEach(c => {
-      writeBytes([0x21, 0xf9, 0x04, 0x00]);
-      writeWord(delayCs);
-      writeBytes([0x00, 0x00]);
-
-      writeByte(0x2c);
-      writeWord(0);
-      writeWord(0);
-      writeWord(width);
-      writeWord(height);
-      writeByte(0x00);
-
+      wba([0x21, 0xf9, 0x04, 0x00]);
+      ww(delayCs);
+      wba([0x00, 0x00]);
+      wb(0x2c);
+      ww(0); ww(0); ww(width); ww(height);
+      wb(0x00);
       const rgba = c.getContext('2d').getImageData(0, 0, width, height).data;
-      const idxArr = new Uint8Array(width * height);
+      const idx = new Uint8Array(width * height);
       for (let p = 0, i = 0; p < width * height; p++, i += 4) {
-        idxArr[p] = nearestIdx(rgba[i], rgba[i + 1], rgba[i + 2]);
+        idx[p] = nearest(rgba[i], rgba[i + 1], rgba[i + 2]);
       }
-      writeByte(8);
-      writeBytes(lzwEncode(idxArr, 8));
+      wb(8);
+      wba(lzw(idx, 8));
     });
-
-    writeByte(0x3b);
+    wb(0x3b);
     return new Blob([new Uint8Array(out)], { type: 'image/gif' });
   }
 
   document.getElementById('btn-sm-gif').addEventListener('click', () => {
-    const page = getCurrentPage();
-    const frames = (page && page.stopMotion) || [];
+    const p = getCurrentPage();
+    const frames = (p && p.stopMotion) || [];
     if (frames.length === 0) return;
-
     const fps = Math.max(1, Math.min(30, Number(document.getElementById('btn-sm-fps').value) || 6));
-    const targetW = 240;
-    const targetH = Math.max(180, Math.round((layerOver.height / Math.max(1, layerOver.width)) * targetW));
-    let loaded = 0;
-    const frameCanvases = new Array(frames.length);
-
-    frames.forEach((src, idx) => {
+    const tw = 240;
+    const th = Math.max(160, Math.round((layerOver.height / Math.max(1, layerOver.width)) * tw));
+    let done = 0;
+    const list = new Array(frames.length);
+    frames.forEach((src, i) => {
       const im = new Image();
       im.onload = () => {
         const c = document.createElement('canvas');
-        c.width = targetW;
-        c.height = targetH;
+        c.width = tw;
+        c.height = th;
         const g = c.getContext('2d');
         g.fillStyle = '#ffffff';
-        g.fillRect(0, 0, targetW, targetH);
-        g.drawImage(im, 0, 0, targetW, targetH);
-        frameCanvases[idx] = c;
-        loaded++;
-        if (loaded === frames.length) {
-          const blob = encodeGifFromCanvases(frameCanvases, Math.round(1000 / fps));
+        g.fillRect(0, 0, tw, th);
+        g.drawImage(im, 0, 0, tw, th);
+        list[i] = c;
+        done++;
+        if (done === frames.length) {
+          const blob = encodeGif(list, Math.round(1000 / fps));
           const url = URL.createObjectURL(blob);
-          const box = document.getElementById('sm-preview-box');
-          const imgEl = document.getElementById('sm-preview-img');
-          const dlLink = document.getElementById('sm-gif-download');
-          imgEl.src = url;
-          dlLink.href = url;
-          dlLink.style.display = 'inline-block';
-          box.classList.add('active');
+          document.getElementById('sm-preview-img').src = url;
+          const dl = document.getElementById('sm-gif-dl');
+          dl.href = url;
+          dl.style.display = 'inline-block';
+          document.getElementById('sm-preview').classList.add('active');
         }
       };
       im.src = src;
     });
   });
 
-  // カレンダー日記
+  // カレンダー
   function renderCalendar() {
     const y = state.calYear;
     const m = state.calMonth;
-    document.getElementById('cal-month-label').textContent = `${y}年 ${m + 1}月`;
-    document.getElementById('cal-selected-label').textContent = `選択日：${state.selectedDate}`;
-
+    document.getElementById('cal-month-label').textContent = `${y}年${m + 1}月`;
+    document.getElementById('cal-selected-label').textContent = state.selectedDate;
     const grid = document.getElementById('cal-grid');
     grid.innerHTML = '';
-    const firstDay = new Date(y, m, 1).getDay();
-    const daysInMonth = new Date(y, m + 1, 0).getDate();
-
-    for (let i = 0; i < firstDay; i++) {
-      grid.appendChild(document.createElement('div'));
-    }
-    for (let d = 1; d <= daysInMonth; d++) {
-      const dateStr = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    const first = new Date(y, m, 1).getDay();
+    const last = new Date(y, m + 1, 0).getDate();
+    for (let i = 0; i < first; i++) grid.appendChild(document.createElement('div'));
+    for (let d = 1; d <= last; d++) {
+      const ds = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
       const cell = document.createElement('div');
       cell.className = 'cal-cell';
-      if (dateStr === state.selectedDate) cell.classList.add('selected');
-      if (state.pages.some(p => p.type === 'diary' && p.date === dateStr)) cell.classList.add('has-entry');
+      if (ds === state.selectedDate) cell.classList.add('selected');
+      if (state.pages.some(p => p.type === 'diary' && p.date === ds)) cell.classList.add('has-entry');
       cell.textContent = String(d);
       cell.addEventListener('click', () => {
-        state.selectedDate = dateStr;
+        state.selectedDate = ds;
         saveState();
         renderCalendar();
       });
@@ -1717,26 +1716,16 @@
     }
 
     const diaries = state.pages.filter(p => p.type === 'diary' && p.date === state.selectedDate);
-    const diaryListEl = document.getElementById('diary-list');
-    diaryListEl.innerHTML = diaries.length === 0
-      ? '<div class="card"><div class="card-sub">この日の日記はまだありません。</div></div>'
-      : diaries.map(d => `
-          <div class="card">
-            <div class="row-flex">
-              <div style="flex:1;cursor:pointer;" class="diary-open" data-id="${escapeHtml(d.id)}">
-                <div class="card-title">${escapeHtml(d.title || '日記')}</div>
-                <div class="card-sub">${escapeHtml((d.body || '').replace(/<[^>]+>/g, '').slice(0, 60))}</div>
-              </div>
-              <button class="btn btn-danger diary-del" data-id="${escapeHtml(d.id)}">削除</button>
-            </div>
+    const dl = document.getElementById('diary-list');
+    dl.innerHTML = diaries.length === 0
+      ? '<div class="card"><div class="card-sub">日記なし</div></div>'
+      : diaries.map(item => `
+          <div class="card diary-item" data-id="${esc(item.id)}" style="cursor:pointer;">
+            <div class="card-title">${esc(item.title || '日記')}</div>
           </div>
         `).join('');
-
-    diaryListEl.querySelectorAll('.diary-open').forEach(el => {
+    dl.querySelectorAll('.diary-item').forEach(el => {
       el.addEventListener('click', () => openEditor(el.dataset.id));
-    });
-    diaryListEl.querySelectorAll('.diary-del').forEach(btn => {
-      btn.addEventListener('click', () => deleteNoteById(btn.dataset.id));
     });
   }
 
@@ -1751,22 +1740,13 @@
     renderCalendar();
   });
   document.getElementById('cal-add-diary').addEventListener('click', () => {
-    const newDiary = {
-      id: 'd-' + Date.now(),
-      type: 'diary',
-      date: state.selectedDate,
-      title: `${state.selectedDate} の日記`,
-      body: '',
-      underData: '',
-      overData: '',
-      images: [],
-      pins: [],
-      timeMachine: [],
-      tmIndex: -1,
-      stopMotion: []
+    const nd = {
+      id: 'd-' + Date.now(), type: 'diary', date: state.selectedDate,
+      title: `${state.selectedDate} 日記`, body: '', underData: '', overData: '',
+      images: [], pins: [], timeMachine: [], tmIndex: -1, stopMotion: []
     };
-    state.pages.unshift(newDiary);
-    openEditor(newDiary.id);
+    state.pages.unshift(nd);
+    openEditor(nd.id);
   });
 
   // 辞典
@@ -1777,22 +1757,21 @@
       !q || w.term.toLowerCase().includes(q) || w.desc.toLowerCase().includes(q)
     );
     listEl.innerHTML = items.length === 0
-      ? '<div class="card"><div class="card-sub">該当する辞典項目がありません。</div></div>'
+      ? '<div class="card"><div class="card-sub">項目なし</div></div>'
       : items.map(w => `
           <div class="card">
             <div class="row-flex">
               <div>
-                <div class="card-title">${escapeHtml(w.term)}</div>
-                <div class="card-sub">${escapeHtml(w.desc)}</div>
+                <div class="card-title">${esc(w.term)}</div>
+                <div class="card-sub">${esc(w.desc)}</div>
               </div>
-              <button class="btn btn-danger wiki-del" data-id="${escapeHtml(w.id)}">削除</button>
+              <button class="btn btn-danger wiki-del" data-id="${esc(w.id)}">削除</button>
             </div>
           </div>
         `).join('');
-
-    listEl.querySelectorAll('.wiki-del').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.wiki = (state.wiki || []).filter(w => w.id !== btn.dataset.id);
+    listEl.querySelectorAll('.wiki-del').forEach(b => {
+      b.addEventListener('click', () => {
+        state.wiki = (state.wiki || []).filter(w => w.id !== b.dataset.id);
         saveState();
         renderWikiList();
       });
@@ -1801,168 +1780,77 @@
 
   document.getElementById('wiki-search').addEventListener('input', renderWikiList);
   document.getElementById('btn-new-wiki').addEventListener('click', () => {
-    const term = prompt('辞典の言葉を入力してください');
+    const term = prompt('項目名');
     if (!term) return;
-    const desc = prompt('説明を入力してください') || '';
+    const desc = prompt('内容') || '';
     if (!Array.isArray(state.wiki)) state.wiki = [];
     state.wiki.unshift({ id: 'w-' + Date.now(), term: term.trim(), desc: desc.trim() });
     saveState();
     renderWikiList();
   });
 
-  // 記憶（カセット単位でタイムマシン・コマ撮りを保存／読み込み）
+  // 記憶
   function renderMemoryMemoSelect() {
     const sel = document.getElementById('memory-memo-select');
     sel.innerHTML = state.pages.map(p =>
-      `<option value="${escapeHtml(p.id)}" ${p.id === state.activePageId ? 'selected' : ''}>${escapeHtml(p.title || '無題のメモ')}</option>`
+      `<option value="${esc(p.id)}" ${p.id === state.activePageId ? 'selected' : ''}>${esc(p.title || '無題')}</option>`
     ).join('');
     updateMemoryStatus();
   }
 
   function updateMemoryStatus() {
-    const selId = document.getElementById('memory-memo-select').value;
-    const p = state.pages.find(item => item.id === selId) || getCurrentPage();
-    const tmCount = (p && p.timeMachine && p.timeMachine.length) || 0;
-    const smCount = (p && p.stopMotion && p.stopMotion.length) || 0;
+    const id = document.getElementById('memory-memo-select').value;
+    const p = state.pages.find(item => item.id === id) || getCurrentPage();
     document.getElementById('memory-status-text').textContent =
-      `「${p.title || '無題のメモ'}」：タイムマシン ${tmCount}手 / コマ撮り ${smCount}コマ`;
+      `TM: ${((p && p.timeMachine && p.timeMachine.length) || 0)} / コマ撮り: ${((p && p.stopMotion && p.stopMotion.length) || 0)}`;
   }
 
   document.getElementById('memory-memo-select').addEventListener('change', updateMemoryStatus);
 
-  function downloadJsonCassette(filename, payload) {
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  function downloadJson(name, obj) {
+    const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = filename;
+    a.download = name;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   document.getElementById('btn-export-tm').addEventListener('click', () => {
-    const selId = document.getElementById('memory-memo-select').value;
-    const p = state.pages.find(item => item.id === selId) || getCurrentPage();
-    downloadJsonCassette(`tm-${p.id}.json`, {
-      cassetteType: 'timeMachine',
-      memoId: p.id,
-      memoTitle: p.title || '',
-      timeMachine: p.timeMachine || []
-    });
+    const p = state.pages.find(i => i.id === document.getElementById('memory-memo-select').value) || getCurrentPage();
+    downloadJson(`tm-${p.id}.json`, { type: 'tm', memoId: p.id, timeMachine: p.timeMachine || [] });
   });
-
   document.getElementById('btn-export-sm').addEventListener('click', () => {
-    const selId = document.getElementById('memory-memo-select').value;
-    const p = state.pages.find(item => item.id === selId) || getCurrentPage();
-    downloadJsonCassette(`stopmo-${p.id}.json`, {
-      cassetteType: 'stopMotion',
-      memoId: p.id,
-      memoTitle: p.title || '',
-      stopMotion: p.stopMotion || []
-    });
+    const p = state.pages.find(i => i.id === document.getElementById('memory-memo-select').value) || getCurrentPage();
+    downloadJson(`sm-${p.id}.json`, { type: 'sm', memoId: p.id, stopMotion: p.stopMotion || [] });
   });
-
-  document.getElementById('btn-import-tm').addEventListener('click', () => {
-    document.getElementById('file-import-tm').click();
-  });
-  document.getElementById('btn-import-sm').addEventListener('click', () => {
-    document.getElementById('file-import-sm').click();
-  });
+  document.getElementById('btn-import-tm').addEventListener('click', () => document.getElementById('file-import-tm').click());
+  document.getElementById('btn-import-sm').addEventListener('click', () => document.getElementById('file-import-sm').click());
 
   document.getElementById('file-import-tm').addEventListener('change', e => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
+    const r = new FileReader();
+    r.onload = () => {
       try {
-        const data = JSON.parse(reader.result);
-        const selId = document.getElementById('memory-memo-select').value;
-        const p = state.pages.find(item => item.id === selId) || getCurrentPage();
+        const data = JSON.parse(r.result);
+        const p = state.pages.find(i => i.id === document.getElementById('memory-memo-select').value) || getCurrentPage();
         p.timeMachine = Array.isArray(data.timeMachine) ? data.timeMachine : [];
         p.tmIndex = p.timeMachine.length - 1;
         saveState();
         updateMemoryStatus();
-        alert('タイムマシン記憶を読み込みました。');
-      } catch {
-        alert('JSONファイルの読み込みに失敗しました。');
-      }
+      } catch {}
     };
-    reader.readAsText(file);
+    r.readAsText(file);
     e.target.value = '';
   });
 
   document.getElementById('file-import-sm').addEventListener('change', e => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
+    const r = new FileReader();
+    r.onload = () => {
       try {
-        const data = JSON.parse(reader.result);
-        const selId = document.getElementById('memory-memo-select').value;
-        const p = state.pages.find(item => item.id === selId) || getCurrentPage();
-        p.stopMotion = Array.isArray(data.stopMotion) ? data.stopMotion : [];
-        saveState();
-        updateMemoryStatus();
-        alert('コマ撮り記憶を読み込みました。');
-      } catch {
-        alert('JSONファイルの読み込みに失敗しました。');
-      }
-    };
-    reader.readAsText(file);
-    e.target.value = '';
-  });
-
-  // 共通ヘッダー・タブ・本文入力イベント
-  btnBack.addEventListener('click', () => switchView('notes'));
-  btnEditorDelete.addEventListener('click', () => deleteNoteById(getCurrentPage().id));
-
-  btnNewNote.addEventListener('click', () => {
-    const newPage = {
-      id: 'p-' + Date.now(),
-      type: 'note',
-      date: todayStr(),
-      title: `メモ ${state.pages.length + 1}`,
-      body: '',
-      underData: '',
-      overData: '',
-      images: [],
-      pins: [],
-      timeMachine: [],
-      tmIndex: -1,
-      stopMotion: []
-    };
-    state.pages.unshift(newPage);
-    openEditor(newPage.id);
-  });
-
-  document.querySelectorAll('.tab-btn').forEach(btn => {
-    btn.addEventListener('click', () => switchView(btn.dataset.tab));
-  });
-
-  noteTitle.addEventListener('input', () => {
-    const p = getCurrentPage();
-    p.title = noteTitle.value;
-    saveState();
-  });
-
-  let bodyTimer = null;
-  noteBody.addEventListener('input', () => {
-    const p = getCurrentPage();
-    p.body = noteBody.innerHTML;
-    saveState();
-    clearTimeout(bodyTimer);
-    bodyTimer = setTimeout(() => snapshotPageToTM(p), 450);
-  });
-
-  window.addEventListener('resize', () => {
-    if (state.activeTab === 'editor') resizeCanvases();
-  });
-
-  // 初期起動
-  renderNotesList();
-  renderMemoryMemoSelect();
-  switchView(state.activeTab === 'editor' ? 'notes' : (state.activeTab || 'notes'));
-})();
-</script>
-</body>
-</html>
+        const data = JSON.parse(r.result);
+        const p = state.pages.find(
