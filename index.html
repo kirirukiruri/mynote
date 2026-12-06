@@ -123,32 +123,28 @@
   }
   .capture-area {
     position: relative; width: 100%; min-height: 360px;
+    overflow: hidden;
   }
-  #note-body {
-    position: relative; z-index: 2; min-height: 350px; outline: none;
-    font-size: 15px; line-height: 1.7; white-space: pre-wrap; word-break: break-word;
-    padding: 2px; pointer-events: none;
+  #char-input-overlay {
+    position: absolute; inset: 0; z-index: 8;
+    background: rgba(255,255,255,0.92);
+    display: none; flex-direction: column; gap: 8px;
+    padding: 12px;
   }
-  #note-body.editing { pointer-events: auto; }
-  #note-body:empty:before {
-    content: attr(data-placeholder); color: #aaa; pointer-events: none;
+  #char-input-overlay.active { display: flex; }
+  #char-input-box {
+    width: 100%; height: 90px; border: 1px solid var(--accent); border-radius: 7px;
+    padding: 8px; font-size: 16px; resize: none;
   }
-  #layer-under, #layer-over, #layer-onion, #layer-ui {
+  #layer-under, #layer-parts, #layer-onion, #layer-ui {
     position: absolute; inset: 0; width: 100%; height: 100%;
     pointer-events: none;
   }
   #layer-under { z-index: 1; }
-  #media-layer { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-  #layer-over { z-index: 3; }
-  #layer-onion { z-index: 4; opacity: 0.35; filter: grayscale(100%); }
-  #layer-ui { z-index: 5; }
-  #pin-layer { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
-
-  .placed-img {
-    position: absolute; pointer-events: auto; user-select: none;
-    -webkit-user-drag: none; touch-action: none; transform-origin: center center;
-  }
-  .placed-img.selected { outline: 2px solid #1e1e1e; }
+  #layer-parts { z-index: 2; }
+  #layer-onion { z-index: 3; opacity: 0.35; filter: grayscale(100%); }
+  #layer-ui { z-index: 4; }
+  #pin-layer { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
 
   .pin-marker {
     position: absolute; width: 20px; height: 20px; margin-left: -10px; margin-top: -10px;
@@ -161,8 +157,8 @@
   .pin-marker.fixed {
     background: var(--pin-fixed); color: #181818; border-color: #181818;
   }
-  .pin-marker.selected:not(.fixed) {
-    box-shadow: 0 0 0 2px #181818, 0 1px 4px rgba(0,0,0,0.35);
+  .pin-marker.selected {
+    box-shadow: 0 0 0 2.5px #1976d2, 0 1px 4px rgba(0,0,0,0.35);
   }
 
   /* タイムマシン＆コマ撮りバー */
@@ -188,9 +184,18 @@
   .tool-strip {
     display: flex; align-items: center; gap: 5px; overflow-x: auto;
   }
+  .color-picker-wrap {
+    position: relative; display: inline-flex; align-items: center; gap: 4px;
+    border: 1px solid var(--line); border-radius: 7px; padding: 4px 8px;
+    background: var(--paper); cursor: pointer; flex-shrink: 0;
+  }
   .color-swatch {
-    width: 18px; height: 18px; border-radius: 4px; border: 1px solid #777;
+    width: 16px; height: 16px; border-radius: 4px; border: 1px solid #777;
     display: inline-block; flex-shrink: 0;
+  }
+  #color-input {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    opacity: 0; cursor: pointer; margin: 0; padding: 0; border: none;
   }
   .size-bar {
     display: none; align-items: center; gap: 8px;
@@ -338,12 +343,20 @@
           </div>
           <div class="capture-area" id="capture-area">
             <canvas id="layer-under"></canvas>
-            <div id="media-layer"></div>
-            <div id="note-body" contenteditable="true" data-placeholder="本文"></div>
-            <canvas id="layer-over"></canvas>
+            <canvas id="layer-parts"></canvas>
             <canvas id="layer-onion"></canvas>
             <canvas id="layer-ui"></canvas>
             <div id="pin-layer"></div>
+
+            <!-- 一文字ずつのパーツを生成する文字入力パネル -->
+            <div id="char-input-overlay">
+              <div style="font-size:12px;font-weight:700;">文字を入力すると、一文字ずつ独立したパーツとして配置されます</div>
+              <textarea id="char-input-box" placeholder="ここに入力"></textarea>
+              <div class="row-flex">
+                <button class="btn active" id="btn-char-place">パーツとして配置</button>
+                <button class="btn" id="btn-char-cancel">閉じる</button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -373,11 +386,13 @@
 
       <div class="bottom-dock">
         <div class="tool-strip">
-          <span class="color-swatch" id="color-swatch" style="background:#181818;"></span>
-          <button class="btn" id="btn-color">色</button>
-          <input type="color" id="color-input" value="#181818" style="width:24px;height:24px;padding:0;border:none;background:none;">
+          <label class="color-picker-wrap" id="btn-color">
+            <span class="color-swatch" id="color-swatch" style="background:#181818;"></span>
+            <span style="font-size:12px;font-weight:700;">色</span>
+            <input type="color" id="color-input" value="#181818">
+          </label>
           <button class="btn" id="btn-size">太さ</button>
-          <span id="size-label" style="font-size:12px;font-weight:700;min-width:28px;">0px</span>
+          <span id="size-label" style="font-size:12px;font-weight:700;min-width:30px;">2px</span>
           <button class="btn" id="btn-fill">ぬり</button>
           <button class="btn" id="btn-shape">図形</button>
           <button class="btn" id="btn-pin">鋲</button>
@@ -387,8 +402,8 @@
         </div>
 
         <div class="size-bar" id="size-bar">
-          <input type="range" id="size-range" min="0" max="60" value="0" style="flex:1;">
-          <span id="size-range-label">0px</span>
+          <input type="range" id="size-range" min="1" max="60" value="2" style="flex:1;">
+          <span id="size-range-label">2px</span>
         </div>
 
         <div class="abc-pad-grid">
@@ -411,7 +426,7 @@
 
 <script>
 (() => {
-  const STORAGE_KEY = 'note_studio_abc_v1';
+  const STORAGE_KEY = 'note_studio_parts_v2';
 
   function todayStr() {
     const d = new Date();
@@ -424,10 +439,8 @@
       type,
       date,
       title,
-      body: '',
       underData: '',
-      overData: '',
-      images: [],
+      parts: [],
       pins: [],
       timeMachine: [],
       tmIndex: -1,
@@ -484,16 +497,14 @@
 
   const captureArea = document.getElementById('capture-area');
   const noteTitle = document.getElementById('note-title');
-  const noteBody = document.getElementById('note-body');
-  const mediaLayer = document.getElementById('media-layer');
   const pinLayer = document.getElementById('pin-layer');
   const layerUnder = document.getElementById('layer-under');
-  const layerOver = document.getElementById('layer-over');
+  const layerParts = document.getElementById('layer-parts');
   const layerOnion = document.getElementById('layer-onion');
   const layerUi = document.getElementById('layer-ui');
   const ctxUnder = layerUnder.getContext('2d', { willReadFrequently: true });
-  const ctxOver = layerOver.getContext('2d', { willReadFrequently: true });
-  const ctxOnion = layerOnion.getContext('2d', { willReadFrequently: true });
+  const ctxParts = layerParts.getContext('2d');
+  const ctxOnion = layerOnion.getContext('2d');
   const ctxUi = layerUi.getContext('2d');
 
   // topMode: 'text' | 'draw' | 'img' | 'wiki' | 'tm' | 'stopmo'
@@ -503,20 +514,33 @@
   let fillActive = false;
 
   let cursor = { x: 160, y: 160 };
+  let selectedPartIds = [];
   let selectedPinId = null;
-  let selectedImgId = null;
-  let selectedStrokeRect = null;
-  let selectionBox = null;
-  let rangeStart = null;
-  let isRangeSelecting = false;
+  let activeDraftPart = null;
   let shapeVerts = [];
   let isBDrawingStroke = false;
-  let lastDrawPt = null;
+
+  const imageCache = new Map();
 
   function esc(str) {
     return String(str).replace(/[&<>"']/g, s => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     }[s]));
+  }
+
+  function getCachedImage(src, onLoad) {
+    if (!src) return null;
+    if (imageCache.has(src)) {
+      const im = imageCache.get(src);
+      return im.complete ? im : null;
+    }
+    const im = new Image();
+    im.onload = () => {
+      if (onLoad) onLoad();
+    };
+    im.src = src;
+    imageCache.set(src, im);
+    return null;
   }
 
   function loadImageToCtx(dataUrl, ctx, w, h) {
@@ -529,52 +553,251 @@
     im.src = dataUrl;
   }
 
+  function getPartLocalPoints(part) {
+    if (part.kind === 'stroke' || part.kind === 'shape') {
+      return part.points || [];
+    }
+    if (part.kind === 'char') {
+      const s = part.fontSize || 24;
+      const hw = s * 0.55;
+      const hh = s * 0.6;
+      return [
+        { x: -hw, y: -hh },
+        { x: hw, y: -hh },
+        { x: hw, y: hh },
+        { x: -hw, y: hh }
+      ];
+    }
+    if (part.kind === 'image') {
+      const hw = (part.w || 140) / 2;
+      const hh = (part.h || 105) / 2;
+      return [
+        { x: -hw, y: -hh },
+        { x: hw, y: -hh },
+        { x: hw, y: hh },
+        { x: -hw, y: hh }
+      ];
+    }
+    return [{ x: 0, y: 0 }];
+  }
+
+  function localToWorld(part, lx, ly) {
+    const rad = ((part.angle || 0) * Math.PI) / 180;
+    const cos = Math.cos(rad);
+    const sin = Math.sin(rad);
+    return {
+      x: part.x + lx * cos - ly * sin,
+      y: part.y + lx * sin + ly * cos
+    };
+  }
+
+  function worldToLocal(part, wx, wy) {
+    const dx = wx - part.x;
+    const dy = wy - part.y;
+    const rad = -((part.angle || 0) * Math.PI) / 180;
+    const cos = Math.cos(rad);
+    const sin = Math.sin(rad);
+    return {
+      x: dx * cos - dy * sin,
+      y: dx * sin + dy * cos
+    };
+  }
+
+  function getPartWorldBounds(part) {
+    const pts = getPartLocalPoints(part).map(pt => localToWorld(part, pt.x, pt.y));
+    if (pts.length === 0) return { minX: part.x - 10, minY: part.y - 10, maxX: part.x + 10, maxY: part.y + 10 };
+    const pad = (part.size || 2) / 2 + 6;
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    pts.forEach(p => {
+      if (p.x < minX) minX = p.x;
+      if (p.y < minY) minY = p.y;
+      if (p.x > maxX) maxX = p.x;
+      if (p.y > maxY) maxY = p.y;
+    });
+    return { minX: minX - pad, minY: minY - pad, maxX: maxX + pad, maxY: maxY + pad };
+  }
+
+  function distToSegment(px, py, ax, ay, bx, by) {
+    const vx = bx - ax;
+    const vy = by - ay;
+    const lenSq = vx * vx + vy * vy;
+    let t = lenSq > 0 ? ((px - ax) * vx + (py - ay) * vy) / lenSq : 0;
+    t = Math.max(0, Math.min(1, t));
+    const cx = ax + t * vx;
+    const cy = ay + t * vy;
+    return Math.hypot(px - cx, py - cy);
+  }
+
+  function isPointNearPart(part, wx, wy, extraTol = 12) {
+    const lp = worldToLocal(part, wx, wy);
+    if (part.kind === 'stroke' || part.kind === 'shape') {
+      const pts = part.points || [];
+      const tol = Math.max(extraTol, (part.size || 2) / 2 + 8);
+      if (pts.length === 1) {
+        return Math.hypot(lp.x - pts[0].x, lp.y - pts[0].y) <= tol;
+      }
+      for (let i = 0; i < pts.length - 1; i++) {
+        if (distToSegment(lp.x, lp.y, pts[i].x, pts[i].y, pts[i + 1].x, pts[i + 1].y) <= tol) {
+          return true;
+        }
+      }
+      if (part.kind === 'shape' && pts.length >= 3) {
+        if (distToSegment(lp.x, lp.y, pts[pts.length - 1].x, pts[pts.length - 1].y, pts[0].x, pts[0].y) <= tol) {
+          return true;
+        }
+        // 図形内部の判定
+        let inside = false;
+        for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+          const xi = pts[i].x, yi = pts[i].y;
+          const xj = pts[j].x, yj = pts[j].y;
+          const intersect = ((yi > lp.y) !== (yj > lp.y)) &&
+            (lp.x < (xj - xi) * (lp.y - yi) / ((yj - yi) || 1e-6) + xi);
+          if (intersect) inside = !inside;
+        }
+        if (inside) return true;
+      }
+      return false;
+    }
+    if (part.kind === 'char') {
+      const s = part.fontSize || 24;
+      return Math.abs(lp.x) <= s * 0.65 && Math.abs(lp.y) <= s * 0.7;
+    }
+    if (part.kind === 'image') {
+      const hw = (part.w || 140) / 2 + 6;
+      const hh = (part.h || 105) / 2 + 6;
+      return Math.abs(lp.x) <= hw && Math.abs(lp.y) <= hh;
+    }
+    return false;
+  }
+
+  function drawSinglePartToCtx(ctx, part) {
+    ctx.save();
+    ctx.translate(part.x, part.y);
+    ctx.rotate(((part.angle || 0) * Math.PI) / 180);
+
+    if (part.kind === 'stroke') {
+      const pts = part.points || [];
+      ctx.strokeStyle = part.color || '#181818';
+      ctx.fillStyle = part.color || '#181818';
+      ctx.lineWidth = Math.max(1, part.size || 2);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      if (pts.length === 1) {
+        ctx.beginPath();
+        ctx.arc(pts[0].x, pts[0].y, Math.max(1, (part.size || 2) / 2), 0, Math.PI * 2);
+        ctx.fill();
+      } else if (pts.length >= 2) {
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+        ctx.stroke();
+      }
+    } else if (part.kind === 'shape') {
+      const pts = part.points || [];
+      ctx.strokeStyle = part.color || '#181818';
+      ctx.lineWidth = Math.max(1, part.size || 2);
+      ctx.lineJoin = 'round';
+      if (pts.length >= 2) {
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+        ctx.closePath();
+        if (part.fillColor) {
+          ctx.fillStyle = part.fillColor;
+          ctx.fill();
+        }
+        ctx.stroke();
+      }
+    } else if (part.kind === 'char') {
+      const s = part.fontSize || 24;
+      ctx.fillStyle = part.color || '#181818';
+      ctx.font = `700 ${s}px -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(part.char || '', 0, 0);
+    } else if (part.kind === 'image') {
+      const w = part.w || 140;
+      const h = part.h || 105;
+      const im = getCachedImage(part.src, () => renderPartsLayer());
+      if (im) {
+        ctx.drawImage(im, -w / 2, -h / 2, w, h);
+      } else {
+        ctx.strokeStyle = '#999';
+        ctx.strokeRect(-w / 2, -h / 2, w, h);
+      }
+    }
+    ctx.restore();
+  }
+
+  function renderPartsLayer() {
+    if (!ctxParts || layerParts.width === 0) return;
+    const page = getCurrentPage();
+    ctxParts.clearRect(0, 0, layerParts.width, layerParts.height);
+    if (!page) return;
+    (page.parts || []).forEach(part => drawSinglePartToCtx(ctxParts, part));
+    if (activeDraftPart) drawSinglePartToCtx(ctxParts, activeDraftPart);
+    drawCursorAndSelection();
+  }
+
   function resizeCanvases() {
     const rect = captureArea.getBoundingClientRect();
     const w = Math.max(280, Math.floor(rect.width));
     const h = Math.max(340, Math.floor(rect.height));
-    if (layerOver.width === w && layerOver.height === h) {
-      drawCursorAndSelection();
+    if (layerParts.width === w && layerParts.height === h) {
+      renderPartsLayer();
       return;
     }
     const uSnap = layerUnder.width > 0 ? layerUnder.toDataURL() : '';
-    const oSnap = layerOver.width > 0 ? layerOver.toDataURL() : '';
     const nSnap = layerOnion.width > 0 ? layerOnion.toDataURL() : '';
 
-    [layerUnder, layerOver, layerOnion, layerUi].forEach(c => {
+    [layerUnder, layerParts, layerOnion, layerUi].forEach(c => {
       c.width = w;
       c.height = h;
     });
 
     if (uSnap) loadImageToCtx(uSnap, ctxUnder, w, h);
-    if (oSnap) loadImageToCtx(oSnap, ctxOver, w, h);
     if (nSnap) loadImageToCtx(nSnap, ctxOnion, w, h);
-    drawCursorAndSelection();
+    renderPartsLayer();
   }
 
   function drawCursorAndSelection() {
     if (!ctxUi || layerUi.width === 0) return;
+    const page = getCurrentPage();
     ctxUi.clearRect(0, 0, layerUi.width, layerUi.height);
 
-    if (selectionBox) {
-      const x = Math.min(selectionBox.x1, selectionBox.x2);
-      const y = Math.min(selectionBox.y1, selectionBox.y2);
-      const w = Math.abs(selectionBox.x2 - selectionBox.x1);
-      const h = Math.abs(selectionBox.y2 - selectionBox.y1);
-      ctxUi.save();
-      ctxUi.strokeStyle = '#1e1e1e';
-      ctxUi.lineWidth = 1.5;
-      ctxUi.setLineDash([5, 4]);
-      ctxUi.strokeRect(x, y, w, h);
-      ctxUi.restore();
-    }
-
-    if (selectedStrokeRect) {
+    // 選択されたパーツの輪郭表示（切り抜きではなく、選択中パーツの目印）
+    if (page && selectedPartIds.length > 0) {
       ctxUi.save();
       ctxUi.strokeStyle = '#1976d2';
       ctxUi.lineWidth = 1.5;
       ctxUi.setLineDash([4, 3]);
-      ctxUi.strokeRect(selectedStrokeRect.x, selectedStrokeRect.y, selectedStrokeRect.w, selectedStrokeRect.h);
+      selectedPartIds.forEach(id => {
+        const part = (page.parts || []).find(p => p.id === id);
+        if (!part) return;
+        const b = getPartWorldBounds(part);
+        ctxUi.strokeRect(b.minX, b.minY, b.maxX - b.minX, b.maxY - b.minY);
+      });
+      ctxUi.restore();
+    }
+
+    // 図形作成途中のプレビュー
+    if (toolMode === 'shape' && shapeVerts.length > 0) {
+      const color = document.getElementById('color-input').value;
+      const size = Math.max(1, Number(document.getElementById('size-range').value) || 2);
+      ctxUi.save();
+      ctxUi.strokeStyle = color;
+      ctxUi.fillStyle = color;
+      ctxUi.lineWidth = size;
+      ctxUi.beginPath();
+      ctxUi.moveTo(shapeVerts[0].x, shapeVerts[0].y);
+      for (let i = 1; i < shapeVerts.length; i++) ctxUi.lineTo(shapeVerts[i].x, shapeVerts[i].y);
+      ctxUi.lineTo(cursor.x, cursor.y);
+      ctxUi.stroke();
+      shapeVerts.forEach(v => {
+        ctxUi.beginPath();
+        ctxUi.arc(v.x, v.y, 4, 0, Math.PI * 2);
+        ctxUi.fill();
+      });
       ctxUi.restore();
     }
 
@@ -608,10 +831,8 @@
     if (!Array.isArray(page.timeMachine)) page.timeMachine = [];
     const snap = {
       title: page.title || '',
-      body: page.body || '',
       underData: layerUnder.width > 0 ? layerUnder.toDataURL() : (page.underData || ''),
-      overData: layerOver.width > 0 ? layerOver.toDataURL() : (page.overData || ''),
-      images: JSON.parse(JSON.stringify(page.images || [])),
+      parts: JSON.parse(JSON.stringify(page.parts || [])),
       pins: JSON.parse(JSON.stringify(page.pins || [])),
       at: Date.now()
     };
@@ -622,7 +843,6 @@
     if (page.timeMachine.length > 60) page.timeMachine.shift();
     page.tmIndex = page.timeMachine.length - 1;
     page.underData = snap.underData;
-    page.overData = snap.overData;
     syncTmUi();
     saveState();
   }
@@ -630,17 +850,12 @@
   function applySnapshot(page, snap) {
     if (!page || !snap) return;
     page.title = snap.title || '';
-    page.body = snap.body || '';
     page.underData = snap.underData || '';
-    page.overData = snap.overData || '';
-    page.images = JSON.parse(JSON.stringify(snap.images || []));
+    page.parts = JSON.parse(JSON.stringify(snap.parts || []));
     page.pins = JSON.parse(JSON.stringify(snap.pins || []));
+    selectedPartIds = [];
     selectedPinId = null;
-    selectedImgId = null;
-    selectedStrokeRect = null;
-    selectionBox = null;
-    isRangeSelecting = false;
-    rangeStart = null;
+    activeDraftPart = null;
     shapeVerts = [];
     renderEditorFromPage(page, false);
     saveState();
@@ -687,21 +902,19 @@
     document.getElementById('btn-pin').classList.toggle('active', toolMode === 'pin');
     document.getElementById('btn-fill').classList.toggle('active', fillActive);
 
-    aSub.textContent = isRangeSelecting ? '範囲確定' : 'つかむ';
+    aSub.textContent = selectedPartIds.length > 1 ? 'まとめて掴む' : 'つかむ';
 
     if (toolMode === 'shape') {
       bSub.textContent = '頂点描く';
     } else if (toolMode === 'pin') {
-      bSub.textContent = '鋲を押す';
+      bSub.textContent = '鋲を打つ';
     } else {
       bSub.textContent = '描く';
     }
 
     if (toolMode === 'shape' && shapeVerts.length >= 3) {
       cSub.textContent = '図形確定';
-    } else if (isRangeSelecting || selectionBox) {
-      cSub.textContent = '範囲解除';
-    } else if (selectedPinId || selectedImgId || selectedStrokeRect) {
+    } else if (selectedPartIds.length > 0 || selectedPinId) {
       cSub.textContent = '選択解除';
     } else {
       cSub.textContent = '確定・解除';
@@ -709,39 +922,53 @@
     drawCursorAndSelection();
   }
 
+  function finalizeShapePart(page, color, size) {
+    if (shapeVerts.length < 3) return;
+    let cx = 0, cy = 0;
+    shapeVerts.forEach(v => { cx += v.x; cy += v.y; });
+    cx /= shapeVerts.length;
+    cy /= shapeVerts.length;
+    const localPts = shapeVerts.map(v => ({ x: v.x - cx, y: v.y - cy }));
+    if (!Array.isArray(page.parts)) page.parts = [];
+    const newPart = {
+      id: 'part-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+      kind: 'shape',
+      x: cx,
+      y: cy,
+      angle: 0,
+      color,
+      size: Math.max(1, size),
+      points: localPts
+    };
+    page.parts.push(newPart);
+    selectedPartIds = [newPart.id];
+    shapeVerts = [];
+    renderPartsLayer();
+    updateABCLabels();
+    snapshotPageToTM(page);
+  }
+
   function triggerCAction() {
     const page = getCurrentPage();
     if (!page) return;
     const color = document.getElementById('color-input').value;
-    const size = Number(document.getElementById('size-range').value) || 0;
+    const size = Math.max(1, Number(document.getElementById('size-range').value) || 2);
 
     if (toolMode === 'shape' && shapeVerts.length >= 3) {
-      ctxOver.save();
-      ctxOver.strokeStyle = color;
-      ctxOver.lineWidth = Math.max(2, size || 3);
-      ctxOver.lineJoin = 'round';
-      ctxOver.beginPath();
-      ctxOver.moveTo(shapeVerts[0].x, shapeVerts[0].y);
-      for (let i = 1; i < shapeVerts.length; i++) ctxOver.lineTo(shapeVerts[i].x, shapeVerts[i].y);
-      ctxOver.closePath();
-      ctxOver.stroke();
-      ctxOver.restore();
-      shapeVerts = [];
-      snapshotPageToTM(page);
-      updateABCLabels();
+      finalizeShapePart(page, color, size);
       return;
     }
 
-    isRangeSelecting = false;
-    rangeStart = null;
-    selectionBox = null;
+    selectedPartIds = [];
     selectedPinId = null;
-    selectedImgId = null;
-    selectedStrokeRect = null;
-    renderImages(page);
+    shapeVerts = [];
     renderPins(page);
+    renderPartsLayer();
     updateABCLabels();
   }
+
+  const charOverlay = document.getElementById('char-input-overlay');
+  const charBox = document.getElementById('char-input-box');
 
   function setTopMode(nextMode) {
     topMode = nextMode;
@@ -759,49 +986,77 @@
 
     document.getElementById('tm-bar').classList.toggle('active', nextMode === 'tm');
     document.getElementById('stopmo-bar').classList.toggle('active', nextMode === 'stopmo');
+    charOverlay.classList.toggle('active', nextMode === 'text');
 
     if (nextMode === 'text') {
-      noteBody.classList.add('editing');
-      noteBody.focus();
-    } else {
-      noteBody.classList.remove('editing');
-      if (nextMode === 'img') {
-        document.getElementById('img-input').click();
-      } else if (nextMode === 'wiki') {
-        insertWikiTerm();
-      } else if (nextMode === 'tm') {
-        syncTmUi();
-      } else if (nextMode === 'stopmo') {
-        updateOnionSkin();
-        updateStopmoCount();
-      }
+      charBox.value = '';
+      charBox.focus();
+    } else if (nextMode === 'img') {
+      document.getElementById('img-input').click();
+    } else if (nextMode === 'wiki') {
+      insertWikiTermAsParts();
+    } else if (nextMode === 'tm') {
+      syncTmUi();
+    } else if (nextMode === 'stopmo') {
+      updateOnionSkin();
+      updateStopmoCount();
     }
   }
 
-  function renderImages(page) {
-    mediaLayer.innerHTML = '';
-    (page.images || []).forEach(item => {
-      const el = document.createElement('img');
-      el.className = 'placed-img';
-      if (item.id === selectedImgId) el.classList.add('selected');
-      el.src = item.src;
-      el.dataset.id = item.id;
-      el.style.left = (item.x || 40) + 'px';
-      el.style.top = (item.y || 40) + 'px';
-      el.style.width = (item.w || 150) + 'px';
-      el.style.transform = `rotate(${item.angle || 0}deg)`;
-      el.addEventListener('click', ev => {
-        ev.stopPropagation();
-        selectedImgId = item.id;
-        selectedPinId = null;
-        selectedStrokeRect = null;
-        renderImages(page);
-        renderPins(page);
-        updateABCLabels();
-      });
-      mediaLayer.appendChild(el);
+  function addCharsAsParts(text) {
+    const page = getCurrentPage();
+    if (!page || !text) return;
+    if (!Array.isArray(page.parts)) page.parts = [];
+    const color = document.getElementById('color-input').value;
+    const fontSize = Math.max(18, (Number(document.getElementById('size-range').value) || 2) * 8 + 14);
+    const stepX = fontSize * 1.05;
+    const lineH = fontSize * 1.25;
+
+    let row = 0;
+    let col = 0;
+    const createdIds = [];
+    Array.from(text).forEach(ch => {
+      if (ch === '\n') {
+        row++;
+        col = 0;
+        return;
+      }
+      if (ch === ' ' || ch === ' ') {
+        col++;
+        return;
+      }
+      const part = {
+        id: 'part-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        kind: 'char',
+        char: ch,
+        x: cursor.x + col * stepX,
+        y: cursor.y + row * lineH,
+        angle: 0,
+        color,
+        fontSize
+      };
+      page.parts.push(part);
+      createdIds.push(part.id);
+      col++;
     });
+
+    if (createdIds.length > 0) {
+      selectedPartIds = createdIds;
+      renderPartsLayer();
+      updateABCLabels();
+      snapshotPageToTM(page);
+    }
   }
+
+  document.getElementById('btn-char-place').addEventListener('click', () => {
+    addCharsAsParts(charBox.value);
+    charOverlay.classList.remove('active');
+    setTopMode('draw');
+  });
+  document.getElementById('btn-char-cancel').addEventListener('click', () => {
+    charOverlay.classList.remove('active');
+    setTopMode('draw');
+  });
 
   function renderPins(page) {
     pinLayer.innerHTML = '';
@@ -817,8 +1072,6 @@
       el.addEventListener('click', ev => {
         ev.stopPropagation();
         selectedPinId = pin.id;
-        selectedImgId = null;
-        selectedStrokeRect = null;
         pin.fixed = !pin.fixed;
         renderPins(page);
         updateABCLabels();
@@ -832,13 +1085,10 @@
   function renderEditorFromPage(page, recordInitial = false) {
     if (!page) return;
     noteTitle.value = page.title || '';
-    noteBody.innerHTML = page.body || '';
     resizeCanvases();
     ctxUnder.clearRect(0, 0, layerUnder.width, layerUnder.height);
-    ctxOver.clearRect(0, 0, layerOver.width, layerOver.height);
     if (page.underData) loadImageToCtx(page.underData, ctxUnder, layerUnder.width, layerUnder.height);
-    if (page.overData) loadImageToCtx(page.overData, ctxOver, layerOver.width, layerOver.height);
-    renderImages(page);
+    renderPartsLayer();
     renderPins(page);
     updateOnionSkin();
     updateStopmoCount();
@@ -858,11 +1108,11 @@
     }
     listEl.innerHTML = notes.map(p => {
       const isSel = state.selectedNoteIds.includes(p.id);
-      const plain = (p.body || '').replace(/<[^>]+>/g, '').trim();
+      const charCount = (p.parts || []).length;
       return `
         <div class="note-card ${isSel ? 'selected' : ''}" data-id="${esc(p.id)}">
           <div class="note-card-title">${esc(p.title || '無題')}</div>
-          <div class="note-card-meta">${esc(plain.slice(0, 50) || p.date || '')}</div>
+          <div class="note-card-meta">パーツ: ${charCount} / ${esc(p.date || '')}</div>
         </div>
       `;
     }).join('');
@@ -970,115 +1220,130 @@
     saveState();
   }
 
-  function hitTestAtCursor() {
+  function hitTestPartAtCursor() {
     const page = getCurrentPage();
     if (!page) return null;
-
-    const hitPin = (page.pins || []).find(pin => Math.hypot(pin.x - cursor.x, pin.y - cursor.y) <= 16);
-    if (hitPin) return { type: 'pin', id: hitPin.id };
-
-    const hitImg = [...(page.images || [])].reverse().find(img => {
-      const w = img.w || 150;
-      const h = w * 0.75;
-      return cursor.x >= img.x && cursor.x <= img.x + w && cursor.y >= img.y && cursor.y <= img.y + h;
-    });
-    if (hitImg) return { type: 'img', id: hitImg.id };
-
-    if (layerOver.width > 0 && layerOver.height > 0) {
-      const px = Math.floor(cursor.x);
-      const py = Math.floor(cursor.y);
-      const d = ctxOver.getImageData(Math.max(0, px - 6), Math.max(0, py - 6), 13, 13).data;
-      for (let i = 3; i < d.length; i += 4) {
-        if (d[i] > 20) {
-          return {
-            type: 'stroke',
-            rect: { x: Math.max(0, px - 36), y: Math.max(0, py - 36), w: 72, h: 72 }
-          };
-        }
+    for (let i = (page.parts || []).length - 1; i >= 0; i--) {
+      if (isPointNearPart(page.parts[i], cursor.x, cursor.y, 14)) {
+        return page.parts[i];
       }
     }
     return null;
   }
 
-  function selectAtCursor() {
-    const hit = hitTestAtCursor();
-    selectedPinId = null;
-    selectedImgId = null;
-    selectedStrokeRect = null;
-    if (!hit) {
-      updateABCLabels();
-      return;
-    }
-    if (hit.type === 'pin') selectedPinId = hit.id;
-    if (hit.type === 'img') selectedImgId = hit.id;
-    if (hit.type === 'stroke') selectedStrokeRect = hit.rect;
-    updateABCLabels();
+  function hitTestPinAtCursor() {
+    const page = getCurrentPage();
+    if (!page) return null;
+    return (page.pins || []).find(pin => Math.hypot(pin.x - cursor.x, pin.y - cursor.y) <= 16) || null;
   }
 
-  function applyMoveOrRotateFromPad(dx, dy) {
+  function selectAtCursor() {
     const page = getCurrentPage();
     if (!page) return;
 
-    const fixedPin = (page.pins || []).find(p => p.fixed);
-    if (fixedPin) {
-      const deg = (dx + dy) * 0.8;
-      if (selectedImgId) {
-        const im = (page.images || []).find(i => i.id === selectedImgId);
-        if (im) {
-          im.angle = ((im.angle || 0) + deg) % 360;
-          renderImages(page);
-        }
-      }
-      if (layerOver.width > 0 && layerOver.height > 0) {
-        const w = layerOver.width;
-        const h = layerOver.height;
-        const snap = layerOver.toDataURL();
-        const imgObj = new Image();
-        imgObj.onload = () => {
-          ctxOver.save();
-          ctxOver.clearRect(0, 0, w, h);
-          ctxOver.translate(fixedPin.x, fixedPin.y);
-          ctxOver.rotate((deg * Math.PI) / 180);
-          ctxOver.translate(-fixedPin.x, -fixedPin.y);
-          ctxOver.drawImage(imgObj, 0, 0, w, h);
-          ctxOver.restore();
-        };
-        imgObj.src = snap;
-      }
+    const pin = hitTestPinAtCursor();
+    if (pin) {
+      selectedPinId = pin.id;
+      renderPins(page);
+      updateABCLabels();
       return;
     }
 
-    if (selectedImgId) {
-      const im = (page.images || []).find(i => i.id === selectedImgId);
-      if (im) {
-        im.x = (im.x || 40) + dx;
-        im.y = (im.y || 40) + dy;
-        renderImages(page);
+    const hitPart = hitTestPartAtCursor();
+    if (!hitPart) {
+      selectedPartIds = [];
+      selectedPinId = null;
+      renderPins(page);
+      updateABCLabels();
+      return;
+    }
+
+    const idx = selectedPartIds.indexOf(hitPart.id);
+    if (idx >= 0) {
+      // すでに選択中のパーツを再度1回押しした場合は選択解除
+      selectedPartIds.splice(idx, 1);
+    } else {
+      selectedPartIds.push(hitPart.id);
+    }
+    updateABCLabels();
+  }
+
+  function findJointPinForPart(page, part) {
+    const pins = page.pins || [];
+    if (pins.length === 0) return null;
+    // パーツに打たれた（または近い）鋲を探す
+    let best = null;
+    let bestDist = 48;
+    pins.forEach(pin => {
+      const d = Math.hypot(pin.x - part.x, pin.y - part.y);
+      if (d <= bestDist || isPointNearPart(part, pin.x, pin.y, 18)) {
+        if (d < bestDist) {
+          bestDist = d;
+          best = pin;
+        }
       }
-    } else if (selectedStrokeRect && layerOver.width > 0 && layerOver.height > 0) {
-      const r = selectedStrokeRect;
-      const sx = Math.max(0, Math.floor(r.x));
-      const sy = Math.max(0, Math.floor(r.y));
-      const sw = Math.min(layerOver.width - sx, Math.floor(r.w));
-      const sh = Math.min(layerOver.height - sy, Math.floor(r.h));
-      if (sw > 0 && sh > 0) {
-        const patch = ctxOver.getImageData(sx, sy, sw, sh);
-        ctxOver.clearRect(sx, sy, sw, sh);
-        const nx = Math.max(0, Math.min(layerOver.width - sw, sx + dx));
-        const ny = Math.max(0, Math.min(layerOver.height - sh, sy + dy));
-        ctxOver.putImageData(patch, nx, ny);
-        selectedStrokeRect = { x: nx, y: ny, w: sw, h: sh };
+    });
+    return best;
+  }
+
+  function rotatePartAroundPoint(part, pivotX, pivotY, deg) {
+    const rad = (deg * Math.PI) / 180;
+    const cos = Math.cos(rad);
+    const sin = Math.sin(rad);
+    const dx = part.x - pivotX;
+    const dy = part.y - pivotY;
+    part.x = pivotX + dx * cos - dy * sin;
+    part.y = pivotY + dx * sin + dy * cos;
+    part.angle = ((part.angle || 0) + deg) % 360;
+  }
+
+  function applyGrabMoveOrRotate(dx, dy) {
+    const page = getCurrentPage();
+    if (!page) return;
+
+    // 選択中のパーツがなければカーソル下のパーツを自動対象化
+    let targetIds = selectedPartIds.slice();
+    if (targetIds.length === 0) {
+      const hit = hitTestPartAtCursor();
+      if (hit) {
+        targetIds = [hit.id];
+        selectedPartIds = [hit.id];
       }
     }
 
-    (page.pins || []).forEach(p => {
-      if (!p.fixed && (!selectedPinId || p.id === selectedPinId)) {
-        p.x += dx;
-        p.y += dy;
+    if (targetIds.length > 0) {
+      const targets = (page.parts || []).filter(p => targetIds.includes(p.id));
+
+      // 単一パーツが対象で、そのパーツに関節（鋲）がある場合 → 鋲を中心に回転
+      if (targets.length === 1) {
+        const part = targets[0];
+        const jointPin = findJointPinForPart(page, part);
+        if (jointPin) {
+          const deg = (dx + dy) * 0.9;
+          rotatePartAroundPoint(part, jointPin.x, jointPin.y, deg);
+          renderPartsLayer();
+          return;
+        }
       }
-    });
-    renderPins(page);
-    drawCursorAndSelection();
+
+      // 複数パーツ（胴体＋足2本など）または鋲のない単一パーツ → そのまま平行移動
+      targets.forEach(part => {
+        part.x += dx;
+        part.y += dy;
+      });
+      renderPartsLayer();
+      return;
+    }
+
+    // パーツ未選択時は鋲自体を移動
+    if (selectedPinId) {
+      const pin = (page.pins || []).find(p => p.id === selectedPinId);
+      if (pin) {
+        pin.x += dx;
+        pin.y += dy;
+        renderPins(page);
+      }
+    }
   }
 
   function deleteSelectedCanvasItem() {
@@ -1093,39 +1358,11 @@
       snapshotPageToTM(page);
       return;
     }
-    if (selectedImgId) {
-      page.images = (page.images || []).filter(i => i.id !== selectedImgId);
-      selectedImgId = null;
-      renderImages(page);
-      updateABCLabels();
-      snapshotPageToTM(page);
-      return;
-    }
-    if (selectedStrokeRect) {
-      const r = selectedStrokeRect;
-      ctxOver.clearRect(r.x, r.y, r.w, r.h);
-      selectedStrokeRect = null;
-      updateABCLabels();
-      snapshotPageToTM(page);
-      return;
-    }
-    if (selectionBox) {
-      const x = Math.min(selectionBox.x1, selectionBox.x2);
-      const y = Math.min(selectionBox.y1, selectionBox.y2);
-      const w = Math.abs(selectionBox.x2 - selectionBox.x1);
-      const h = Math.abs(selectionBox.y2 - selectionBox.y1);
-      ctxOver.clearRect(x, y, w, h);
-      page.images = (page.images || []).filter(im => {
-        const cx = (im.x || 0) + (im.w || 150) / 2;
-        const cy = (im.y || 0) + 60;
-        return !(cx >= x && cx <= x + w && cy >= y && cy <= y + h);
-      });
-      page.pins = (page.pins || []).filter(p => !(p.x >= x && p.x <= x + w && p.y >= y && p.y <= y + h));
-      selectionBox = null;
-      isRangeSelecting = false;
-      rangeStart = null;
-      renderImages(page);
-      renderPins(page);
+
+    if (selectedPartIds.length > 0) {
+      page.parts = (page.parts || []).filter(p => !selectedPartIds.includes(p.id));
+      selectedPartIds = [];
+      renderPartsLayer();
       updateABCLabels();
       snapshotPageToTM(page);
     }
@@ -1176,10 +1413,22 @@
   function triggerBAction() {
     const page = getCurrentPage();
     if (!page) return;
-    const size = Number(document.getElementById('size-range').value) || 0;
+    const size = Math.max(1, Number(document.getElementById('size-range').value) || 2);
     const color = document.getElementById('color-input').value;
 
     if (fillActive) {
+      // 選択中の図形パーツがあればその中を塗る、なければ下地を塗る
+      if (selectedPartIds.length === 1) {
+        const targetPart = (page.parts || []).find(p => p.id === selectedPartIds[0]);
+        if (targetPart && targetPart.kind === 'shape') {
+          targetPart.fillColor = color;
+          fillActive = false;
+          renderPartsLayer();
+          updateABCLabels();
+          snapshotPageToTM(page);
+          return;
+        }
+      }
       floodFill(ctxUnder, cursor.x, cursor.y, color);
       fillActive = false;
       updateABCLabels();
@@ -1191,38 +1440,11 @@
       if (shapeVerts.length >= 3) {
         const p0 = shapeVerts[0];
         if (Math.hypot(cursor.x - p0.x, cursor.y - p0.y) <= 18) {
-          ctxOver.save();
-          ctxOver.strokeStyle = color;
-          ctxOver.lineWidth = Math.max(2, size || 3);
-          ctxOver.lineJoin = 'round';
-          ctxOver.beginPath();
-          ctxOver.moveTo(shapeVerts[0].x, shapeVerts[0].y);
-          for (let i = 1; i < shapeVerts.length; i++) ctxOver.lineTo(shapeVerts[i].x, shapeVerts[i].y);
-          ctxOver.closePath();
-          ctxOver.stroke();
-          ctxOver.restore();
-          shapeVerts = [];
-          updateABCLabels();
-          snapshotPageToTM(page);
+          finalizeShapePart(page, color, size);
           return;
         }
       }
       shapeVerts.push({ x: cursor.x, y: cursor.y });
-      ctxOver.save();
-      ctxOver.fillStyle = color;
-      ctxOver.beginPath();
-      ctxOver.arc(cursor.x, cursor.y, 4, 0, Math.PI * 2);
-      ctxOver.fill();
-      if (shapeVerts.length >= 2) {
-        const prev = shapeVerts[shapeVerts.length - 2];
-        ctxOver.strokeStyle = color;
-        ctxOver.lineWidth = Math.max(2, size || 3);
-        ctxOver.beginPath();
-        ctxOver.moveTo(prev.x, prev.y);
-        ctxOver.lineTo(cursor.x, cursor.y);
-        ctxOver.stroke();
-      }
-      ctxOver.restore();
       updateABCLabels();
       return;
     }
@@ -1243,13 +1465,36 @@
       return;
     }
 
-    ctxOver.save();
-    ctxOver.fillStyle = color;
-    ctxOver.beginPath();
-    ctxOver.arc(cursor.x, cursor.y, Math.max(2, size / 2), 0, Math.PI * 2);
-    ctxOver.fill();
-    ctxOver.restore();
-    snapshotPageToTM(page);
+    // 手描き：一筆書きパーツを開始
+    isBDrawingStroke = true;
+    activeDraftPart = {
+      id: 'part-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+      kind: 'stroke',
+      x: cursor.x,
+      y: cursor.y,
+      angle: 0,
+      color,
+      size,
+      points: [{ x: 0, y: 0 }]
+    };
+    renderPartsLayer();
+  }
+
+  function finishDraftStroke() {
+    const page = getCurrentPage();
+    if (!isBDrawingStroke || !activeDraftPart) return;
+    isBDrawingStroke = false;
+    if (page) {
+      if (!Array.isArray(page.parts)) page.parts = [];
+      page.parts.push(activeDraftPart);
+      selectedPartIds = [activeDraftPart.id];
+      activeDraftPart = null;
+      renderPartsLayer();
+      updateABCLabels();
+      snapshotPageToTM(page);
+    } else {
+      activeDraftPart = null;
+    }
   }
 
   const btnA = document.getElementById('btn-a');
@@ -1267,25 +1512,10 @@
     aIsHolding = false;
     aDidHoldMove = false;
 
-    const hit = hitTestAtCursor();
-    if (!hit && !isRangeSelecting) {
-      isRangeSelecting = true;
-      rangeStart = { x: cursor.x, y: cursor.y };
-      selectionBox = { x1: cursor.x, y1: cursor.y, x2: cursor.x, y2: cursor.y };
-      updateABCLabels();
-      return;
-    }
-
-    if (isRangeSelecting) {
-      isRangeSelecting = false;
-      updateABCLabels();
-      return;
-    }
-
     aHoldTimer = setTimeout(() => {
       aIsHolding = true;
-      selectAtCursor();
-    }, 280);
+      updateABCLabels();
+    }, 220);
   });
 
   btnA.addEventListener('pointerup', () => {
@@ -1294,39 +1524,32 @@
       clearTimeout(aHoldTimer);
       aHoldTimer = null;
     }
-    if (!aIsHolding && !aDidHoldMove && !isRangeSelecting) {
+    if (!aIsHolding && !aDidHoldMove) {
       selectAtCursor();
     }
     aIsHolding = false;
+    updateABCLabels();
   });
 
   btnA.addEventListener('pointercancel', () => {
     btnA.classList.remove('active');
     if (aHoldTimer) clearTimeout(aHoldTimer);
     aIsHolding = false;
+    updateABCLabels();
   });
 
   btnB.addEventListener('pointerdown', e => {
     e.preventDefault();
     btnB.classList.add('active');
     triggerBAction();
-    if (toolMode === 'draw' && !fillActive) {
-      isBDrawingStroke = true;
-      lastDrawPt = { x: cursor.x, y: cursor.y };
-    }
   });
   btnB.addEventListener('pointerup', () => {
     btnB.classList.remove('active');
-    if (isBDrawingStroke) {
-      isBDrawingStroke = false;
-      lastDrawPt = null;
-      snapshotPageToTM(getCurrentPage());
-    }
+    finishDraftStroke();
   });
   btnB.addEventListener('pointercancel', () => {
     btnB.classList.remove('active');
-    isBDrawingStroke = false;
-    lastDrawPt = null;
+    finishDraftStroke();
   });
 
   btnC.addEventListener('pointerdown', e => {
@@ -1352,34 +1575,22 @@
 
     if (aIsHolding) {
       aDidHoldMove = true;
-      applyMoveOrRotateFromPad(dx, dy);
+      applyGrabMoveOrRotate(dx, dy);
       return;
     }
 
     const nx = Math.max(0, Math.min(layerUi.width - 1, cursor.x + dx));
     const ny = Math.max(0, Math.min(layerUi.height - 1, cursor.y + dy));
 
-    if (isBDrawingStroke && toolMode === 'draw' && !fillActive && lastDrawPt) {
-      const size = Number(document.getElementById('size-range').value) || 0;
-      if (size > 0) {
-        ctxOver.save();
-        ctxOver.strokeStyle = document.getElementById('color-input').value;
-        ctxOver.lineWidth = size;
-        ctxOver.lineCap = 'round';
-        ctxOver.lineJoin = 'round';
-        ctxOver.beginPath();
-        ctxOver.moveTo(lastDrawPt.x, lastDrawPt.y);
-        ctxOver.lineTo(nx, ny);
-        ctxOver.stroke();
-        ctxOver.restore();
-      }
-      lastDrawPt = { x: nx, y: ny };
+    if (isBDrawingStroke && activeDraftPart) {
+      activeDraftPart.points.push({
+        x: nx - activeDraftPart.x,
+        y: ny - activeDraftPart.y
+      });
+      renderPartsLayer();
     }
 
     cursor = { x: nx, y: ny };
-    if (isRangeSelecting && rangeStart) {
-      selectionBox = { x1: rangeStart.x, y1: rangeStart.y, x2: cursor.x, y2: cursor.y };
-    }
     drawCursorAndSelection();
   });
 
@@ -1387,7 +1598,8 @@
     if (!padLastPt) return;
     padLastPt = null;
     btnPad.classList.remove('active');
-    if (aIsHolding) {
+    if (aDidHoldMove) {
+      aDidHoldMove = false;
       snapshotPageToTM(getCurrentPage());
     }
   }
@@ -1399,6 +1611,11 @@
   document.getElementById('btn-color').addEventListener('click', () => colorInput.click());
   colorInput.addEventListener('input', () => {
     colorSwatch.style.background = colorInput.value;
+    drawCursorAndSelection();
+  });
+  colorInput.addEventListener('change', () => {
+    colorSwatch.style.background = colorInput.value;
+    drawCursorAndSelection();
   });
 
   const sizeBar = document.getElementById('size-bar');
@@ -1409,7 +1626,9 @@
     sizeBar.classList.toggle('active');
   });
   sizeRange.addEventListener('input', () => {
-    const v = sizeRange.value + 'px';
+    const val = Math.max(1, Number(sizeRange.value) || 1);
+    sizeRange.value = String(val);
+    const v = val + 'px';
     sizeLabel.textContent = v;
     sizeRangeLabel.textContent = v;
   });
@@ -1454,18 +1673,20 @@
     const reader = new FileReader();
     reader.onload = () => {
       const page = getCurrentPage();
-      if (!Array.isArray(page.images)) page.images = [];
-      const newImg = {
-        id: 'img-' + Date.now(),
+      if (!Array.isArray(page.parts)) page.parts = [];
+      const newPart = {
+        id: 'part-' + Date.now(),
+        kind: 'image',
         src: reader.result,
         x: cursor.x,
         y: cursor.y,
-        w: 150,
+        w: 140,
+        h: 105,
         angle: 0
       };
-      page.images.push(newImg);
-      selectedImgId = newImg.id;
-      renderImages(page);
+      page.parts.push(newPart);
+      selectedPartIds = [newPart.id];
+      renderPartsLayer();
       updateABCLabels();
       snapshotPageToTM(page);
     };
@@ -1474,18 +1695,13 @@
     setTopMode('draw');
   });
 
-  function insertWikiTerm() {
+  function insertWikiTermAsParts() {
     const terms = (state.wiki || []).map(w => w.term);
     const val = terms.length > 0
       ? prompt(`辞典項目を入力（例: ${terms.join(' / ')}）`, terms[0])
       : prompt('辞典項目を入力');
     if (val) {
-      const page = getCurrentPage();
-      noteBody.classList.add('editing');
-      noteBody.focus();
-      document.execCommand('insertText', false, `【${val}】`);
-      page.body = noteBody.innerHTML;
-      snapshotPageToTM(page);
+      addCharsAsParts(val);
     }
     setTopMode('draw');
   }
@@ -1520,8 +1736,8 @@
   });
 
   function buildFrameDataUrl() {
-    const w = Math.max(280, layerOver.width || 360);
-    const h = Math.max(340, layerOver.height || 440);
+    const w = Math.max(280, layerParts.width || 360);
+    const h = Math.max(340, layerParts.height || 440);
     const out = document.createElement('canvas');
     out.width = w;
     out.height = h;
@@ -1529,31 +1745,7 @@
     g.fillStyle = '#ffffff';
     g.fillRect(0, 0, w, h);
     if (layerUnder.width > 0) g.drawImage(layerUnder, 0, 0, w, h);
-
-    const text = (noteBody.innerText || '').trim();
-    if (text) {
-      g.save();
-      g.fillStyle = '#181818';
-      g.font = '15px sans-serif';
-      text.split('\n').forEach((line, idx) => g.fillText(line, 10, 24 + idx * 22));
-      g.restore();
-    }
-
-    const page = getCurrentPage();
-    (page.images || []).forEach(im => {
-      const dom = mediaLayer.querySelector(`.placed-img[data-id="${im.id}"]`);
-      if (dom && dom.complete) {
-        const iw = im.w || 150;
-        const ih = dom.offsetHeight || 110;
-        g.save();
-        g.translate((im.x || 0) + iw / 2, (im.y || 0) + ih / 2);
-        g.rotate(((im.angle || 0) * Math.PI) / 180);
-        g.drawImage(dom, -iw / 2, -ih / 2, iw, ih);
-        g.restore();
-      }
-    });
-
-    if (layerOver.width > 0) g.drawImage(layerOver, 0, 0, w, h);
+    if (layerParts.width > 0) g.drawImage(layerParts, 0, 0, w, h);
     return out.toDataURL('image/png');
   }
 
@@ -1736,7 +1928,7 @@
     if (frames.length === 0) return;
     const fps = Math.max(1, Math.min(30, Number(document.getElementById('btn-sm-fps').value) || 6));
     const tw = 240;
-    const th = Math.max(160, Math.round((layerOver.height / Math.max(1, layerOver.width)) * tw));
+    const th = Math.max(160, Math.round((layerParts.height / Math.max(1, layerParts.width)) * tw));
     let done = 0;
     const list = new Array(frames.length);
     frames.forEach((src, i) => {
@@ -1949,15 +2141,6 @@
     const p = getCurrentPage();
     p.title = noteTitle.value;
     saveState();
-  });
-
-  let bodyDebounce = null;
-  noteBody.addEventListener('input', () => {
-    const p = getCurrentPage();
-    p.body = noteBody.innerHTML;
-    saveState();
-    clearTimeout(bodyDebounce);
-    bodyDebounce = setTimeout(() => snapshotPageToTM(p), 400);
   });
 
   window.addEventListener('resize', () => {
