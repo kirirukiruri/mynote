@@ -17,6 +17,8 @@
       --ink-muted: #999999;
       --border: #dcdcdc;
       --border-strong: #111111;
+      --med-bg: #f8f9fa;
+      --med-accent: #1a73e8;
     }
     * {
       box-sizing: border-box;
@@ -186,6 +188,9 @@
     .card-item:active {
       background: var(--surface-sub);
     }
+    .card-item.is-medical {
+      border-left: 4px solid var(--med-accent);
+    }
     .card-title {
       font-size: 15px;
       font-weight: 700;
@@ -199,6 +204,7 @@
       color: var(--ink-sub);
       display: flex;
       gap: 8px;
+      flex-wrap: wrap;
     }
     .card-preview {
       white-space: nowrap;
@@ -214,6 +220,12 @@
       margin-right: 6px;
       vertical-align: middle;
     }
+    .badge-med {
+      border-color: var(--med-accent);
+      color: var(--med-accent);
+      background: #eef5ff;
+      font-weight: 700;
+    }
     .empty-msg {
       text-align: center;
       color: var(--ink-sub);
@@ -222,13 +234,15 @@
       line-height: 1.7;
     }
 
+    /* カレンダー */
     .cal-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 8px 14px;
+      padding: 6px 12px;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
+      gap: 6px;
     }
     .cal-month {
       font-size: 15px;
@@ -238,18 +252,18 @@
       display: grid;
       grid-template-columns: repeat(7, 1fr);
       background: var(--surface);
-      padding: 6px 10px 10px;
+      padding: 4px 10px 8px;
       border-bottom: 1px solid var(--border);
       text-align: center;
     }
     .cal-dow {
       font-size: 11px;
       color: var(--ink-sub);
-      padding-bottom: 4px;
+      padding-bottom: 3px;
       font-weight: 600;
     }
     .cal-day {
-      height: 38px;
+      height: 36px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -270,28 +284,46 @@
       color: var(--surface);
       font-weight: 700;
     }
+    .cal-dots-row {
+      display: flex;
+      gap: 3px;
+      margin-top: 2px;
+      height: 4px;
+    }
     .cal-dot {
       width: 4px;
       height: 4px;
       border-radius: 50%;
       background: var(--ink);
-      margin-top: 2px;
+    }
+    .cal-dot.med {
+      background: var(--med-accent);
     }
     .cal-day.selected .cal-dot {
       background: var(--surface);
+    }
+    .cal-day.selected .cal-dot.med {
+      background: #8ab4f8;
     }
     .cal-day-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       padding: 8px 12px 4px;
+      gap: 6px;
+      flex-wrap: wrap;
     }
     .cal-day-label {
       font-size: 13px;
       font-weight: 700;
       color: var(--ink-sub);
     }
+    .cal-add-btns {
+      display: flex;
+      gap: 6px;
+    }
 
+    /* エディタ上部バー */
     .editor-toolbar {
       display: flex;
       align-items: center;
@@ -367,12 +399,45 @@
       min-height: 100%;
       padding: 10px 14px 180px;
     }
-    .page-meta-tag {
-      font-size: 10px;
-      color: var(--ink-sub);
-      margin-bottom: 4px;
-      font-weight: 600;
+    .editor-top-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
     }
+    .page-meta-tag {
+      font-size: 11px;
+      color: var(--ink-sub);
+      font-weight: 700;
+    }
+    .type-switcher {
+      display: flex;
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .type-sw-btn {
+      border: none;
+      background: none;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      color: var(--ink);
+      border-right: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .type-sw-btn:last-child { border-right: none; }
+    .type-sw-btn.active {
+      background: var(--ink);
+      color: var(--surface);
+    }
+    .type-sw-btn[data-set-type="medical"].active {
+      background: var(--med-accent);
+      color: #ffffff;
+    }
+
     #note-title {
       width: 100%;
       border: none;
@@ -393,6 +458,79 @@
       color: var(--ink-sub);
       margin-bottom: 8px;
       display: none;
+    }
+
+    /* 病院日記専用：上部服薬・体調記録ボックス */
+    .medical-box {
+      display: none;
+      flex-direction: column;
+      gap: 7px;
+      background: var(--med-bg);
+      border: 1.5px solid var(--med-accent);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 5;
+    }
+    .medical-box.active {
+      display: flex;
+    }
+    .medical-box-header {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--med-accent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .med-grid {
+      display: grid;
+      grid-template-columns: 115px 1fr;
+      gap: 6px;
+    }
+    .med-field {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .med-field.full {
+      grid-column: 1 / -1;
+    }
+    .med-field label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--ink-sub);
+    }
+    .med-field input,
+    .med-field textarea {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 14px;
+      padding: 5px 8px;
+      outline: none;
+      font-family: inherit;
+      user-select: text;
+    }
+    .med-field textarea {
+      min-height: 54px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+    .diary-section-label {
+      display: none;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-sub);
+      margin-bottom: 4px;
+      padding-top: 4px;
+      border-top: 1px dashed var(--border);
+    }
+    .diary-section-label.active {
+      display: block;
     }
 
     #note-body {
@@ -516,6 +654,7 @@
       display: flex;
     }
 
+    /* 下部トラックパッド手描きコントローラー */
     .draw-controller {
       display: none;
       flex-direction: column;
@@ -757,6 +896,7 @@
       padding: 0 8px;
     }
 
+    /* モーダル共通 */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -765,7 +905,7 @@
       z-index: 100;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 12px;
     }
     .modal-backdrop.active {
       display: flex;
@@ -774,12 +914,14 @@
       background: var(--surface);
       color: var(--ink);
       width: 100%;
-      max-width: 420px;
+      max-width: 460px;
+      max-height: 90dvh;
       border-radius: 12px;
-      padding: 16px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
       gap: 10px;
+      overflow: hidden;
     }
     .modal-header {
       display: flex;
@@ -787,7 +929,98 @@
       align-items: center;
       font-weight: 700;
       font-size: 14px;
+      flex-shrink: 0;
     }
+
+    /* PDF出力設定モーダル */
+    .pdf-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--bg);
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .pdf-type-checks {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .chk-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .pdf-date-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      flex-wrap: wrap;
+    }
+    .pdf-date-row input[type="date"] {
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 4px 6px;
+      font-size: 12px;
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .pdf-select-list {
+      flex: 1;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-height: 140px;
+    }
+    .pdf-item-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 6px 8px;
+      border: 1px solid #eeeeee;
+      border-radius: 6px;
+      background: var(--surface);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .pdf-item-row input[type="checkbox"] {
+      margin-top: 2px;
+      transform: scale(1.15);
+    }
+    .pdf-item-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .pdf-item-top {
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 2px;
+    }
+    .pdf-item-sub {
+      color: var(--ink-sub);
+      font-size: 11px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     .album-viewer-img {
       width: 100%;
       max-height: 52dvh;
@@ -845,13 +1078,112 @@
       resize: none;
       user-select: text;
     }
+
+    /* 印刷・PDF出力専用レイアウト（1ページに複数記録を省スペースで読みやすく配置） */
+    #print-sheet {
+      display: none;
+    }
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 10mm 11mm;
+      }
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        height: auto !important;
+        overflow: visible !important;
+        display: block !important;
+        font-size: 10.5pt;
+        line-height: 1.45;
+      }
+      header, .main-area, .tab-bar, .modal-backdrop {
+        display: none !important;
+      }
+      #print-sheet {
+        display: block !important;
+        width: 100%;
+      }
+      .print-doc-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        border-bottom: 1.5px solid #000000;
+        padding-bottom: 4px;
+        margin-bottom: 8px;
+      }
+      .print-doc-title {
+        font-size: 13pt;
+        font-weight: 700;
+      }
+      .print-doc-meta {
+        font-size: 9pt;
+        color: #333333;
+      }
+      .print-entry {
+        border: 1px solid #666666;
+        border-radius: 4px;
+        padding: 6px 8px;
+        margin-bottom: 7px;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .print-entry-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #cccccc;
+        padding-bottom: 3px;
+        margin-bottom: 4px;
+        font-weight: 700;
+        font-size: 10.5pt;
+      }
+      .print-type-tag {
+        display: inline-block;
+        border: 1px solid #000000;
+        padding: 0 5px;
+        border-radius: 3px;
+        font-size: 8.5pt;
+        margin-right: 6px;
+      }
+      .print-med-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 5px;
+        font-size: 10pt;
+      }
+      .print-med-table th,
+      .print-med-table td {
+        border: 1px solid #999999;
+        padding: 3px 6px;
+        text-align: left;
+        vertical-align: top;
+      }
+      .print-med-table th {
+        background: #f0f0f0 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        width: 14%;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .print-body-text {
+        font-size: 10.5pt;
+        line-height: 1.5;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+    }
   </style>
 </head>
 <body>
 
   <header id="main-header">
     <h1 id="header-title">ノート一覧</h1>
-    <button class="btn btn-primary" id="header-new-btn">＋ 新規</button>
+    <div style="display:flex;align-items:center;gap:4px;">
+      <button class="btn btn-outline" id="header-pdf-btn">PDF出力</button>
+      <button class="btn btn-primary" id="header-new-btn">＋ 新規</button>
+    </div>
   </header>
 
   <header id="editor-header" style="display:none;">
@@ -866,7 +1198,7 @@
   <div class="main-area">
     <div id="view-notes" class="view active">
       <div class="search-box">
-        <input type="search" id="search-notes" placeholder="ノートを検索...">
+        <input type="search" id="search-notes" placeholder="メモを検索...">
       </div>
       <div class="list-scroll" id="notes-list"></div>
     </div>
@@ -880,7 +1212,10 @@
       <div class="cal-grid" id="cal-grid"></div>
       <div class="cal-day-bar">
         <span class="cal-day-label" id="cal-selected-label"></span>
-        <button class="btn btn-outline" id="cal-new-diary-btn" style="font-size:12px;padding:4px 10px;">＋ この日の日記</button>
+        <div class="cal-add-btns">
+          <button class="btn btn-outline" id="cal-new-diary-btn" style="font-size:11px;padding:4px 8px;">＋ 通常日記</button>
+          <button class="btn btn-primary" id="cal-new-medical-btn" style="font-size:11px;padding:4px 8px;background:#1a73e8;">＋ 病院日記</button>
+        </div>
       </div>
       <div class="list-scroll" id="diary-list"></div>
     </div>
@@ -912,9 +1247,45 @@
 
       <div class="paper-scroll" id="paper-scroll">
         <div class="paper-sheet" id="paper-sheet">
-          <div class="page-meta-tag" id="editor-badge">ノート</div>
+          <div class="editor-top-meta">
+            <div class="page-meta-tag" id="editor-badge">メモ</div>
+            <div class="type-switcher" id="editor-type-switcher">
+              <button class="type-sw-btn" data-set-type="medical">病院日記</button>
+              <button class="type-sw-btn" data-set-type="diary">通常日記</button>
+              <button class="type-sw-btn" data-set-type="note">メモ</button>
+            </div>
+          </div>
           <div class="wiki-tag-hint" id="wiki-tag-hint">📖 辞典ページ（この中の言葉もさらに辞典リンクにできます）</div>
           <input type="text" id="note-title" placeholder="タイトル">
+
+          <!-- 病院日記専用：上部服薬・体調記録欄 -->
+          <div class="medical-box" id="medical-box">
+            <div class="medical-box-header">
+              <span>🏥 服薬・体調記録（主治医報告用）</span>
+              <input type="date" id="med-date-input" style="font-size:11px;border:1px solid #cbd5e1;border-radius:4px;padding:1px 4px;background:#fff;">
+            </div>
+            <div class="med-grid">
+              <div class="med-field">
+                <label>飲んだ時間</label>
+                <input type="time" id="med-time">
+              </div>
+              <div class="med-field">
+                <label>なんの薬か</label>
+                <input type="text" id="med-name" placeholder="薬の名前">
+              </div>
+              <div class="med-field full">
+                <label>どれくらいの量を飲んだか</label>
+                <input type="text" id="med-dose" placeholder="例：1錠 / 10mg / 半錠">
+              </div>
+              <div class="med-field full">
+                <label>体調など（変化・ASD / ADHD / アダルトチルドレンの気づき）</label>
+                <textarea id="med-condition" placeholder="薬を飲んだ後の変化、体調、気持ちや特性について"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="diary-section-label" id="diary-section-label">日記・自由メモ</div>
+
           <canvas id="canvas-under" class="draw-canvas"></canvas>
           <div id="note-body" contenteditable="true"></div>
           <canvas id="canvas-over" class="draw-canvas"></canvas>
@@ -1015,6 +1386,50 @@
     </button>
   </nav>
 
+  <!-- PDF範囲・項目選択モーダル -->
+  <div class="modal-backdrop" id="pdf-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span>PDF出力・印刷（複数まとめ）</span>
+        <button class="btn" id="pdf-close-btn">閉じる</button>
+      </div>
+
+      <div class="pdf-controls">
+        <div style="font-size:11px;font-weight:700;color:var(--ink-sub);">1. 種類を選ぶ</div>
+        <div class="pdf-type-checks">
+          <label class="chk-pill"><input type="checkbox" id="pdf-chk-medical" checked> 病院日記</label>
+          <label class="chk-pill"><input type="checkbox" id="pdf-chk-diary"> 通常日記</label>
+          <label class="chk-pill"><input type="checkbox" id="pdf-chk-note"> メモ</label>
+        </div>
+
+        <div style="font-size:11px;font-weight:700;color:var(--ink-sub);margin-top:2px;">2. カレンダー範囲指定（空欄なら全期間）</div>
+        <div class="pdf-date-row">
+          <input type="date" id="pdf-start-date">
+          <span>〜</span>
+          <input type="date" id="pdf-end-date">
+          <button class="btn btn-outline" id="pdf-clear-range-btn" style="font-size:11px;padding:3px 6px;">範囲解除</button>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;">
+        <span id="pdf-count-label">選択中: 0件</span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn" id="pdf-select-all-btn" style="font-size:11px;">すべて選択</button>
+          <button class="btn btn-muted" id="pdf-unselect-all-btn" style="font-size:11px;">すべて解除</button>
+        </div>
+      </div>
+
+      <div class="pdf-select-list" id="pdf-select-list"></div>
+
+      <div style="font-size:11px;color:var(--ink-sub);line-height:1.4;">
+        ※A4サイズ・読みやすい文字大きさで1ページに複数詰め込んで出力します。開いた印刷画面で「PDFに保存」またはコンビニ印刷アプリへ共有できます。
+      </div>
+
+      <button class="btn btn-primary" id="pdf-exec-btn" style="padding:10px;font-size:14px;">選択した内容でPDFを作成・印刷する</button>
+    </div>
+  </div>
+
+  <!-- 写真集ビューアモーダル -->
   <div class="modal-backdrop" id="album-modal">
     <div class="modal-box">
       <div class="modal-header">
@@ -1033,6 +1448,7 @@
     </div>
   </div>
 
+  <!-- Gemini連携モーダル -->
   <div class="modal-backdrop" id="gemini-modal">
     <div class="modal-box">
       <div class="modal-header">
@@ -1040,9 +1456,9 @@
         <button class="btn" id="gemini-close-btn">閉じる</button>
       </div>
       <div id="gemini-select-step" style="display:flex;flex-direction:column;gap:8px;">
-        <button class="gemini-option" data-prompt="">そのままメモの文章を送る</button>
-        <button class="gemini-option" data-prompt="以下のメモの内容を分かりやすく整理・要約してください。">要約・整理してもらう</button>
-        <button class="gemini-option" data-prompt="以下のメモをもとに、新しいアイデアや続きの展開を提案してください。">アイデアを広げてもらう</button>
+        <button class="gemini-option" data-prompt="">そのまま記録・文章を送る</button>
+        <button class="gemini-option" data-prompt="以下の記録の内容を分かりやすく整理・要約してください。">要約・整理してもらう</button>
+        <button class="gemini-option" data-prompt="以下の記録をもとに、主治医に伝える要点を短くまとめてください。">主治医への報告用に整理してもらう</button>
       </div>
       <div id="gemini-confirm-area" class="gemini-confirm-area">
         <div class="gemini-status-msg" id="gemini-status-msg">✓ 文章をコピーしました！下のボタンでGeminiを開き、入力欄に「ペースト」してください。</div>
@@ -1054,6 +1470,9 @@
       </div>
     </div>
   </div>
+
+  <!-- 印刷・PDF生成用コンテナ -->
+  <div id="print-sheet"></div>
 
   <script>
     const STORAGE_KEY = "mono_wiki_note_v1";
@@ -1099,6 +1518,8 @@
     let viewingAlbumMediaId = null;
     let viewingAlbumIndex = 0;
 
+    let pdfSelectedIds = new Set();
+
     function saveStore() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
@@ -1119,6 +1540,11 @@
       return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
     }
 
+    function getItemDateKey(item) {
+      if (item.dateStr) return item.dateStr;
+      return formatDateKey(new Date(item.updatedAt || Date.now()));
+    }
+
     function getCurrentItem() {
       return store.items.find(x => x.id === currentItemId);
     }
@@ -1137,7 +1563,13 @@
 
     function createItemSnapshot(item) {
       return JSON.stringify({
+        type: item.type,
+        dateStr: item.dateStr || null,
         title: item.title || "",
+        medTime: item.medTime || "",
+        medName: item.medName || "",
+        medDose: item.medDose || "",
+        medCondition: item.medCondition || "",
         bodyHtml: item.bodyHtml || "",
         strokes: item.strokes || [],
         media: item.media || []
@@ -1174,15 +1606,27 @@
       const item = getCurrentItem();
       if (!item) return;
       const data = JSON.parse(snapStr);
+      item.type = data.type;
+      item.dateStr = data.dateStr;
       item.title = data.title;
+      item.medTime = data.medTime || "";
+      item.medName = data.medName || "";
+      item.medDose = data.medDose || "";
+      item.medCondition = data.medCondition || "";
       item.bodyHtml = data.bodyHtml;
       item.strokes = data.strokes;
       item.media = data.media;
       item.updatedAt = Date.now();
       saveStore();
 
+      syncEditorTypeUI(item);
       document.getElementById("note-title").value = item.title;
+      document.getElementById("med-time").value = item.medTime;
+      document.getElementById("med-name").value = item.medName;
+      document.getElementById("med-dose").value = item.medDose;
+      document.getElementById("med-condition").value = item.medCondition;
       document.getElementById("note-body").innerHTML = item.bodyHtml;
+
       if (selectedMediaId && !item.media.some(m => m.id === selectedMediaId)) {
         selectMedia(null);
       }
@@ -1232,7 +1676,7 @@
         const titleEl = document.getElementById("header-title");
         const newBtn = document.getElementById("header-new-btn");
         if (currentTab === "notes") {
-          titleEl.textContent = "ノート一覧";
+          titleEl.textContent = "メモ一覧";
           newBtn.style.display = "block";
           renderNotesList();
         } else if (currentTab === "calendar") {
@@ -1254,11 +1698,16 @@
     });
 
     function createNewItem(type, title = "", dateStr = null) {
+      const nowTime = `${String(new Date().getHours()).padStart(2, "0")}:${String(new Date().getMinutes()).padStart(2, "0")}`;
       const item = {
         id: "id_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
         type,
-        dateStr,
+        dateStr: dateStr || (type === "diary" || type === "medical" ? selectedDateStr : null),
         title,
+        medTime: type === "medical" ? nowTime : "",
+        medName: "",
+        medDose: "",
+        medCondition: "",
         bodyHtml: "",
         strokes: [],
         media: [],
@@ -1278,12 +1727,12 @@
 
       const el = document.getElementById("notes-list");
       if (!list.length) {
-        el.innerHTML = `<div class="empty-msg">ノートがありません<br>右上の「＋ 新規」から作成できます</div>`;
+        el.innerHTML = `<div class="empty-msg">メモがありません<br>右上の「＋ 新規」から作成できます</div>`;
         return;
       }
       el.innerHTML = list.map(n => `
         <div class="card-item" data-id="${n.id}">
-          <div class="card-title">${escapeHtml(n.title || "無題のノート")}</div>
+          <div class="card-title">${escapeHtml(n.title || "無題のメモ")}</div>
           <div class="card-meta">
             <span>${formatShortTime(n.updatedAt)}</span>
             <span class="card-preview">${escapeHtml(stripHtml(n.bodyHtml).replace(/\n/g, " ") || "内容なし")}</span>
@@ -1329,6 +1778,7 @@
       const todayStr = formatDateKey(new Date());
 
       const diaryDates = new Set(store.items.filter(x => x.type === "diary" && x.dateStr).map(x => x.dateStr));
+      const medDates = new Set(store.items.filter(x => x.type === "medical" && x.dateStr).map(x => x.dateStr));
 
       for (let i = 0; i < firstDay; i++) {
         html += `<div class="cal-day other-month"></div>`;
@@ -1341,8 +1791,13 @@
           key === todayStr ? "today" : "",
           key === selectedDateStr ? "selected" : ""
         ].join(" ");
-        const dot = diaryDates.has(key) ? `<div class="cal-dot"></div>` : "";
-        html += `<div class="${cls}" data-date="${key}"><span>${d}</span>${dot}</div>`;
+        const hasDiary = diaryDates.has(key);
+        const hasMed = medDates.has(key);
+        let dots = "";
+        if (hasMed || hasDiary) {
+          dots = `<div class="cal-dots-row">${hasMed ? '<span class="cal-dot med"></span>' : ''}${hasDiary ? '<span class="cal-dot"></span>' : ''}</div>`;
+        }
+        html += `<div class="${cls}" data-date="${key}"><span>${d}</span>${dots}</div>`;
       }
       grid.innerHTML = html;
 
@@ -1358,25 +1813,34 @@
 
     function renderDiaryListForDate() {
       const [y, m, d] = selectedDateStr.split("-");
-      document.getElementById("cal-selected-label").textContent = `${Number(m)}月${Number(d)}日の日記`;
+      document.getElementById("cal-selected-label").textContent = `${Number(m)}月${Number(d)}日の記録`;
       const list = store.items
-        .filter(x => x.type === "diary" && x.dateStr === selectedDateStr)
+        .filter(x => (x.type === "diary" || x.type === "medical") && x.dateStr === selectedDateStr)
         .sort((a, b) => b.updatedAt - a.updatedAt);
 
       const el = document.getElementById("diary-list");
       if (!list.length) {
-        el.innerHTML = `<div class="empty-msg" style="margin-top:24px;">この日の日記はまだありません<br>「＋ この日の日記」から複数書けます</div>`;
+        el.innerHTML = `<div class="empty-msg" style="margin-top:20px;">この日の記録はまだありません<br>「＋ 通常日記」または「＋ 病院日記」から作成できます</div>`;
         return;
       }
-      el.innerHTML = list.map(n => `
-        <div class="card-item" data-id="${n.id}">
-          <div class="card-title">${escapeHtml(n.title || "無題の日記")}</div>
-          <div class="card-meta">
-            <span>${formatShortTime(n.updatedAt)}</span>
-            <span class="card-preview">${escapeHtml(stripHtml(n.bodyHtml).replace(/\n/g, " ") || "内容なし")}</span>
+      el.innerHTML = list.map(n => {
+        const isMed = n.type === "medical";
+        const badgeHtml = isMed ? `<span class="badge badge-med">病院日記</span>` : `<span class="badge">通常日記</span>`;
+        const medSummary = isMed
+          ? [n.medTime, n.medName, n.medDose, n.medCondition].filter(Boolean).join(" / ")
+          : "";
+        const preview = medSummary || stripHtml(n.bodyHtml).replace(/\n/g, " ") || "内容なし";
+        const titleText = n.title || (isMed ? (n.medName ? `${n.medName}の記録` : "病院日記") : "無題の日記");
+
+        return `
+          <div class="card-item ${isMed ? "is-medical" : ""}" data-id="${n.id}">
+            <div class="card-title">${badgeHtml}${escapeHtml(titleText)}</div>
+            <div class="card-meta">
+              <span class="card-preview">${escapeHtml(preview)}</span>
+            </div>
           </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
       el.querySelectorAll(".card-item").forEach(c => c.addEventListener("click", () => openItem(c.dataset.id, true)));
     }
 
@@ -1394,11 +1858,41 @@
       const item = createNewItem("diary", "", selectedDateStr);
       openItem(item.id, true);
     });
+    document.getElementById("cal-new-medical-btn").addEventListener("click", () => {
+      const item = createNewItem("medical", "", selectedDateStr);
+      openItem(item.id, true);
+    });
 
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, m => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[m]));
+    }
+
+    function syncEditorTypeUI(item) {
+      const isWiki = item.type === "wiki";
+      const isMed = item.type === "medical";
+      const isDiary = item.type === "diary";
+
+      document.getElementById("wiki-tag-hint").style.display = isWiki ? "block" : "none";
+      document.getElementById("editor-type-switcher").style.display = isWiki ? "none" : "flex";
+      document.getElementById("medical-box").classList.toggle("active", isMed);
+      document.getElementById("diary-section-label").classList.toggle("active", isMed);
+
+      if (isMed) {
+        document.getElementById("editor-badge").textContent = `${item.dateStr || selectedDateStr} 病院日記`;
+        document.getElementById("med-date-input").value = item.dateStr || selectedDateStr;
+      } else if (isDiary) {
+        document.getElementById("editor-badge").textContent = `${item.dateStr || selectedDateStr} 通常日記`;
+      } else if (isWiki) {
+        document.getElementById("editor-badge").textContent = "辞典ページ";
+      } else {
+        document.getElementById("editor-badge").textContent = "メモ";
+      }
+
+      document.querySelectorAll(".type-sw-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.setType === item.type);
+      });
     }
 
     function openItem(id, resetStack = false) {
@@ -1418,10 +1912,13 @@
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
       document.getElementById("view-editor").classList.add("active");
 
-      document.getElementById("wiki-tag-hint").style.display = item.type === "wiki" ? "block" : "none";
+      syncEditorTypeUI(item);
       document.getElementById("note-title").value = item.title || "";
+      document.getElementById("med-time").value = item.medTime || "";
+      document.getElementById("med-name").value = item.medName || "";
+      document.getElementById("med-dose").value = item.medDose || "";
+      document.getElementById("med-condition").value = item.medCondition || "";
       document.getElementById("note-body").innerHTML = item.bodyHtml || "";
-      document.getElementById("editor-badge").textContent = item.type === "wiki" ? "辞典ページ" : (item.type === "diary" ? `${item.dateStr} 日記` : "ノート");
 
       setDrawMode(false);
       selectMedia(null);
@@ -1432,20 +1929,55 @@
       });
     }
 
+    document.querySelectorAll(".type-sw-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const item = getCurrentItem();
+        if (!item || item.type === "wiki") return;
+        const nextType = btn.dataset.setType;
+        if (item.type === nextType) return;
+        item.type = nextType;
+        if ((nextType === "medical" || nextType === "diary") && !item.dateStr) {
+          item.dateStr = selectedDateStr;
+        }
+        syncEditorTypeUI(item);
+        saveEditorContent();
+        recordHistory();
+        requestAnimationFrame(() => resizeAndRedrawCanvases());
+      });
+    });
+
     function saveEditorContent() {
       const item = getCurrentItem();
       if (!item) return;
       item.title = document.getElementById("note-title").value;
+      if (item.type === "medical") {
+        item.dateStr = document.getElementById("med-date-input").value || item.dateStr || selectedDateStr;
+        item.medTime = document.getElementById("med-time").value;
+        item.medName = document.getElementById("med-name").value;
+        item.medDose = document.getElementById("med-dose").value;
+        item.medCondition = document.getElementById("med-condition").value;
+        document.getElementById("editor-badge").textContent = `${item.dateStr} 病院日記`;
+      }
       item.bodyHtml = getCleanBodyHtml();
       item.updatedAt = Date.now();
       saveStore();
+    }
+
+    function isItemEmpty(item) {
+      return !item.title.trim()
+        && !(item.medName || "").trim()
+        && !(item.medDose || "").trim()
+        && !(item.medCondition || "").trim()
+        && !stripHtml(item.bodyHtml).trim()
+        && (!item.strokes || !item.strokes.length)
+        && (!item.media || !item.media.length);
     }
 
     document.getElementById("back-btn").addEventListener("click", () => {
       clearTimeout(textHistoryTimer);
       saveEditorContent();
       const item = getCurrentItem();
-      if (item && !item.title.trim() && !stripHtml(item.bodyHtml).trim() && (!item.strokes || !item.strokes.length) && (!item.media || !item.media.length)) {
+      if (item && isItemEmpty(item)) {
         store.items = store.items.filter(x => x.id !== item.id);
         saveStore();
       }
@@ -1478,9 +2010,12 @@
       document.querySelector(`.tab-btn[data-tab="${currentTab}"]`).click();
     });
 
-    document.getElementById("note-title").addEventListener("input", () => {
-      saveEditorContent();
-      scheduleTextHistory();
+    ["note-title", "med-date-input", "med-time", "med-name", "med-dose", "med-condition"].forEach(id => {
+      document.getElementById(id).addEventListener("input", () => {
+        saveEditorContent();
+        scheduleTextHistory();
+        resizeAndRedrawCanvases();
+      });
     });
     document.getElementById("note-body").addEventListener("input", () => {
       saveEditorContent();
@@ -1550,6 +2085,180 @@
       }
     });
 
+    // PDF範囲・項目選択＆省スペース出力
+    function getFilteredPdfCandidates() {
+      const allowMed = document.getElementById("pdf-chk-medical").checked;
+      const allowDiary = document.getElementById("pdf-chk-diary").checked;
+      const allowNote = document.getElementById("pdf-chk-note").checked;
+      const startD = document.getElementById("pdf-start-date").value;
+      const endD = document.getElementById("pdf-end-date").value;
+
+      return store.items
+        .filter(item => {
+          if (item.type === "medical" && !allowMed) return false;
+          if (item.type === "diary" && !allowDiary) return false;
+          if (item.type === "note" && !allowNote) return false;
+          if (item.type !== "medical" && item.type !== "diary" && item.type !== "note") return false;
+
+          const dKey = getItemDateKey(item);
+          if (startD && dKey < startD) return false;
+          if (endD && dKey > endD) return false;
+          return true;
+        })
+        .sort((a, b) => {
+          const da = getItemDateKey(a);
+          const db = getItemDateKey(b);
+          if (da !== db) return da.localeCompare(db);
+          return (a.medTime || "").localeCompare(b.medTime || "");
+        });
+    }
+
+    function renderPdfCandidateList(autoSelectAll = false) {
+      const candidates = getFilteredPdfCandidates();
+      if (autoSelectAll) {
+        pdfSelectedIds = new Set(candidates.map(x => x.id));
+      } else {
+        const validSet = new Set(candidates.map(x => x.id));
+        pdfSelectedIds = new Set([...pdfSelectedIds].filter(id => validSet.has(id)));
+      }
+
+      const listEl = document.getElementById("pdf-select-list");
+      if (!candidates.length) {
+        listEl.innerHTML = `<div style="text-align:center;color:var(--ink-sub);font-size:12px;padding:24px 8px;">条件に一致する記録がありません</div>`;
+        updatePdfSelectedCount();
+        return;
+      }
+
+      listEl.innerHTML = candidates.map(item => {
+        const checked = pdfSelectedIds.has(item.id) ? "checked" : "";
+        const dKey = getItemDateKey(item);
+        const typeLabel = item.type === "medical" ? "病院日記" : (item.type === "diary" ? "通常日記" : "メモ");
+        const title = item.title || (item.type === "medical" ? (item.medName || "病院日記") : "無題");
+        const sub = item.type === "medical"
+          ? [item.medTime, item.medName, item.medDose, item.medCondition, stripHtml(item.bodyHtml)].filter(Boolean).join(" / ")
+          : stripHtml(item.bodyHtml).replace(/\n/g, " ");
+
+        return `
+          <label class="pdf-item-row">
+            <input type="checkbox" data-pdf-id="${item.id}" ${checked}>
+            <div class="pdf-item-info">
+              <div class="pdf-item-top">
+                <span class="badge ${item.type === "medical" ? "badge-med" : ""}">${typeLabel}</span>
+                <span>${escapeHtml(dKey)}</span>
+                <span>${escapeHtml(title)}</span>
+              </div>
+              <div class="pdf-item-sub">${escapeHtml(sub || "内容なし")}</div>
+            </div>
+          </label>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll('input[type="checkbox"]').forEach(chk => {
+        chk.addEventListener("change", () => {
+          const id = chk.dataset.pdfId;
+          if (chk.checked) pdfSelectedIds.add(id);
+          else pdfSelectedIds.delete(id);
+          updatePdfSelectedCount();
+        });
+      });
+
+      updatePdfSelectedCount();
+    }
+
+    function updatePdfSelectedCount() {
+      document.getElementById("pdf-count-label").textContent = `選択中: ${pdfSelectedIds.size}件`;
+    }
+
+    document.getElementById("header-pdf-btn").addEventListener("click", () => {
+      document.getElementById("pdf-modal").classList.add("active");
+      renderPdfCandidateList(true);
+    });
+    document.getElementById("pdf-close-btn").addEventListener("click", () => {
+      document.getElementById("pdf-modal").classList.remove("active");
+    });
+
+    ["pdf-chk-medical", "pdf-chk-diary", "pdf-chk-note", "pdf-start-date", "pdf-end-date"].forEach(id => {
+      document.getElementById(id).addEventListener("change", () => renderPdfCandidateList(true));
+    });
+
+    document.getElementById("pdf-clear-range-btn").addEventListener("click", () => {
+      document.getElementById("pdf-start-date").value = "";
+      document.getElementById("pdf-end-date").value = "";
+      renderPdfCandidateList(true);
+    });
+
+    document.getElementById("pdf-select-all-btn").addEventListener("click", () => {
+      const candidates = getFilteredPdfCandidates();
+      pdfSelectedIds = new Set(candidates.map(x => x.id));
+      renderPdfCandidateList(false);
+    });
+    document.getElementById("pdf-unselect-all-btn").addEventListener("click", () => {
+      pdfSelectedIds.clear();
+      renderPdfCandidateList(false);
+    });
+
+    document.getElementById("pdf-exec-btn").addEventListener("click", () => {
+      const candidates = getFilteredPdfCandidates().filter(x => pdfSelectedIds.has(x.id));
+      if (!candidates.length) {
+        alert("PDF出力する項目を1つ以上選択してください。");
+        return;
+      }
+
+      const startD = document.getElementById("pdf-start-date").value;
+      const endD = document.getElementById("pdf-end-date").value;
+      const rangeText = (startD || endD) ? `${startD || "最初"} 〜 ${endD || "最新"}` : "全期間（選択項目）";
+
+      const entriesHtml = candidates.map(item => {
+        const dKey = getItemDateKey(item);
+        const typeLabel = item.type === "medical" ? "病院日記" : (item.type === "diary" ? "通常日記" : "メモ");
+        const title = item.title ? `：${escapeHtml(item.title)}` : "";
+
+        let medHtml = "";
+        if (item.type === "medical") {
+          medHtml = `
+            <table class="print-med-table">
+              <tr>
+                <th>時間</th><td>${escapeHtml(item.medTime || "—")}</td>
+                <th>薬名</th><td>${escapeHtml(item.medName || "—")}</td>
+                <th>量</th><td>${escapeHtml(item.medDose || "—")}</td>
+              </tr>
+              <tr>
+                <th>体調等</th><td colspan="5">${escapeHtml(item.medCondition || "—").replace(/\n/g, "<br>")}</td>
+              </tr>
+            </table>
+          `;
+        }
+
+        const bodyText = stripHtml(item.bodyHtml).trim();
+        const bodyHtml = bodyText ? `<div class="print-body-text">${escapeHtml(bodyText)}</div>` : "";
+
+        return `
+          <div class="print-entry">
+            <div class="print-entry-head">
+              <div><span class="print-type-tag">${typeLabel}</span>${escapeHtml(dKey)}${title}</div>
+            </div>
+            ${medHtml}
+            ${bodyHtml}
+          </div>
+        `;
+      }).join("");
+
+      const printSheet = document.getElementById("print-sheet");
+      printSheet.innerHTML = `
+        <div class="print-doc-header">
+          <div class="print-doc-title">記録レポート</div>
+          <div class="print-doc-meta">対象: ${escapeHtml(rangeText)} ／ 件数: ${candidates.length}件</div>
+        </div>
+        ${entriesHtml}
+      `;
+
+      document.getElementById("pdf-modal").classList.remove("active");
+      setTimeout(() => {
+        window.print();
+      }, 150);
+    });
+
+    // パレット・混色皿・手描き
     function initProPaletteUI() {
       const grid = document.getElementById("palette-grid");
       grid.innerHTML = PALETTE_36.map(hex =>
@@ -1836,7 +2545,6 @@
       setActiveTool(activeTool === "eyedropper" ? "draw" : "eyedropper");
     });
 
-    // トラックパッド指移動（ジャンプ防止・滑らかな追従）
     const trackpad = document.getElementById("trackpad");
     let trackpadTouchId = null;
     let lastTouchX = null;
@@ -1874,7 +2582,6 @@
       lastTouchX = t.clientX;
       lastTouchY = t.clientY;
 
-      // 1イベントあたりの急激な飛びを抑制
       const dx = clampStep(rawDx, 28);
       const dy = clampStep(rawDy, 28);
       if (Math.abs(dx) < 0.2 && Math.abs(dy) < 0.2) return;
@@ -2652,10 +3359,23 @@
 
     document.querySelectorAll(".gemini-option").forEach(btn => {
       btn.addEventListener("click", () => {
+        const item = getCurrentItem();
         const title = document.getElementById("note-title").value.trim();
         const body = stripHtml(getCleanBodyHtml()).trim();
         const prefix = btn.dataset.prompt;
-        const text = (prefix ? prefix + "\n\n" : "") + (title ? `【${title}】\n` : "") + body;
+
+        let medBlock = "";
+        if (item && item.type === "medical") {
+          const lines = [];
+          if (item.dateStr) lines.push(`日付: ${item.dateStr}`);
+          if (item.medTime) lines.push(`飲んだ時間: ${item.medTime}`);
+          if (item.medName) lines.push(`薬名: ${item.medName}`);
+          if (item.medDose) lines.push(`量: ${item.medDose}`);
+          if (item.medCondition) lines.push(`体調・気づき: ${item.medCondition}`);
+          if (lines.length) medBlock = lines.join("\n") + "\n\n";
+        }
+
+        const text = (prefix ? prefix + "\n\n" : "") + (title ? `【${title}】\n` : "") + medBlock + body;
 
         copyTextReliable(text);
         document.getElementById("gemini-preview-text").value = text;
