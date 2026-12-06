@@ -146,16 +146,15 @@
   #layer-ui { z-index: 4; }
   #pin-layer { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
 
+  /* 鋲：数字なし・シンプルな丸い鋲 */
   .pin-marker {
-    position: absolute; width: 20px; height: 20px; margin-left: -10px; margin-top: -10px;
-    border-radius: 50%; background: var(--accent); color: #fff;
+    position: absolute; width: 16px; height: 16px; margin-left: -8px; margin-top: -8px;
+    border-radius: 50%; background: var(--accent);
     border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.35);
     pointer-events: auto; cursor: pointer; touch-action: none;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 9px; font-weight: 700;
   }
   .pin-marker.fixed {
-    background: var(--pin-fixed); color: #181818; border-color: #181818;
+    background: var(--pin-fixed); border-color: #181818;
   }
   .pin-marker.selected {
     box-shadow: 0 0 0 2.5px #1976d2, 0 1px 4px rgba(0,0,0,0.35);
@@ -426,7 +425,7 @@
 
 <script>
 (() => {
-  const STORAGE_KEY = 'note_studio_parts_v2';
+  const STORAGE_KEY = 'note_studio_parts_v3';
 
   function todayStr() {
     const d = new Date();
@@ -460,12 +459,7 @@
   });
 
   let state = loadState();
-  if (!Array.isArray(state.pages) || state.pages.length === 0) {
-    state.pages = [createEmptyPage('note', 'メモ 1')];
-  }
-  if (!state.activePageId || !state.pages.some(p => p.id === state.activePageId)) {
-    state.activePageId = state.pages[0].id;
-  }
+  if (!Array.isArray(state.pages)) state.pages = [];
   if (!Array.isArray(state.selectedNoteIds)) state.selectedNoteIds = [];
   if (!Array.isArray(state.wiki)) state.wiki = [];
 
@@ -480,6 +474,7 @@
   }
 
   function getCurrentPage() {
+    if (!Array.isArray(state.pages) || state.pages.length === 0) return null;
     return state.pages.find(p => p.id === state.activePageId) || state.pages[0];
   }
 
@@ -645,7 +640,6 @@
         if (distToSegment(lp.x, lp.y, pts[pts.length - 1].x, pts[pts.length - 1].y, pts[0].x, pts[0].y) <= tol) {
           return true;
         }
-        // 図形内部の判定
         let inside = false;
         for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
           const xi = pts[i].x, yi = pts[i].y;
@@ -765,7 +759,6 @@
     const page = getCurrentPage();
     ctxUi.clearRect(0, 0, layerUi.width, layerUi.height);
 
-    // 選択されたパーツの輪郭表示（切り抜きではなく、選択中パーツの目印）
     if (page && selectedPartIds.length > 0) {
       ctxUi.save();
       ctxUi.strokeStyle = '#1976d2';
@@ -780,7 +773,6 @@
       ctxUi.restore();
     }
 
-    // 図形作成途中のプレビュー
     if (toolMode === 'shape' && shapeVerts.length > 0) {
       const color = document.getElementById('color-input').value;
       const size = Math.max(1, Number(document.getElementById('size-range').value) || 2);
@@ -801,7 +793,6 @@
       ctxUi.restore();
     }
 
-    // カーソル表示
     ctxUi.save();
     ctxUi.beginPath();
     ctxUi.arc(cursor.x, cursor.y, 7, 0, Math.PI * 2);
@@ -866,7 +857,7 @@
     const list = (page && page.timeMachine) || [];
     const slider = document.getElementById('tm-slider');
     const status = document.getElementById('tm-status');
-    const idx = typeof page.tmIndex === 'number' && page.tmIndex >= 0
+    const idx = page && typeof page.tmIndex === 'number' && page.tmIndex >= 0
       ? Math.min(page.tmIndex, Math.max(0, list.length - 1))
       : Math.max(0, list.length - 1);
     slider.max = Math.max(0, list.length - 1);
@@ -1060,14 +1051,14 @@
 
   function renderPins(page) {
     pinLayer.innerHTML = '';
-    (page.pins || []).forEach((pin, idx) => {
+    if (!page) return;
+    (page.pins || []).forEach(pin => {
       const el = document.createElement('div');
       el.className = 'pin-marker';
       if (pin.fixed) el.classList.add('fixed');
       if (pin.id === selectedPinId) el.classList.add('selected');
       el.style.left = pin.x + 'px';
       el.style.top = pin.y + 'px';
-      el.textContent = String(idx + 1);
 
       el.addEventListener('click', ev => {
         ev.stopPropagation();
@@ -1108,11 +1099,11 @@
     }
     listEl.innerHTML = notes.map(p => {
       const isSel = state.selectedNoteIds.includes(p.id);
-      const charCount = (p.parts || []).length;
+      const partCount = (p.parts || []).length;
       return `
         <div class="note-card ${isSel ? 'selected' : ''}" data-id="${esc(p.id)}">
           <div class="note-card-title">${esc(p.title || '無題')}</div>
-          <div class="note-card-meta">パーツ: ${charCount} / ${esc(p.date || '')}</div>
+          <div class="note-card-meta">パーツ: ${partCount} / ${esc(p.date || '')}</div>
         </div>
       `;
     }).join('');
@@ -1150,10 +1141,7 @@
       if (!confirm(`「${cur.title || '無題'}」を削除しますか？`)) return;
       state.pages = state.pages.filter(p => p.id !== cur.id);
       state.selectedNoteIds = state.selectedNoteIds.filter(id => id !== cur.id);
-      if (state.pages.length === 0) {
-        state.pages.push(createEmptyPage('note', 'メモ 1'));
-      }
-      state.activePageId = state.pages[0].id;
+      state.activePageId = state.pages.length > 0 ? state.pages[0].id : null;
       saveState();
       switchView('notes');
       return;
@@ -1166,11 +1154,10 @@
     if (!confirm(`選択した${targets.length}件のメモを削除しますか？`)) return;
 
     state.pages = state.pages.filter(p => !targets.includes(p.id));
-    state.selectedNoteIds = [];
-    if (state.pages.length === 0) {
-      state.pages.push(createEmptyPage('note', 'メモ 1'));
+    state.selectedNoteIds = state.selectedNoteIds.filter(id => !targets.includes(id));
+    if (!state.pages.some(p => p.id === state.activePageId)) {
+      state.activePageId = state.pages.length > 0 ? state.pages[0].id : null;
     }
-    state.activePageId = state.pages[0].id;
     saveState();
     renderNotesList();
     renderMemoryMemoSelect();
@@ -1179,6 +1166,7 @@
   function openEditor(pageId) {
     if (pageId) state.activePageId = pageId;
     const page = getCurrentPage();
+    if (!page) return;
     state.activeTab = 'editor';
     switchView('editor');
     renderEditorFromPage(page, true);
@@ -1260,7 +1248,6 @@
 
     const idx = selectedPartIds.indexOf(hitPart.id);
     if (idx >= 0) {
-      // すでに選択中のパーツを再度1回押しした場合は選択解除
       selectedPartIds.splice(idx, 1);
     } else {
       selectedPartIds.push(hitPart.id);
@@ -1271,7 +1258,6 @@
   function findJointPinForPart(page, part) {
     const pins = page.pins || [];
     if (pins.length === 0) return null;
-    // パーツに打たれた（または近い）鋲を探す
     let best = null;
     let bestDist = 48;
     pins.forEach(pin => {
@@ -1284,6 +1270,22 @@
       }
     });
     return best;
+  }
+
+  // パーツに打たれた鋲（またはパーツの近くにある鋲）を取得
+  function getAttachedPinsForPart(page, part) {
+    const pins = page.pins || [];
+    return pins.filter(pin => {
+      if (isPointNearPart(part, pin.x, pin.y, 18)) return true;
+      return Math.hypot(pin.x - part.x, pin.y - part.y) <= 36;
+    });
+  }
+
+  // 1本の鋲の近くに複数のパーツがある場合は「接合」されたパーツ群として返す
+  function getJoinedPartsViaPin(page, pin) {
+    return (page.parts || []).filter(p =>
+      isPointNearPart(p, pin.x, pin.y, 20) || Math.hypot(p.x - pin.x, p.y - pin.y) <= 40
+    );
   }
 
   function rotatePartAroundPoint(part, pivotX, pivotY, deg) {
@@ -1301,7 +1303,6 @@
     const page = getCurrentPage();
     if (!page) return;
 
-    // 選択中のパーツがなければカーソル下のパーツを自動対象化
     let targetIds = selectedPartIds.slice();
     if (targetIds.length === 0) {
       const hit = hitTestPartAtCursor();
@@ -1312,11 +1313,36 @@
     }
 
     if (targetIds.length > 0) {
-      const targets = (page.parts || []).filter(p => targetIds.includes(p.id));
+      const movingPartMap = new Map();
+      const movingPinMap = new Map();
+
+      const addPartAndAttachedPins = part => {
+        if (!part || movingPartMap.has(part.id)) return;
+        movingPartMap.set(part.id, part);
+        getAttachedPinsForPart(page, part).forEach(pin => {
+          movingPinMap.set(pin.id, pin);
+        });
+      };
+
+      const seedParts = (page.parts || []).filter(p => targetIds.includes(p.id));
+      seedParts.forEach(p => addPartAndAttachedPins(p));
+
+      // 鋲で接合された他のパーツ（図形・文字・線・写真）も一緒に移動させる
+      const seedPinIds = Array.from(movingPinMap.keys());
+      seedPinIds.forEach(pinId => {
+        const pin = (page.pins || []).find(item => item.id === pinId);
+        if (!pin) return;
+        getJoinedPartsViaPin(page, pin).forEach(joinedPart => {
+          addPartAndAttachedPins(joinedPart);
+        });
+      });
+
+      const movingParts = Array.from(movingPartMap.values());
+      const movingPins = Array.from(movingPinMap.values());
 
       // 単一パーツが対象で、そのパーツに関節（鋲）がある場合 → 鋲を中心に回転
-      if (targets.length === 1) {
-        const part = targets[0];
+      if (movingParts.length === 1 && seedParts.length === 1) {
+        const part = movingParts[0];
         const jointPin = findJointPinForPart(page, part);
         if (jointPin) {
           const deg = (dx + dy) * 0.9;
@@ -1326,12 +1352,18 @@
         }
       }
 
-      // 複数パーツ（胴体＋足2本など）または鋲のない単一パーツ → そのまま平行移動
-      targets.forEach(part => {
+      // パーツ（＋打たれた鋲・接合されたパーツ）をそのまま平行移動
+      movingParts.forEach(part => {
         part.x += dx;
         part.y += dy;
       });
+      movingPins.forEach(pin => {
+        pin.x += dx;
+        pin.y += dy;
+      });
+
       renderPartsLayer();
+      if (movingPins.length > 0) renderPins(page);
       return;
     }
 
@@ -1417,7 +1449,6 @@
     const color = document.getElementById('color-input').value;
 
     if (fillActive) {
-      // 選択中の図形パーツがあればその中を塗る、なければ下地を塗る
       if (selectedPartIds.length === 1) {
         const targetPart = (page.parts || []).find(p => p.id === selectedPartIds[0]);
         if (targetPart && targetPart.kind === 'shape') {
@@ -1465,7 +1496,6 @@
       return;
     }
 
-    // 手描き：一筆書きパーツを開始
     isBDrawingStroke = true;
     activeDraftPart = {
       id: 'part-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
@@ -1673,6 +1703,7 @@
     const reader = new FileReader();
     reader.onload = () => {
       const page = getCurrentPage();
+      if (!page) return;
       if (!Array.isArray(page.parts)) page.parts = [];
       const newPart = {
         id: 'part-' + Date.now(),
@@ -1765,6 +1796,7 @@
 
   document.getElementById('btn-sm-shoot').addEventListener('click', () => {
     const p = getCurrentPage();
+    if (!p) return;
     if (!Array.isArray(p.stopMotion)) p.stopMotion = [];
     p.stopMotion.push(buildFrameDataUrl());
     updateStopmoCount();
@@ -2053,9 +2085,13 @@
 
   function renderMemoryMemoSelect() {
     const sel = document.getElementById('memory-memo-select');
-    sel.innerHTML = state.pages.map(p =>
-      `<option value="${esc(p.id)}" ${p.id === state.activePageId ? 'selected' : ''}>${esc(p.title || '無題')}</option>`
-    ).join('');
+    if (state.pages.length === 0) {
+      sel.innerHTML = '<option value="">メモなし</option>';
+    } else {
+      sel.innerHTML = state.pages.map(p =>
+        `<option value="${esc(p.id)}" ${p.id === state.activePageId ? 'selected' : ''}>${esc(p.title || '無題')}</option>`
+      ).join('');
+    }
     updateMemoryStatus();
   }
 
@@ -2080,10 +2116,12 @@
 
   document.getElementById('btn-export-tm').addEventListener('click', () => {
     const p = state.pages.find(i => i.id === document.getElementById('memory-memo-select').value) || getCurrentPage();
+    if (!p) return;
     downloadJson(`tm-${p.id}.json`, { type: 'tm', memoId: p.id, timeMachine: p.timeMachine || [] });
   });
   document.getElementById('btn-export-sm').addEventListener('click', () => {
     const p = state.pages.find(i => i.id === document.getElementById('memory-memo-select').value) || getCurrentPage();
+    if (!p) return;
     downloadJson(`sm-${p.id}.json`, { type: 'sm', memoId: p.id, stopMotion: p.stopMotion || [] });
   });
   document.getElementById('btn-import-tm').addEventListener('click', () => document.getElementById('file-import-tm').click());
@@ -2097,6 +2135,7 @@
       try {
         const data = JSON.parse(r.result);
         const p = state.pages.find(i => i.id === document.getElementById('memory-memo-select').value) || getCurrentPage();
+        if (!p) return;
         p.timeMachine = Array.isArray(data.timeMachine) ? data.timeMachine : [];
         p.tmIndex = p.timeMachine.length - 1;
         saveState();
@@ -2115,6 +2154,7 @@
       try {
         const data = JSON.parse(r.result);
         const p = state.pages.find(i => i.id === document.getElementById('memory-memo-select').value) || getCurrentPage();
+        if (!p) return;
         p.stopMotion = Array.isArray(data.stopMotion) ? data.stopMotion : [];
         saveState();
         updateMemoryStatus();
@@ -2139,6 +2179,7 @@
 
   noteTitle.addEventListener('input', () => {
     const p = getCurrentPage();
+    if (!p) return;
     p.title = noteTitle.value;
     saveState();
   });
