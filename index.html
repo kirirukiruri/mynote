@@ -483,16 +483,67 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
     }
     .med-grid {
       display: grid;
-      grid-template-columns: 115px 1fr;
+      grid-template-columns: 112px minmax(0, 1fr);
       gap: 6px;
+    }
+    .med-grid.collapsed {
+      display: none;
     }
     .med-field {
       display: flex;
       flex-direction: column;
       gap: 2px;
+      min-width: 0;
+    }
+    .med-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .med-off-btn {
+      border: 1px solid var(--med-accent);
+      background: #ffffff;
+      color: var(--med-accent);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .med-off-btn.active {
+      background: var(--med-accent);
+      color: #ffffff;
+    }
+    .med-toggle-btn {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .med-off-banner {
+      display: none;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--med-accent);
+      background: #eef5ff;
+      border: 1px solid #c2dcff;
+      border-radius: 5px;
+      padding: 4px 8px;
+    }
+    .med-off-banner.active {
+      display: block;
     }
     .med-field.full {
       grid-column: 1 / -1;
@@ -1078,102 +1129,6 @@
       resize: none;
       user-select: text;
     }
-
-    /* 印刷・PDF出力専用レイアウト（1ページに複数記録を省スペースで読みやすく配置） */
-    #print-sheet {
-      display: none;
-    }
-    @media print {
-      @page {
-        size: A4 portrait;
-        margin: 10mm 11mm;
-      }
-      body {
-        background: #ffffff !important;
-        color: #000000 !important;
-        height: auto !important;
-        overflow: visible !important;
-        display: block !important;
-        font-size: 10.5pt;
-        line-height: 1.45;
-      }
-      header, .main-area, .tab-bar, .modal-backdrop {
-        display: none !important;
-      }
-      #print-sheet {
-        display: block !important;
-        width: 100%;
-      }
-      .print-doc-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: baseline;
-        border-bottom: 1.5px solid #000000;
-        padding-bottom: 4px;
-        margin-bottom: 8px;
-      }
-      .print-doc-title {
-        font-size: 13pt;
-        font-weight: 700;
-      }
-      .print-doc-meta {
-        font-size: 9pt;
-        color: #333333;
-      }
-      .print-entry {
-        border: 1px solid #666666;
-        border-radius: 4px;
-        padding: 6px 8px;
-        margin-bottom: 7px;
-        break-inside: avoid;
-        page-break-inside: avoid;
-      }
-      .print-entry-head {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        border-bottom: 1px solid #cccccc;
-        padding-bottom: 3px;
-        margin-bottom: 4px;
-        font-weight: 700;
-        font-size: 10.5pt;
-      }
-      .print-type-tag {
-        display: inline-block;
-        border: 1px solid #000000;
-        padding: 0 5px;
-        border-radius: 3px;
-        font-size: 8.5pt;
-        margin-right: 6px;
-      }
-      .print-med-table {
-        width: 100%;
-        border-collapse: collapse;
-        margin-bottom: 5px;
-        font-size: 10pt;
-      }
-      .print-med-table th,
-      .print-med-table td {
-        border: 1px solid #999999;
-        padding: 3px 6px;
-        text-align: left;
-        vertical-align: top;
-      }
-      .print-med-table th {
-        background: #f0f0f0 !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-        width: 14%;
-        font-weight: 700;
-        white-space: nowrap;
-      }
-      .print-body-text {
-        font-size: 10.5pt;
-        line-height: 1.5;
-        white-space: pre-wrap;
-        word-break: break-word;
-      }
-    }
   </style>
 </head>
 <body>
@@ -1262,9 +1217,14 @@
           <div class="medical-box" id="medical-box">
             <div class="medical-box-header">
               <span>🏥 服薬・体調記録（主治医報告用）</span>
-              <input type="date" id="med-date-input" style="font-size:11px;border:1px solid #cbd5e1;border-radius:4px;padding:1px 4px;background:#fff;">
+              <div class="med-header-actions">
+                <button type="button" class="med-off-btn" id="med-off-btn">休薬日</button>
+                <input type="date" id="med-date-input" style="font-size:11px;border:1px solid #cbd5e1;border-radius:4px;padding:1px 4px;background:#fff;">
+                <button type="button" class="med-toggle-btn" id="med-collapse-btn">折りたたむ</button>
+              </div>
             </div>
-            <div class="med-grid">
+            <div class="med-off-banner" id="med-off-banner">🌿 休薬日として記録中</div>
+            <div class="med-grid" id="med-grid">
               <div class="med-field">
                 <label>飲んだ時間</label>
                 <input type="time" id="med-time">
@@ -1275,7 +1235,7 @@
               </div>
               <div class="med-field full">
                 <label>どれくらいの量を飲んだか</label>
-                <input type="text" id="med-dose" placeholder="例：1錠 / 10mg / 半錠">
+                <input type="text" id="med-dose" placeholder="例：1錠 / 10mg / 半錠 / 休薬日">
               </div>
               <div class="med-field full">
                 <label>体調など（変化・ASD / ADHD / アダルトチルドレンの気づき）</label>
@@ -1390,7 +1350,7 @@
   <div class="modal-backdrop" id="pdf-modal">
     <div class="modal-box">
       <div class="modal-header">
-        <span>PDF出力・印刷（複数まとめ）</span>
+        <span>PDFファイル作成・保存</span>
         <button class="btn" id="pdf-close-btn">閉じる</button>
       </div>
 
@@ -1422,10 +1382,10 @@
       <div class="pdf-select-list" id="pdf-select-list"></div>
 
       <div style="font-size:11px;color:var(--ink-sub);line-height:1.4;">
-        ※A4サイズ・読みやすい文字大きさで1ページに複数詰め込んで出力します。開いた印刷画面で「PDFに保存」またはコンビニ印刷アプリへ共有できます。
+        ※A4サイズ・読みやすい文字大きさで1ページに複数詰め込んだPDFファイル（.pdf）を直接作成し、保存画面を開きます。
       </div>
 
-      <button class="btn btn-primary" id="pdf-exec-btn" style="padding:10px;font-size:14px;">選択した内容でPDFを作成・印刷する</button>
+      <button class="btn btn-primary" id="pdf-exec-btn" style="padding:10px;font-size:14px;">PDF化してファイルに保存</button>
     </div>
   </div>
 
@@ -1470,9 +1430,6 @@
       </div>
     </div>
   </div>
-
-  <!-- 印刷・PDF生成用コンテナ -->
-  <div id="print-sheet"></div>
 
   <script>
     const STORAGE_KEY = "mono_wiki_note_v1";
@@ -1566,6 +1523,8 @@
         type: item.type,
         dateStr: item.dateStr || null,
         title: item.title || "",
+        medOffDay: Boolean(item.medOffDay),
+        medCollapsed: Boolean(item.medCollapsed),
         medTime: item.medTime || "",
         medName: item.medName || "",
         medDose: item.medDose || "",
@@ -1609,6 +1568,8 @@
       item.type = data.type;
       item.dateStr = data.dateStr;
       item.title = data.title;
+      item.medOffDay = Boolean(data.medOffDay);
+      item.medCollapsed = Boolean(data.medCollapsed);
       item.medTime = data.medTime || "";
       item.medName = data.medName || "";
       item.medDose = data.medDose || "";
@@ -1704,6 +1665,8 @@
         type,
         dateStr: dateStr || (type === "diary" || type === "medical" ? selectedDateStr : null),
         title,
+        medOffDay: false,
+        medCollapsed: false,
         medTime: type === "medical" ? nowTime : "",
         medName: "",
         medDose: "",
@@ -1825,12 +1788,14 @@
       }
       el.innerHTML = list.map(n => {
         const isMed = n.type === "medical";
-        const badgeHtml = isMed ? `<span class="badge badge-med">病院日記</span>` : `<span class="badge">通常日記</span>`;
+        const badgeHtml = isMed
+          ? `<span class="badge badge-med">病院日記</span>${n.medOffDay ? '<span class="badge badge-med">休薬日</span>' : ''}`
+          : `<span class="badge">通常日記</span>`;
         const medSummary = isMed
-          ? [n.medTime, n.medName, n.medDose, n.medCondition].filter(Boolean).join(" / ")
+          ? [n.medOffDay ? "休薬日" : "", n.medTime, n.medName, n.medDose, n.medCondition].filter(Boolean).join(" / ")
           : "";
         const preview = medSummary || stripHtml(n.bodyHtml).replace(/\n/g, " ") || "内容なし";
-        const titleText = n.title || (isMed ? (n.medName ? `${n.medName}の記録` : "病院日記") : "無題の日記");
+        const titleText = n.title || (isMed ? (n.medOffDay ? "休薬日の記録" : (n.medName ? `${n.medName}の記録` : "病院日記")) : "無題の日記");
 
         return `
           <div class="card-item ${isMed ? "is-medical" : ""}" data-id="${n.id}">
@@ -1880,8 +1845,9 @@
       document.getElementById("diary-section-label").classList.toggle("active", isMed);
 
       if (isMed) {
-        document.getElementById("editor-badge").textContent = `${item.dateStr || selectedDateStr} 病院日記`;
+        document.getElementById("editor-badge").textContent = `${item.dateStr || selectedDateStr} 病院日記${item.medOffDay ? "（休薬日）" : ""}`;
         document.getElementById("med-date-input").value = item.dateStr || selectedDateStr;
+        syncMedicalBoxState(item);
       } else if (isDiary) {
         document.getElementById("editor-badge").textContent = `${item.dateStr || selectedDateStr} 通常日記`;
       } else if (isWiki) {
@@ -1956,15 +1922,60 @@
         item.medName = document.getElementById("med-name").value;
         item.medDose = document.getElementById("med-dose").value;
         item.medCondition = document.getElementById("med-condition").value;
-        document.getElementById("editor-badge").textContent = `${item.dateStr} 病院日記`;
+        document.getElementById("editor-badge").textContent = `${item.dateStr} 病院日記${item.medOffDay ? "（休薬日）" : ""}`;
       }
       item.bodyHtml = getCleanBodyHtml();
       item.updatedAt = Date.now();
       saveStore();
     }
 
+    function syncMedicalBoxState(item) {
+      const isOff = Boolean(item.medOffDay);
+      const isCol = Boolean(item.medCollapsed);
+      const offBtn = document.getElementById("med-off-btn");
+      const colBtn = document.getElementById("med-collapse-btn");
+      const gridEl = document.getElementById("med-grid");
+      const bannerEl = document.getElementById("med-off-banner");
+
+      offBtn.classList.toggle("active", isOff);
+      bannerEl.classList.toggle("active", isOff);
+      gridEl.classList.toggle("collapsed", isCol);
+      colBtn.textContent = isCol ? "開く" : "折りたたむ";
+
+      const timeEl = document.getElementById("med-time");
+      const doseEl = document.getElementById("med-dose");
+      timeEl.disabled = isOff;
+      if (isOff && (!doseEl.value.trim() || doseEl.value.trim() === "休薬日")) {
+        doseEl.value = "休薬日";
+        item.medDose = "休薬日";
+      } else if (!isOff && doseEl.value.trim() === "休薬日") {
+        doseEl.value = "";
+        item.medDose = "";
+      }
+    }
+
+    document.getElementById("med-off-btn").addEventListener("click", () => {
+      const item = getCurrentItem();
+      if (!item || item.type !== "medical") return;
+      item.medOffDay = !item.medOffDay;
+      syncMedicalBoxState(item);
+      saveEditorContent();
+      recordHistory();
+      requestAnimationFrame(() => resizeAndRedrawCanvases());
+    });
+
+    document.getElementById("med-collapse-btn").addEventListener("click", () => {
+      const item = getCurrentItem();
+      if (!item || item.type !== "medical") return;
+      item.medCollapsed = !item.medCollapsed;
+      syncMedicalBoxState(item);
+      saveStore();
+      requestAnimationFrame(() => resizeAndRedrawCanvases());
+    });
+
     function isItemEmpty(item) {
       return !item.title.trim()
+        && !item.medOffDay
         && !(item.medName || "").trim()
         && !(item.medDose || "").trim()
         && !(item.medCondition || "").trim()
@@ -2085,7 +2096,7 @@
       }
     });
 
-    // PDF範囲・項目選択＆省スペース出力
+    // PDF範囲・項目選択＆直接PDFバイナリ生成（iPhoneファイル保存対応）
     function getFilteredPdfCandidates() {
       const allowMed = document.getElementById("pdf-chk-medical").checked;
       const allowDiary = document.getElementById("pdf-chk-diary").checked;
@@ -2133,9 +2144,9 @@
         const checked = pdfSelectedIds.has(item.id) ? "checked" : "";
         const dKey = getItemDateKey(item);
         const typeLabel = item.type === "medical" ? "病院日記" : (item.type === "diary" ? "通常日記" : "メモ");
-        const title = item.title || (item.type === "medical" ? (item.medName || "病院日記") : "無題");
+        const title = item.title || (item.type === "medical" ? (item.medOffDay ? "休薬日" : (item.medName || "病院日記")) : "無題");
         const sub = item.type === "medical"
-          ? [item.medTime, item.medName, item.medDose, item.medCondition, stripHtml(item.bodyHtml)].filter(Boolean).join(" / ")
+          ? [item.medOffDay ? "休薬日" : "", item.medTime, item.medName, item.medDose, item.medCondition, stripHtml(item.bodyHtml)].filter(Boolean).join(" / ")
           : stripHtml(item.bodyHtml).replace(/\n/g, " ");
 
         return `
@@ -2197,65 +2208,326 @@
       renderPdfCandidateList(false);
     });
 
-    document.getElementById("pdf-exec-btn").addEventListener("click", () => {
-      const candidates = getFilteredPdfCandidates().filter(x => pdfSelectedIds.has(x.id));
-      if (!candidates.length) {
-        alert("PDF出力する項目を1つ以上選択してください。");
-        return;
+    // 日本語テキストを折り返して描画するヘルパー
+    function wrapTextLines(ctx, text, maxWidth) {
+      const rawLines = String(text || "").split(/\r?\n/);
+      const result = [];
+      for (const line of rawLines) {
+        if (line === "") {
+          result.push("");
+          continue;
+        }
+        let current = "";
+        for (const ch of line) {
+          const test = current + ch;
+          if (ctx.measureText(test).width > maxWidth && current.length > 0) {
+            result.push(current);
+            current = ch;
+          } else {
+            current = test;
+          }
+        }
+        if (current) result.push(current);
+      }
+      return result;
+    }
+
+    // A4高解像度ページ群をレンダリングして本物のPDFバイナリ（Blob）を生成
+    function buildMultiPagePdfBlob(candidates, rangeText) {
+      // A4比率 (210mm x 297mm) -> 1240 x 1754 px (約150dpi: 文字がくっきり読める大きさ)
+      const PAGE_W = 1240;
+      const PAGE_H = 1754;
+      const MARGIN_X = 64;
+      const MARGIN_Y = 64;
+      const CONTENT_W = PAGE_W - MARGIN_X * 2;
+      const MAX_Y = PAGE_H - MARGIN_Y;
+      const FONT_FAMILY = '-apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif';
+
+      const pages = [];
+      let canvas = null;
+      let ctx = null;
+      let curY = MARGIN_Y;
+
+      function startNewPage(isFirst) {
+        canvas = document.createElement("canvas");
+        canvas.width = PAGE_W;
+        canvas.height = PAGE_H;
+        ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, PAGE_W, PAGE_H);
+        pages.push(canvas);
+        curY = MARGIN_Y;
+
+        if (isFirst) {
+          ctx.fillStyle = "#111111";
+          ctx.font = `bold 28px ${FONT_FAMILY}`;
+          ctx.fillText("記録レポート", MARGIN_X, curY + 26);
+
+          ctx.fillStyle = "#444444";
+          ctx.font = `20px ${FONT_FAMILY}`;
+          const metaStr = `対象: ${rangeText} ／ 件数: ${candidates.length}件`;
+          const metaW = ctx.measureText(metaStr).width;
+          ctx.fillText(metaStr, PAGE_W - MARGIN_X - metaW, curY + 25);
+
+          curY += 38;
+          ctx.strokeStyle = "#111111";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(MARGIN_X, curY);
+          ctx.lineTo(PAGE_W - MARGIN_X, curY);
+          ctx.stroke();
+          curY += 16;
+        }
       }
 
-      const startD = document.getElementById("pdf-start-date").value;
-      const endD = document.getElementById("pdf-end-date").value;
-      const rangeText = (startD || endD) ? `${startD || "最初"} 〜 ${endD || "最新"}` : "全期間（選択項目）";
+      startNewPage(true);
 
-      const entriesHtml = candidates.map(item => {
+      const innerPadX = 18;
+      const innerPadY = 14;
+      const innerW = CONTENT_W - innerPadX * 2;
+
+      for (const item of candidates) {
         const dKey = getItemDateKey(item);
         const typeLabel = item.type === "medical" ? "病院日記" : (item.type === "diary" ? "通常日記" : "メモ");
-        const title = item.title ? `：${escapeHtml(item.title)}` : "";
+        const titlePart = item.title ? `：${item.title}` : "";
+        const headLine = `【${typeLabel}】 ${dKey}${titlePart}`;
 
-        let medHtml = "";
+        ctx.font = `22px ${FONT_FAMILY}`;
+        const lineHeight = 31;
+
+        let medLines = [];
         if (item.type === "medical") {
-          medHtml = `
-            <table class="print-med-table">
-              <tr>
-                <th>時間</th><td>${escapeHtml(item.medTime || "—")}</td>
-                <th>薬名</th><td>${escapeHtml(item.medName || "—")}</td>
-                <th>量</th><td>${escapeHtml(item.medDose || "—")}</td>
-              </tr>
-              <tr>
-                <th>体調等</th><td colspan="5">${escapeHtml(item.medCondition || "—").replace(/\n/g, "<br>")}</td>
-              </tr>
-            </table>
-          `;
+          const doseText = item.medOffDay
+            ? (item.medDose && item.medDose !== "休薬日" ? `休薬日（${item.medDose}）` : "休薬日")
+            : (item.medDose || "—");
+          const timeText = item.medOffDay ? "—" : (item.medTime || "—");
+          const row1 = `時間: ${timeText}   ／   薬名: ${item.medName || "—"}   ／   量: ${doseText}`;
+          medLines.push(...wrapTextLines(ctx, row1, innerW));
+          if ((item.medCondition || "").trim()) {
+            medLines.push(...wrapTextLines(ctx, `体調・気づき: ${item.medCondition.trim()}`, innerW));
+          }
         }
 
         const bodyText = stripHtml(item.bodyHtml).trim();
-        const bodyHtml = bodyText ? `<div class="print-body-text">${escapeHtml(bodyText)}</div>` : "";
+        const bodyLines = bodyText ? wrapTextLines(ctx, bodyText, innerW) : [];
 
-        return `
-          <div class="print-entry">
-            <div class="print-entry-head">
-              <div><span class="print-type-tag">${typeLabel}</span>${escapeHtml(dKey)}${title}</div>
-            </div>
-            ${medHtml}
-            ${bodyHtml}
-          </div>
-        `;
-      }).join("");
+        // 必要高さを事前計算し、ページ末尾に収まらない場合のみ改ページ（1ページに複数詰め込み）
+        const headH = 34;
+        const medH = medLines.length > 0 ? (medLines.length * lineHeight + 12) : 0;
+        const bodyH = bodyLines.length > 0 ? (bodyLines.length * lineHeight + 6) : 0;
+        const boxH = innerPadY * 2 + headH + medH + bodyH;
 
-      const printSheet = document.getElementById("print-sheet");
-      printSheet.innerHTML = `
-        <div class="print-doc-header">
-          <div class="print-doc-title">記録レポート</div>
-          <div class="print-doc-meta">対象: ${escapeHtml(rangeText)} ／ 件数: ${candidates.length}件</div>
-        </div>
-        ${entriesHtml}
-      `;
+        if (curY + boxH > MAX_Y && curY > MARGIN_Y + 60) {
+          startNewPage(false);
+        }
 
-      document.getElementById("pdf-modal").classList.remove("active");
-      setTimeout(() => {
-        window.print();
-      }, 150);
+        // 外枠
+        ctx.strokeStyle = "#555555";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(MARGIN_X, curY, CONTENT_W, boxH);
+
+        let y = curY + innerPadY;
+
+        // 見出し行
+        ctx.fillStyle = "#111111";
+        ctx.font = `bold 23px ${FONT_FAMILY}`;
+        ctx.fillText(headLine, MARGIN_X + innerPadX, y + 22);
+        y += 30;
+
+        ctx.strokeStyle = "#cccccc";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(MARGIN_X + innerPadX, y);
+        ctx.lineTo(PAGE_W - MARGIN_X - innerPadX, y);
+        ctx.stroke();
+        y += 8;
+
+        // 服薬・体調ブロック
+        if (medLines.length > 0) {
+          const medBoxH = medLines.length * lineHeight + 8;
+          ctx.fillStyle = "#f2f5f9";
+          ctx.fillRect(MARGIN_X + innerPadX, y, innerW, medBoxH);
+          ctx.fillStyle = "#111111";
+          ctx.font = `21px ${FONT_FAMILY}`;
+          let my = y + 24;
+          for (const ml of medLines) {
+            ctx.fillText(ml, MARGIN_X + innerPadX + 8, my);
+            my += lineHeight;
+          }
+          y += medBoxH + 8;
+        }
+
+        // 本文
+        if (bodyLines.length > 0) {
+          ctx.fillStyle = "#111111";
+          ctx.font = `22px ${FONT_FAMILY}`;
+          let by = y + 22;
+          for (const bl of bodyLines) {
+            ctx.fillText(bl, MARGIN_X + innerPadX, by);
+            by += lineHeight;
+          }
+        }
+
+        curY += boxH + 14;
+      }
+
+      // ページ番号を右下に付与
+      pages.forEach((pg, idx) => {
+        const pctx = pg.getContext("2d");
+        pctx.fillStyle = "#666666";
+        pctx.font = `18px ${FONT_FAMILY}`;
+        const label = `${idx + 1} / ${pages.length}`;
+        const lw = pctx.measureText(label).width;
+        pctx.fillText(label, PAGE_W - MARGIN_X - lw, PAGE_H - 28);
+      });
+
+      return assemblePdfFromCanvases(pages);
+    }
+
+    // JPEG画像埋め込み式の標準PDF 1.4バイナリを組み立てる
+    function assemblePdfFromCanvases(canvases) {
+      const encoder = new TextEncoder();
+      const chunks = [];
+      let byteLen = 0;
+
+      function pushStr(s) {
+        const bytes = encoder.encode(s);
+        chunks.push(bytes);
+        byteLen += bytes.length;
+      }
+      function pushBytes(u8) {
+        chunks.push(u8);
+        byteLen += u8.length;
+      }
+
+      const offsets = [0]; // 1-indexed object offsets
+
+      pushStr("%PDF-1.4\n%\xFF\xFF\xFF\xFF\n");
+
+      const pageCount = canvases.length;
+      // Object 1: Catalog
+      offsets[1] = byteLen;
+      pushStr("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+
+      // Object 2: Pages (kids: 3, 6, 9, ...)
+      const kidsRefs = [];
+      for (let i = 0; i < pageCount; i++) {
+        kidsRefs.push(`${3 + i * 3} 0 R`);
+      }
+      offsets[2] = byteLen;
+      pushStr(`2 0 obj\n<< /Type /Pages /Kids [${kidsRefs.join(" ")}] /Count ${pageCount} >>\nendobj\n`);
+
+      // A4 points: 595.28 x 841.89
+      const A4_PT_W = "595.28";
+      const A4_PT_H = "841.89";
+
+      for (let i = 0; i < pageCount; i++) {
+        const c = canvases[i];
+        const dataUrl = c.toDataURL("image/jpeg", 0.90);
+        const b64 = dataUrl.split(",")[1];
+        const binStr = atob(b64);
+        const imgBytes = new Uint8Array(binStr.length);
+        for (let j = 0; j < binStr.length; j++) {
+          imgBytes[j] = binStr.charCodeAt(j);
+        }
+
+        const pageObjNum = 3 + i * 3;
+        const contentObjNum = 4 + i * 3;
+        const imgObjNum = 5 + i * 3;
+        const imgName = `Im${i + 1}`;
+
+        offsets[pageObjNum] = byteLen;
+        pushStr(
+          `${pageObjNum} 0 obj\n` +
+          `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${A4_PT_W} ${A4_PT_H}] ` +
+          `/Resources << /XObject << /${imgName} ${imgObjNum} 0 R >> >> ` +
+          `/Contents ${contentObjNum} 0 R >>\nendobj\n`
+        );
+
+        const streamCmd = `q ${A4_PT_W} 0 0 ${A4_PT_H} 0 0 cm /${imgName} Do Q\n`;
+        offsets[contentObjNum] = byteLen;
+        pushStr(
+          `${contentObjNum} 0 obj\n<< /Length ${streamCmd.length} >>\nstream\n${streamCmd}endstream\nendobj\n`
+        );
+
+        offsets[imgObjNum] = byteLen;
+        pushStr(
+          `${imgObjNum} 0 obj\n` +
+          `<< /Type /XObject /Subtype /Image /Width ${c.width} /Height ${c.height} ` +
+          `/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >>\nstream\n`
+        );
+        pushBytes(imgBytes);
+        pushStr("\nendstream\nendobj\n");
+      }
+
+      const xrefOffset = byteLen;
+      const totalObjs = 3 + pageCount * 3;
+      pushStr(`xref\n0 ${totalObjs}\n`);
+      pushStr("0000000000 65535 f \n");
+      for (let k = 1; k < totalObjs; k++) {
+        pushStr(String(offsets[k]).padStart(10, "0") + " 00000 n \n");
+      }
+
+      pushStr(`trailer\n<< /Size ${totalObjs} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`);
+
+      return new Blob(chunks, { type: "application/pdf" });
+    }
+
+    document.getElementById("pdf-exec-btn").addEventListener("click", async () => {
+      const candidates = getFilteredPdfCandidates().filter(x => pdfSelectedIds.has(x.id));
+      if (!candidates.length) {
+        alert("PDF化する項目を1つ以上選択してください。");
+        return;
+      }
+
+      const execBtn = document.getElementById("pdf-exec-btn");
+      const origLabel = execBtn.textContent;
+      execBtn.disabled = true;
+      execBtn.textContent = "PDFを作成中...";
+
+      try {
+        await new Promise(r => setTimeout(r, 30));
+        const startD = document.getElementById("pdf-start-date").value;
+        const endD = document.getElementById("pdf-end-date").value;
+        const rangeText = (startD || endD) ? `${startD || "最初"} 〜 ${endD || "最新"}` : "全期間（選択項目）";
+
+        const pdfBlob = buildMultiPagePdfBlob(candidates, rangeText);
+        const fileName = `記録レポート_${formatDateKey(new Date())}.pdf`;
+        const pdfFile = new File([pdfBlob], fileName, { type: "application/pdf" });
+
+        // iOS Safari / PWA で共有シート（「“ファイル”に保存」）が使える場合は優先起動
+        if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+          try {
+            await navigator.share({
+              files: [pdfFile],
+              title: fileName
+            });
+            document.getElementById("pdf-modal").classList.remove("active");
+            return;
+          } catch (shareErr) {
+            if (shareErr && shareErr.name === "AbortError") {
+              return;
+            }
+          }
+        }
+
+        // フォールバック：a[download] で直接ダウンロード保存
+        const url = URL.createObjectURL(pdfBlob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName;
+        a.style.display = "none";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        document.getElementById("pdf-modal").classList.remove("active");
+      } catch (e) {
+        alert("PDFの作成に失敗しました: " + (e && e.message ? e.message : e));
+      } finally {
+        execBtn.disabled = false;
+        execBtn.textContent = origLabel;
+      }
     });
 
     // パレット・混色皿・手描き
@@ -3368,7 +3640,8 @@
         if (item && item.type === "medical") {
           const lines = [];
           if (item.dateStr) lines.push(`日付: ${item.dateStr}`);
-          if (item.medTime) lines.push(`飲んだ時間: ${item.medTime}`);
+          if (item.medOffDay) lines.push(`服薬状況: 休薬日`);
+          if (!item.medOffDay && item.medTime) lines.push(`飲んだ時間: ${item.medTime}`);
           if (item.medName) lines.push(`薬名: ${item.medName}`);
           if (item.medDose) lines.push(`量: ${item.medDose}`);
           if (item.medCondition) lines.push(`体調・気づき: ${item.medCondition}`);
