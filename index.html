@@ -98,6 +98,14 @@
   }
   .tool-chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
+  /* 上部文字スタイルバー（サイズ・太文字・アンダーライン） */
+  .top-sub-bar {
+    display: none; align-items: center; gap: 6px; flex-wrap: wrap;
+    padding: 6px 8px; background: #faf9f5; border-bottom: 1px solid var(--line);
+    font-size: 12px; flex-shrink: 0;
+  }
+  .top-sub-bar.active { display: flex; }
+
   /* 紙面 */
   .paper-scroll {
     flex: 1; overflow: auto; padding: 10px; background: var(--bg);
@@ -115,15 +123,15 @@
   }
   .capture-area { position: relative; width: 100%; min-height: 360px; overflow: hidden; }
 
-  /* 文字入力パネル */
-  #char-input-overlay {
+  /* 通常メモ文字入力パネル */
+  #memo-text-overlay {
     position: absolute; inset: 0; z-index: 8;
     background: rgba(255, 255, 255, 0.94);
     display: none; flex-direction: column; gap: 8px; padding: 12px;
   }
-  #char-input-overlay.active { display: flex; }
-  #char-input-box {
-    width: 100%; height: 90px; border: 1px solid var(--accent); border-radius: 7px;
+  #memo-text-overlay.active { display: flex; }
+  #memo-text-box {
+    width: 100%; height: 110px; border: 1px solid var(--accent); border-radius: 7px;
     padding: 8px; font-size: 16px; resize: none;
   }
 
@@ -181,9 +189,9 @@
     opacity: 0; cursor: pointer; margin: 0; padding: 0; border: none;
   }
   .size-bar {
-    display: none; align-items: center; gap: 8px;
+    display: none; align-items: center; gap: 8px; flex-wrap: wrap;
     background: var(--soft); border: 1px solid var(--line); border-radius: 7px;
-    padding: 4px 8px; font-size: 12px;
+    padding: 5px 8px; font-size: 12px;
   }
   .size-bar.active { display: flex; }
 
@@ -300,6 +308,15 @@
         <input type="file" id="img-input" accept="image/*" style="display:none;">
       </div>
 
+      <!-- 上部「文字」2回目タップで開く文字スタイル設定バー -->
+      <div class="top-sub-bar" id="text-style-bar">
+        <span style="font-weight:700;">大きさ</span>
+        <input type="range" id="memo-text-size" min="12" max="96" value="20" style="flex:1;min-width:90px;">
+        <span id="memo-text-size-label" style="min-width:34px;font-weight:700;">20px</span>
+        <button class="btn" id="btn-text-bold"><strong>B</strong> 太文字</button>
+        <button class="btn" id="btn-text-underline"><span style="text-decoration:underline;">U</span> 下線</button>
+      </div>
+
       <div class="paper-scroll">
         <div class="paper-sheet">
           <div class="title-wrap">
@@ -312,12 +329,13 @@
             <canvas id="layer-ui"></canvas>
             <div id="pin-layer"></div>
 
-            <div id="char-input-overlay">
-              <div style="font-size:12px;font-weight:700;">入力した文字が一文字ずつパーツになります</div>
-              <textarea id="char-input-box" placeholder="ここに入力"></textarea>
+            <!-- 上部「文字」用の通常メモ入力パネル -->
+            <div id="memo-text-overlay">
+              <div style="font-size:12px;font-weight:700;">メモ文章を入力（配置後も選択して移動できます）</div>
+              <textarea id="memo-text-box" placeholder="ここにメモを入力"></textarea>
               <div class="row-flex">
-                <button class="btn active" id="btn-char-place">配置</button>
-                <button class="btn" id="btn-char-cancel">閉じる</button>
+                <button class="btn active" id="btn-memo-text-place">配置</button>
+                <button class="btn" id="btn-memo-text-cancel">閉じる</button>
               </div>
             </div>
           </div>
@@ -356,6 +374,7 @@
           </label>
           <button class="btn" id="btn-size">太さ</button>
           <span id="size-label" style="font-size:12px;font-weight:700;min-width:30px;">2px</span>
+          <button class="btn" id="btn-shape-text">文字</button>
           <button class="btn" id="btn-fill">ぬり</button>
           <button class="btn" id="btn-shape">図形</button>
           <button class="btn" id="btn-pin">鋲</button>
@@ -365,8 +384,20 @@
         </div>
 
         <div class="size-bar" id="size-bar">
+          <span>太さ</span>
           <input type="range" id="size-range" min="1" max="60" value="2" style="flex:1;">
           <span id="size-range-label">2px</span>
+        </div>
+
+        <!-- 下部「文字」（図形パーツとして文字を置くバー） -->
+        <div class="size-bar" id="shape-text-bar">
+          <input type="text" id="shape-text-input" class="search-input" style="flex:1;min-width:110px;" placeholder="図形として置く文字">
+          <button class="btn active" id="btn-shape-text-place">置く</button>
+          <div style="display:flex;align-items:center;gap:6px;width:100%;">
+            <span>大きさ</span>
+            <input type="range" id="shape-text-size" min="12" max="96" value="28" style="flex:1;">
+            <span id="shape-text-size-label" style="min-width:34px;font-weight:700;">28px</span>
+          </div>
         </div>
 
         <div class="abc-pad-grid">
@@ -394,7 +425,8 @@
   // =========================================================================
   // 1. 状態管理・永続化
   // =========================================================================
-  const STORAGE_KEY = 'note_studio_parts_v6';
+  const STORAGE_KEY = 'note_studio_parts_v7';
+  const FONT_FAMILY = '-apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif';
 
   const todayStr = () => {
     const d = new Date();
@@ -492,8 +524,20 @@
   hitCanvas.height = 1;
   const hitCtx = hitCanvas.getContext('2d', { willReadFrequently: true });
 
-  let toolMode = 'draw'; // 'draw' | 'shape' | 'pin'
+  // テキスト計測用コンテキスト
+  const measureCtx = document.createElement('canvas').getContext('2d');
+
+  let topMode = 'draw';     // 'text' | 'draw' | 'img' | 'wiki' | 'tm' | 'stopmo'
+  let toolMode = 'draw';    // 'draw' | 'shape' | 'pin'
   let fillActive = false;
+
+  // 上部「文字」（通常メモ）のスタイル設定
+  const memoTextStyle = {
+    fontSize: 20,
+    bold: false,
+    underline: false
+  };
+
   let cursor = { x: 160, y: 160 };
   let selectedPartIds = [];
   let selectedPinId = null;
@@ -535,12 +579,21 @@
     im.src = dataUrl;
   }
 
-  function getStrokeColor() {
-    return $('color-input').value || '#181818';
-  }
+  const getStrokeColor = () => $('color-input').value || '#181818';
+  const getStrokeSize = () => Math.max(1, Number($('size-range').value) || 2);
+  const getShapeTextSize = () => Math.max(12, Number($('shape-text-size').value) || 28);
 
-  function getStrokeSize() {
-    return Math.max(1, Number($('size-range').value) || 2);
+  function measureTextBlock(part) {
+    const s = part.fontSize || 20;
+    const lineH = s * 1.3;
+    const lines = String(part.text || '').split('\n');
+    measureCtx.font = `${part.bold ? '700' : '400'} ${s}px ${FONT_FAMILY}`;
+    let maxW = s;
+    lines.forEach(line => {
+      const w = measureCtx.measureText(line).width;
+      if (w > maxW) maxW = w;
+    });
+    return { lines, lineH, w: maxW, h: Math.max(lineH, lines.length * lineH) };
   }
 
   // =========================================================================
@@ -555,6 +608,13 @@
         { x: s * 0.55, y: -s * 0.6 },
         { x: s * 0.55, y: s * 0.6 },
         { x: -s * 0.55, y: s * 0.6 }
+      ];
+    }
+    if (part.kind === 'text') {
+      const { w, h } = measureTextBlock(part);
+      return [
+        { x: -w / 2, y: -h / 2 }, { x: w / 2, y: -h / 2 },
+        { x: w / 2, y: h / 2 }, { x: -w / 2, y: h / 2 }
       ];
     }
     if (part.kind === 'image') {
@@ -653,11 +713,43 @@
       }
     } else if (part.kind === 'char') {
       const s = part.fontSize || 24;
+      const weight = part.bold === false ? '400' : '700';
       ctx.fillStyle = part.color || '#181818';
-      ctx.font = `700 ${s}px -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif`;
+      ctx.strokeStyle = part.color || '#181818';
+      ctx.font = `${weight} ${s}px ${FONT_FAMILY}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(part.char || '', 0, 0);
+      if (part.underline) {
+        const w = ctx.measureText(part.char || '').width;
+        ctx.lineWidth = Math.max(1.5, s * 0.08);
+        ctx.beginPath();
+        ctx.moveTo(-w / 2, s * 0.48);
+        ctx.lineTo(w / 2, s * 0.48);
+        ctx.stroke();
+      }
+    } else if (part.kind === 'text') {
+      const s = part.fontSize || 20;
+      const { lines, lineH, w, h } = measureTextBlock(part);
+      ctx.fillStyle = part.color || '#181818';
+      ctx.strokeStyle = part.color || '#181818';
+      ctx.font = `${part.bold ? '700' : '400'} ${s}px ${FONT_FAMILY}`;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      const startX = -w / 2;
+      const startY = -h / 2 + lineH / 2;
+      lines.forEach((line, idx) => {
+        const ly = startY + idx * lineH;
+        ctx.fillText(line, startX, ly);
+        if (part.underline && line.length > 0) {
+          const lw = ctx.measureText(line).width;
+          ctx.lineWidth = Math.max(1.5, s * 0.08);
+          ctx.beginPath();
+          ctx.moveTo(startX, ly + s * 0.48);
+          ctx.lineTo(startX + lw, ly + s * 0.48);
+          ctx.stroke();
+        }
+      });
     } else if (part.kind === 'image') {
       const w = part.w || 140;
       const h = part.h || 105;
@@ -686,7 +778,7 @@
     }
   }
 
-  // カーソル選択用の当たり判定（ピクセル判定＋細い線の掴みやすさ補助）
+  // カーソル選択用の当たり判定（ピクセル判定＋掴みやすさ補助）
   function isPointNearPart(part, wx, wy, extraTol = 12) {
     if (isPixelHitPart(part, wx, wy)) return true;
     const lp = worldToLocal(part, wx, wy);
@@ -707,6 +799,10 @@
     if (part.kind === 'char') {
       const s = part.fontSize || 24;
       return Math.abs(lp.x) <= s * 0.6 && Math.abs(lp.y) <= s * 0.65;
+    }
+    if (part.kind === 'text') {
+      const { w, h } = measureTextBlock(part);
+      return Math.abs(lp.x) <= w / 2 + 8 && Math.abs(lp.y) <= h / 2 + 8;
     }
     if (part.kind === 'image') {
       return Math.abs(lp.x) <= (part.w || 140) / 2 + 4 && Math.abs(lp.y) <= (part.h || 105) / 2 + 4;
@@ -898,7 +994,6 @@
     $('btn-pin').classList.toggle('active', toolMode === 'pin');
     $('btn-fill').classList.toggle('active', fillActive);
 
-    // Aボタンのラベルを現在の状態に合わせて切り替え
     let aLabel = 'つかむ';
     if (selectedPartIds.length > 1) {
       aLabel = 'まとめて移動';
@@ -1030,7 +1125,7 @@
         }
       }
 
-      // 複数パーツ選択（足＋胴体など）、または鋲のない単一パーツ → パーツと打たれた鋲を一緒に平行移動
+      // 複数パーツ選択、または鋲のない単一パーツ → パーツと打たれた鋲を一緒に平行移動
       const movingPinMap = new Map();
       targets.forEach(part => {
         part.x += dx;
@@ -1047,7 +1142,6 @@
       return;
     }
 
-    // パーツ未選択時は選択中の鋲自体を移動
     if (selectedPinId) {
       const pin = (page.pins || []).find(p => p.id === selectedPinId);
       if (pin) {
@@ -1088,7 +1182,7 @@
   }
 
   // =========================================================================
-  // 7. 描画・図形・文字・ぬり・ボタン＆パッド操作
+  // 7. 描画・図形・文字（通常メモ＆図形文字）・ぬり・ボタン＆パッド操作
   // =========================================================================
   function finalizeShapePart(page) {
     if (shapeVerts.length < 3) return;
@@ -1189,7 +1283,6 @@
 
     if (toolMode === 'pin') {
       if (!Array.isArray(page.pins)) page.pins = [];
-      // ピクセルに当たっているパーツのみを鋲に結びつける
       const hitParts = (page.parts || []).filter(p => isPixelHitPart(p, cursor.x, cursor.y));
       const newPin = {
         id: makeId('pin'),
@@ -1251,12 +1344,35 @@
     updateABCLabels();
   }
 
-  function addCharsAsParts(text) {
+  // 上部「文字」：通常のメモ文章をパーツとして配置（選択して移動・回転可能）
+  function addMemoTextPart(text) {
+    const page = getCurrentPage();
+    const trimmed = String(text || '').replace(/\s+$/, '');
+    if (!page || !trimmed) return;
+    if (!Array.isArray(page.parts)) page.parts = [];
+    page.parts.push({
+      id: makeId('part'),
+      kind: 'text',
+      text: trimmed,
+      x: cursor.x,
+      y: cursor.y,
+      angle: 0,
+      color: getStrokeColor(),
+      fontSize: memoTextStyle.fontSize,
+      bold: memoTextStyle.bold,
+      underline: memoTextStyle.underline
+    });
+    renderPartsLayer();
+    updateABCLabels();
+    snapshotPageToTM(page);
+  }
+
+  // 下部「文字」：図形パーツとして1文字ずつ配置
+  function addShapeCharsAsParts(text, fontSize) {
     const page = getCurrentPage();
     if (!page || !text) return;
     if (!Array.isArray(page.parts)) page.parts = [];
     const color = getStrokeColor();
-    const fontSize = Math.max(18, getStrokeSize() * 8 + 14);
     const stepX = fontSize * 1.05;
     const lineH = fontSize * 1.25;
     let row = 0, col = 0, added = 0;
@@ -1272,7 +1388,9 @@
         y: cursor.y + row * lineH,
         angle: 0,
         color,
-        fontSize
+        fontSize,
+        bold: true,
+        underline: false
       });
       col++;
       added++;
@@ -1285,7 +1403,31 @@
     }
   }
 
+  // 選択中の文字パーツにスタイル変更をリアルタイム反映
+  function applyStyleToSelectedTextParts(patch, commitSnapshot = false) {
+    const page = getCurrentPage();
+    if (!page || selectedPartIds.length === 0) return;
+    let changed = false;
+    (page.parts || []).forEach(part => {
+      if (!selectedPartIds.includes(part.id)) return;
+      if (part.kind !== 'text' && part.kind !== 'char') return;
+      Object.assign(part, patch);
+      changed = true;
+    });
+    if (changed) {
+      renderPartsLayer();
+      if (commitSnapshot) snapshotPageToTM(page);
+    }
+  }
+
   function setTopMode(nextMode) {
+    // 上部「文字」をもう1回押したとき → スタイル設定バー（サイズ・太文字・アンダーライン）を開閉
+    if (nextMode === 'text' && topMode === 'text') {
+      $('text-style-bar').classList.toggle('active');
+      return;
+    }
+
+    topMode = nextMode;
     document.querySelectorAll('.editor-toolbar .tool-chip').forEach(el => el.classList.remove('active'));
     const activeChip = $({
       text: 'top-text', draw: 'top-draw', img: 'top-img',
@@ -1295,11 +1437,12 @@
 
     $('tm-bar').classList.toggle('active', nextMode === 'tm');
     $('stopmo-bar').classList.toggle('active', nextMode === 'stopmo');
-    $('char-input-overlay').classList.toggle('active', nextMode === 'text');
+    $('memo-text-overlay').classList.toggle('active', nextMode === 'text');
+    if (nextMode !== 'text') $('text-style-bar').classList.remove('active');
 
     if (nextMode === 'text') {
-      $('char-input-box').value = '';
-      $('char-input-box').focus();
+      $('memo-text-box').value = '';
+      $('memo-text-box').focus();
     } else if (nextMode === 'img') {
       $('img-input').click();
     } else if (nextMode === 'wiki') {
@@ -1307,7 +1450,7 @@
       const val = terms.length > 0
         ? prompt(`辞典項目を入力（例: ${terms.join(' / ')}）`, terms[0])
         : prompt('辞典項目を入力');
-      if (val) addCharsAsParts(val);
+      if (val) addMemoTextPart(val);
       setTopMode('draw');
     } else if (nextMode === 'tm') {
       syncTmUi();
@@ -1718,10 +1861,69 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  // 上部「文字」スタイル設定バーのイベント
+  $('memo-text-size').addEventListener('input', () => {
+    memoTextStyle.fontSize = Math.max(12, Number($('memo-text-size').value) || 20);
+    $('memo-text-size-label').textContent = memoTextStyle.fontSize + 'px';
+    applyStyleToSelectedTextParts({ fontSize: memoTextStyle.fontSize }, false);
+  });
+  $('memo-text-size').addEventListener('change', () => {
+    applyStyleToSelectedTextParts({ fontSize: memoTextStyle.fontSize }, true);
+  });
+  $('btn-text-bold').addEventListener('click', () => {
+    memoTextStyle.bold = !memoTextStyle.bold;
+    $('btn-text-bold').classList.toggle('active', memoTextStyle.bold);
+    applyStyleToSelectedTextParts({ bold: memoTextStyle.bold }, true);
+  });
+  $('btn-text-underline').addEventListener('click', () => {
+    memoTextStyle.underline = !memoTextStyle.underline;
+    $('btn-text-underline').classList.toggle('active', memoTextStyle.underline);
+    applyStyleToSelectedTextParts({ underline: memoTextStyle.underline }, true);
+  });
+
+  // 上部「文字」配置・閉じる
+  $('btn-memo-text-place').addEventListener('click', () => {
+    addMemoTextPart($('memo-text-box').value);
+    $('memo-text-overlay').classList.remove('active');
+    setTopMode('draw');
+  });
+  $('btn-memo-text-cancel').addEventListener('click', () => {
+    $('memo-text-overlay').classList.remove('active');
+    setTopMode('draw');
+  });
+
+  // 下部「文字」（図形パーツ用）の開閉・サイズ・配置
+  $('btn-shape-text').addEventListener('click', () => {
+    const bar = $('shape-text-bar');
+    const willOpen = !bar.classList.contains('active');
+    $('size-bar').classList.remove('active');
+    bar.classList.toggle('active', willOpen);
+    $('btn-shape-text').classList.toggle('active', willOpen);
+    if (willOpen) $('shape-text-input').focus();
+  });
+  $('shape-text-size').addEventListener('input', () => {
+    const s = getShapeTextSize();
+    $('shape-text-size-label').textContent = s + 'px';
+    applyStyleToSelectedTextParts({ fontSize: s }, false);
+  });
+  $('shape-text-size').addEventListener('change', () => {
+    applyStyleToSelectedTextParts({ fontSize: getShapeTextSize() }, true);
+  });
+  $('btn-shape-text-place').addEventListener('click', () => {
+    const val = $('shape-text-input').value;
+    if (!val) return;
+    addShapeCharsAsParts(val, getShapeTextSize());
+    $('shape-text-input').value = '';
+  });
+
   // ツールバー・各種UIイベント
   $('color-input').addEventListener('input', () => { $('color-swatch').style.background = getStrokeColor(); drawCursorAndSelection(); });
   $('color-input').addEventListener('change', () => { $('color-swatch').style.background = getStrokeColor(); drawCursorAndSelection(); });
-  $('btn-size').addEventListener('click', () => $('size-bar').classList.toggle('active'));
+  $('btn-size').addEventListener('click', () => {
+    $('shape-text-bar').classList.remove('active');
+    $('btn-shape-text').classList.remove('active');
+    $('size-bar').classList.toggle('active');
+  });
   $('size-range').addEventListener('input', () => {
     const v = getStrokeSize() + 'px';
     $('size-label').textContent = v;
@@ -1738,9 +1940,6 @@
   ['text', 'draw', 'img', 'wiki', 'tm', 'stopmo'].forEach(m => {
     $('top-' + m).addEventListener('click', () => setTopMode(m));
   });
-
-  $('btn-char-place').addEventListener('click', () => { addCharsAsParts($('char-input-box').value); $('char-input-overlay').classList.remove('active'); setTopMode('draw'); });
-  $('btn-char-cancel').addEventListener('click', () => { $('char-input-overlay').classList.remove('active'); setTopMode('draw'); });
 
   $('img-input').addEventListener('change', e => {
     const file = e.target.files && e.target.files[0];
