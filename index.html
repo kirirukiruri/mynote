@@ -25,10 +25,7 @@
     font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
     overflow: hidden;
   }
-  .app {
-    display: flex; flex-direction: column;
-    width: 100%; height: 100%;
-  }
+  .app { display: flex; flex-direction: column; width: 100%; height: 100%; }
 
   /* トップバー */
   .topbar {
@@ -53,21 +50,15 @@
   .view.active { display: block; }
   #view-editor.active { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
 
-  /* ノート一覧 */
+  /* ノート一覧・共通カード */
   .note-card {
     background: var(--paper); border: 1px solid var(--line); border-radius: 9px;
     padding: 11px 12px; margin-bottom: 8px; cursor: pointer;
-    transition: background 0.12s ease;
-    user-select: none;
+    transition: background 0.12s ease; user-select: none;
   }
-  .note-card.selected {
-    background: var(--sel-gray);
-    border-color: #8c8c8c;
-  }
+  .note-card.selected { background: var(--sel-gray); border-color: #8c8c8c; }
   .note-card-title { font-size: 14px; font-weight: 700; }
   .note-card-meta { font-size: 11px; color: var(--muted); margin-top: 3px; }
-
-  /* カレンダー・辞典・記憶 */
   .card {
     background: var(--paper); border: 1px solid var(--line); border-radius: 9px;
     padding: 11px; margin-bottom: 8px;
@@ -80,6 +71,8 @@
     font-size: 12px; background: var(--paper); color: var(--ink);
   }
   .num-input { width: 64px; text-align: center; }
+
+  /* カレンダー */
   .cal-grid {
     display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
     background: var(--paper); border: 1px solid var(--line); border-radius: 9px;
@@ -115,31 +108,28 @@
     background: var(--paper); border: 1px solid var(--line); border-radius: 9px;
     padding: 10px 12px 18px;
   }
-  .title-wrap {
-    border-bottom: 1px solid var(--line); padding-bottom: 6px; margin-bottom: 8px;
-  }
+  .title-wrap { border-bottom: 1px solid var(--line); padding-bottom: 6px; margin-bottom: 8px; }
   #note-title {
     width: 100%; border: none; outline: none; background: transparent;
     font-size: 17px; font-weight: 700; color: var(--ink);
   }
-  .capture-area {
-    position: relative; width: 100%; min-height: 360px;
-    overflow: hidden;
-  }
+  .capture-area { position: relative; width: 100%; min-height: 360px; overflow: hidden; }
+
+  /* 文字入力パネル */
   #char-input-overlay {
     position: absolute; inset: 0; z-index: 8;
-    background: rgba(255,255,255,0.92);
-    display: none; flex-direction: column; gap: 8px;
-    padding: 12px;
+    background: rgba(255, 255, 255, 0.94);
+    display: none; flex-direction: column; gap: 8px; padding: 12px;
   }
   #char-input-overlay.active { display: flex; }
   #char-input-box {
     width: 100%; height: 90px; border: 1px solid var(--accent); border-radius: 7px;
     padding: 8px; font-size: 16px; resize: none;
   }
+
+  /* キャンバスレイヤー */
   #layer-under, #layer-parts, #layer-onion, #layer-ui {
-    position: absolute; inset: 0; width: 100%; height: 100%;
-    pointer-events: none;
+    position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
   }
   #layer-under { z-index: 1; }
   #layer-parts { z-index: 2; }
@@ -147,21 +137,17 @@
   #layer-ui { z-index: 4; }
   #pin-layer { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
 
-  /* 鋲：数字なし・シンプルな丸い鋲 */
+  /* 鋲：6pxのシンプルな丸（数字なし・コマ撮り撮影時は非表示） */
   .pin-marker {
-    position: absolute; width: 16px; height: 16px; margin-left: -8px; margin-top: -8px;
+    position: absolute; width: 6px; height: 6px; margin-left: -3px; margin-top: -3px;
     border-radius: 50%; background: var(--accent);
-    border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.35);
+    border: 1px solid #fff; box-shadow: 0 0 2px rgba(0, 0, 0, 0.55);
     pointer-events: auto; cursor: pointer; touch-action: none;
   }
-  .pin-marker.fixed {
-    background: var(--pin-fixed); border-color: #181818;
-  }
-  .pin-marker.selected {
-    box-shadow: 0 0 0 2.5px #1976d2, 0 1px 4px rgba(0,0,0,0.35);
-  }
+  .pin-marker.fixed { background: var(--pin-fixed); border-color: #181818; }
+  .pin-marker.selected { box-shadow: 0 0 0 2px #1976d2, 0 0 2px rgba(0, 0, 0, 0.55); }
 
-  /* タイムマシン＆コマ撮りバー */
+  /* サブバー（タイムマシン・コマ撮り） */
   .sub-bar {
     display: none; align-items: center; gap: 6px; flex-wrap: wrap;
     padding: 6px 8px; background: #faf9f5; border-top: 1px solid var(--line);
@@ -175,15 +161,12 @@
   .sm-preview.active { display: flex; }
   .sm-preview img { max-width: 130px; max-height: 85px; border: 1px solid var(--line); }
 
-  /* 下部操作エリア */
+  /* 下部操作ドック */
   .bottom-dock {
     background: var(--paper); border-top: 1px solid var(--line);
-    padding: 6px 8px; display: flex; flex-direction: column; gap: 6px;
-    flex-shrink: 0;
+    padding: 6px 8px; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0;
   }
-  .tool-strip {
-    display: flex; align-items: center; gap: 5px; overflow-x: auto;
-  }
+  .tool-strip { display: flex; align-items: center; gap: 5px; overflow-x: auto; }
   .color-picker-wrap {
     position: relative; display: inline-flex; align-items: center; gap: 4px;
     border: 1px solid var(--line); border-radius: 7px; padding: 4px 8px;
@@ -204,7 +187,7 @@
   }
   .size-bar.active { display: flex; }
 
-  /* A・Bボタン + 下にA+B幅のCボタン、右にA+C高さのスライドタップ */
+  /* A・B・Cボタン＋スライドタップ */
   .abc-pad-grid {
     --ab-h: 48px;
     --c-h: 40px;
@@ -214,24 +197,14 @@
     grid-template-rows: var(--ab-h) var(--c-h);
     gap: var(--gap);
   }
-  .btn-a-cell {
-    grid-column: 1; grid-row: 1;
+  .btn-a-cell, .btn-b-cell, .btn-c-cell {
     border: 1.5px solid var(--accent); border-radius: 9px;
     background: var(--paper); color: var(--ink); font-size: 12px; font-weight: 700;
     cursor: pointer; touch-action: none; line-height: 1.15;
   }
-  .btn-b-cell {
-    grid-column: 2; grid-row: 1;
-    border: 1.5px solid var(--accent); border-radius: 9px;
-    background: var(--paper); color: var(--ink); font-size: 12px; font-weight: 700;
-    cursor: pointer; touch-action: none; line-height: 1.15;
-  }
-  .btn-c-cell {
-    grid-column: 1 / 3; grid-row: 2;
-    border: 1.5px solid var(--accent); border-radius: 9px;
-    background: var(--paper); color: var(--ink); font-size: 12px; font-weight: 700;
-    cursor: pointer; touch-action: none; line-height: 1.15;
-  }
+  .btn-a-cell { grid-column: 1; grid-row: 1; }
+  .btn-b-cell { grid-column: 2; grid-row: 1; }
+  .btn-c-cell { grid-column: 1 / 3; grid-row: 2; }
   .pad-slide-cell {
     grid-column: 3; grid-row: 1 / 3;
     height: calc(var(--ab-h) + var(--gap) + var(--c-h));
@@ -239,12 +212,8 @@
     background: #faf9f5; color: var(--ink); font-size: 12px; font-weight: 700;
     cursor: pointer; touch-action: none;
   }
-  .btn-a-cell.active, .btn-b-cell.active, .btn-c-cell.active {
-    background: var(--accent); color: #fff;
-  }
-  .pad-slide-cell.active {
-    background: var(--soft); border-style: solid;
-  }
+  .btn-a-cell.active, .btn-b-cell.active, .btn-c-cell.active { background: var(--accent); color: #fff; }
+  .pad-slide-cell.active { background: var(--soft); border-style: solid; }
 
   /* タブバー */
   .tabbar {
@@ -272,12 +241,10 @@
   </header>
 
   <main class="main">
-    <!-- ノート一覧 -->
     <section id="view-notes" class="view active">
       <div id="notes-list"></div>
     </section>
 
-    <!-- カレンダー -->
     <section id="view-calendar" class="view">
       <div class="row-flex" style="margin-bottom:8px;">
         <button class="btn" id="cal-prev">＜</button>
@@ -292,7 +259,6 @@
       <div id="diary-list"></div>
     </section>
 
-    <!-- 辞典 -->
     <section id="view-wiki" class="view">
       <div class="row-flex" style="margin-bottom:8px;">
         <input type="search" id="wiki-search" class="search-input" style="flex:1;" placeholder="検索">
@@ -301,7 +267,6 @@
       <div id="wiki-list"></div>
     </section>
 
-    <!-- 記憶 -->
     <section id="view-memory" class="view">
       <div class="card">
         <div class="card-title">記憶カセット（メモ単位）</div>
@@ -324,7 +289,6 @@
       </div>
     </section>
 
-    <!-- ノート編集 -->
     <section id="view-editor" class="view">
       <div class="editor-toolbar">
         <button class="tool-chip" id="top-text">文字</button>
@@ -348,12 +312,11 @@
             <canvas id="layer-ui"></canvas>
             <div id="pin-layer"></div>
 
-            <!-- 一文字ずつのパーツを生成する文字入力パネル -->
             <div id="char-input-overlay">
-              <div style="font-size:12px;font-weight:700;">文字を入力すると、一文字ずつ独立したパーツとして配置されます</div>
+              <div style="font-size:12px;font-weight:700;">入力した文字が一文字ずつパーツになります</div>
               <textarea id="char-input-box" placeholder="ここに入力"></textarea>
               <div class="row-flex">
-                <button class="btn active" id="btn-char-place">パーツとして配置</button>
+                <button class="btn active" id="btn-char-place">配置</button>
                 <button class="btn" id="btn-char-cancel">閉じる</button>
               </div>
             </div>
@@ -407,7 +370,7 @@
         </div>
 
         <div class="abc-pad-grid">
-          <button class="btn-a-cell active" id="btn-a">A <span id="a-sub" style="font-size:11px;">つかむ</span></button>
+          <button class="btn-a-cell" id="btn-a">A <span id="a-sub" style="font-size:11px;">つかむ</span></button>
           <button class="btn-b-cell" id="btn-b">B <span id="b-sub" style="font-size:11px;">描く</span></button>
           <button class="btn-c-cell" id="btn-c">C <span id="c-sub" style="font-size:11px;">確定・解除</span></button>
           <button class="pad-slide-cell" id="btn-pad">スライドタップ</button>
@@ -426,16 +389,23 @@
 
 <script>
 (() => {
-  const STORAGE_KEY = 'note_studio_parts_v5';
+  'use strict';
 
-  function todayStr() {
+  // =========================================================================
+  // 1. 状態管理・永続化
+  // =========================================================================
+  const STORAGE_KEY = 'note_studio_parts_v6';
+
+  const todayStr = () => {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  }
+  };
+
+  const makeId = prefix => `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
 
   function createEmptyPage(type = 'note', title = 'メモ 1', date = todayStr()) {
     return {
-      id: (type === 'diary' ? 'd-' : 'p-') + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+      id: makeId(type === 'diary' ? 'd' : 'p'),
       type,
       date,
       title,
@@ -448,67 +418,82 @@
     };
   }
 
-  const defaultData = () => ({
-    pages: [createEmptyPage('note', 'メモ 1')],
-    wiki: [],
-    activePageId: null,
-    selectedNoteIds: [],
-    activeTab: 'notes',
-    calYear: new Date().getFullYear(),
-    calMonth: new Date().getMonth(),
-    selectedDate: todayStr()
-  });
-
-  let state = loadState();
-  if (!Array.isArray(state.pages)) state.pages = [];
-  if (!Array.isArray(state.selectedNoteIds)) state.selectedNoteIds = [];
-  if (!Array.isArray(state.wiki)) state.wiki = [];
+  function createDefaultState() {
+    return {
+      pages: [createEmptyPage('note', 'メモ 1')],
+      wiki: [],
+      activePageId: null,
+      selectedNoteIds: [],
+      activeTab: 'notes',
+      calYear: new Date().getFullYear(),
+      calMonth: new Date().getMonth(),
+      selectedDate: todayStr()
+    };
+  }
 
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return defaultData();
-      return Object.assign(defaultData(), JSON.parse(raw));
+      if (!raw) return createDefaultState();
+      const parsed = Object.assign(createDefaultState(), JSON.parse(raw));
+      if (!Array.isArray(parsed.pages)) parsed.pages = [];
+      if (!Array.isArray(parsed.selectedNoteIds)) parsed.selectedNoteIds = [];
+      if (!Array.isArray(parsed.wiki)) parsed.wiki = [];
+      return parsed;
     } catch {
-      return defaultData();
+      return createDefaultState();
+    }
+  }
+
+  const state = loadState();
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      console.warn('保存エラー:', e);
     }
   }
 
   function getCurrentPage() {
-    if (!Array.isArray(state.pages) || state.pages.length === 0) return null;
+    if (state.pages.length === 0) return null;
     return state.pages.find(p => p.id === state.activePageId) || state.pages[0];
   }
 
-  const views = {
-    notes: document.getElementById('view-notes'),
-    calendar: document.getElementById('view-calendar'),
-    wiki: document.getElementById('view-wiki'),
-    memory: document.getElementById('view-memory'),
-    editor: document.getElementById('view-editor')
-  };
-  const topbarTitle = document.getElementById('topbar-title');
-  const btnBack = document.getElementById('btn-back');
-  const btnNew = document.getElementById('btn-new');
-  const btnDelete = document.getElementById('btn-delete');
+  // =========================================================================
+  // 2. DOM・キャンバス・編集ステート
+  // =========================================================================
+  const $ = id => document.getElementById(id);
 
-  const captureArea = document.getElementById('capture-area');
-  const noteTitle = document.getElementById('note-title');
-  const pinLayer = document.getElementById('pin-layer');
-  const layerUnder = document.getElementById('layer-under');
-  const layerParts = document.getElementById('layer-parts');
-  const layerOnion = document.getElementById('layer-onion');
-  const layerUi = document.getElementById('layer-ui');
+  const views = {
+    notes: $('view-notes'),
+    calendar: $('view-calendar'),
+    wiki: $('view-wiki'),
+    memory: $('view-memory'),
+    editor: $('view-editor')
+  };
+
+  const captureArea = $('capture-area');
+  const noteTitle = $('note-title');
+  const pinLayer = $('pin-layer');
+  const layerUnder = $('layer-under');
+  const layerParts = $('layer-parts');
+  const layerOnion = $('layer-onion');
+  const layerUi = $('layer-ui');
+
   const ctxUnder = layerUnder.getContext('2d', { willReadFrequently: true });
   const ctxParts = layerParts.getContext('2d');
   const ctxOnion = layerOnion.getContext('2d');
   const ctxUi = layerUi.getContext('2d');
 
-  // topMode: 'text' | 'draw' | 'img' | 'wiki' | 'tm' | 'stopmo'
-  let topMode = 'draw';
-  // toolMode: 'draw' | 'shape' | 'pin'
-  let toolMode = 'draw';
-  let fillActive = false;
+  // ピクセル単位の当たり判定用オフスクリーンキャンバス（1x1px）
+  const hitCanvas = document.createElement('canvas');
+  hitCanvas.width = 1;
+  hitCanvas.height = 1;
+  const hitCtx = hitCanvas.getContext('2d', { willReadFrequently: true });
 
+  let toolMode = 'draw'; // 'draw' | 'shape' | 'pin'
+  let fillActive = false;
   let cursor = { x: 160, y: 160 };
   let selectedPartIds = [];
   let selectedPinId = null;
@@ -516,6 +501,9 @@
   let shapeVerts = [];
   let isBDrawingStroke = false;
 
+  // =========================================================================
+  // 3. ユーティリティ・画像キャッシュ
+  // =========================================================================
   const imageCache = new Map();
 
   function esc(str) {
@@ -531,9 +519,7 @@
       return im.complete ? im : null;
     }
     const im = new Image();
-    im.onload = () => {
-      if (onLoad) onLoad();
-    };
+    im.onload = () => { if (onLoad) onLoad(); };
     im.src = src;
     imageCache.set(src, im);
     return null;
@@ -549,29 +535,34 @@
     im.src = dataUrl;
   }
 
+  function getStrokeColor() {
+    return $('color-input').value || '#181818';
+  }
+
+  function getStrokeSize() {
+    return Math.max(1, Number($('size-range').value) || 2);
+  }
+
+  // =========================================================================
+  // 4. パーツ幾何計算・ピクセル当たり判定・描画
+  // =========================================================================
   function getPartLocalPoints(part) {
-    if (part.kind === 'stroke' || part.kind === 'shape') {
-      return part.points || [];
-    }
+    if (part.kind === 'stroke' || part.kind === 'shape') return part.points || [];
     if (part.kind === 'char') {
       const s = part.fontSize || 24;
-      const hw = s * 0.55;
-      const hh = s * 0.6;
       return [
-        { x: -hw, y: -hh },
-        { x: hw, y: -hh },
-        { x: hw, y: hh },
-        { x: -hw, y: hh }
+        { x: -s * 0.55, y: -s * 0.6 },
+        { x: s * 0.55, y: -s * 0.6 },
+        { x: s * 0.55, y: s * 0.6 },
+        { x: -s * 0.55, y: s * 0.6 }
       ];
     }
     if (part.kind === 'image') {
       const hw = (part.w || 140) / 2;
       const hh = (part.h || 105) / 2;
       return [
-        { x: -hw, y: -hh },
-        { x: hw, y: -hh },
-        { x: hw, y: hh },
-        { x: -hw, y: hh }
+        { x: -hw, y: -hh }, { x: hw, y: -hh },
+        { x: hw, y: hh }, { x: -hw, y: hh }
       ];
     }
     return [{ x: 0, y: 0 }];
@@ -601,7 +592,6 @@
 
   function getPartWorldBounds(part) {
     const pts = getPartLocalPoints(part).map(pt => localToWorld(part, pt.x, pt.y));
-    if (pts.length === 0) return { minX: part.x - 10, minY: part.y - 10, maxX: part.x + 10, maxY: part.y + 10 };
     const pad = (part.size || 2) / 2 + 6;
     let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
     pts.forEach(p => {
@@ -617,54 +607,11 @@
     const vx = bx - ax;
     const vy = by - ay;
     const lenSq = vx * vx + vy * vy;
-    let t = lenSq > 0 ? ((px - ax) * vx + (py - ay) * vy) / lenSq : 0;
-    t = Math.max(0, Math.min(1, t));
-    const cx = ax + t * vx;
-    const cy = ay + t * vy;
-    return Math.hypot(px - cx, py - cy);
+    const t = lenSq > 0 ? Math.max(0, Math.min(1, ((px - ax) * vx + (py - ay) * vy) / lenSq)) : 0;
+    return Math.hypot(px - (ax + t * vx), py - (ay + t * vy));
   }
 
-  function isPointNearPart(part, wx, wy, extraTol = 12) {
-    const lp = worldToLocal(part, wx, wy);
-    if (part.kind === 'stroke' || part.kind === 'shape') {
-      const pts = part.points || [];
-      const tol = Math.max(extraTol, (part.size || 2) / 2 + 8);
-      if (pts.length === 1) {
-        return Math.hypot(lp.x - pts[0].x, lp.y - pts[0].y) <= tol;
-      }
-      for (let i = 0; i < pts.length - 1; i++) {
-        if (distToSegment(lp.x, lp.y, pts[i].x, pts[i].y, pts[i + 1].x, pts[i + 1].y) <= tol) {
-          return true;
-        }
-      }
-      if (part.kind === 'shape' && pts.length >= 3) {
-        if (distToSegment(lp.x, lp.y, pts[pts.length - 1].x, pts[pts.length - 1].y, pts[0].x, pts[0].y) <= tol) {
-          return true;
-        }
-        let inside = false;
-        for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
-          const xi = pts[i].x, yi = pts[i].y;
-          const xj = pts[j].x, yj = pts[j].y;
-          const intersect = ((yi > lp.y) !== (yj > lp.y)) &&
-            (lp.x < (xj - xi) * (lp.y - yi) / ((yj - yi) || 1e-6) + xi);
-          if (intersect) inside = !inside;
-        }
-        if (inside) return true;
-      }
-      return false;
-    }
-    if (part.kind === 'char') {
-      const s = part.fontSize || 24;
-      return Math.abs(lp.x) <= s * 0.65 && Math.abs(lp.y) <= s * 0.7;
-    }
-    if (part.kind === 'image') {
-      const hw = (part.w || 140) / 2 + 6;
-      const hh = (part.h || 105) / 2 + 6;
-      return Math.abs(lp.x) <= hw && Math.abs(lp.y) <= hh;
-    }
-    return false;
-  }
-
+  // パーツの描画（メインキャンバス・ピクセル判定共通）
   function drawSinglePartToCtx(ctx, part) {
     ctx.save();
     ctx.translate(part.x, part.y);
@@ -672,14 +619,15 @@
 
     if (part.kind === 'stroke') {
       const pts = part.points || [];
+      const size = Math.max(1, part.size || 2);
       ctx.strokeStyle = part.color || '#181818';
       ctx.fillStyle = part.color || '#181818';
-      ctx.lineWidth = Math.max(1, part.size || 2);
+      ctx.lineWidth = size;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       if (pts.length === 1) {
         ctx.beginPath();
-        ctx.arc(pts[0].x, pts[0].y, Math.max(1, (part.size || 2) / 2), 0, Math.PI * 2);
+        ctx.arc(pts[0].x, pts[0].y, Math.max(1, size / 2), 0, Math.PI * 2);
         ctx.fill();
       } else if (pts.length >= 2) {
         ctx.beginPath();
@@ -724,6 +672,48 @@
     ctx.restore();
   }
 
+  // ピクセル単位の厳密な当たり判定（鋲を打つとき用）
+  function isPixelHitPart(part, wx, wy) {
+    try {
+      hitCtx.clearRect(0, 0, 1, 1);
+      hitCtx.save();
+      hitCtx.translate(-wx + 0.5, -wy + 0.5);
+      drawSinglePartToCtx(hitCtx, part);
+      hitCtx.restore();
+      return hitCtx.getImageData(0, 0, 1, 1).data[3] > 0;
+    } catch {
+      return isPointNearPart(part, wx, wy, 6);
+    }
+  }
+
+  // カーソル選択用の当たり判定（ピクセル判定＋細い線の掴みやすさ補助）
+  function isPointNearPart(part, wx, wy, extraTol = 12) {
+    if (isPixelHitPart(part, wx, wy)) return true;
+    const lp = worldToLocal(part, wx, wy);
+    if (part.kind === 'stroke' || part.kind === 'shape') {
+      const pts = part.points || [];
+      const tol = Math.max(extraTol, (part.size || 2) / 2 + 6);
+      if (pts.length === 1) return Math.hypot(lp.x - pts[0].x, lp.y - pts[0].y) <= tol;
+      for (let i = 0; i < pts.length - 1; i++) {
+        if (distToSegment(lp.x, lp.y, pts[i].x, pts[i].y, pts[i + 1].x, pts[i + 1].y) <= tol) return true;
+      }
+      if (part.kind === 'shape' && pts.length >= 3) {
+        if (distToSegment(lp.x, lp.y, pts[pts.length - 1].x, pts[pts.length - 1].y, pts[0].x, pts[0].y) <= tol) {
+          return true;
+        }
+      }
+      return false;
+    }
+    if (part.kind === 'char') {
+      const s = part.fontSize || 24;
+      return Math.abs(lp.x) <= s * 0.6 && Math.abs(lp.y) <= s * 0.65;
+    }
+    if (part.kind === 'image') {
+      return Math.abs(lp.x) <= (part.w || 140) / 2 + 4 && Math.abs(lp.y) <= (part.h || 105) / 2 + 4;
+    }
+    return false;
+  }
+
   function renderPartsLayer() {
     if (!ctxParts || layerParts.width === 0) return;
     const page = getCurrentPage();
@@ -734,32 +724,12 @@
     drawCursorAndSelection();
   }
 
-  function resizeCanvases() {
-    const rect = captureArea.getBoundingClientRect();
-    const w = Math.max(280, Math.floor(rect.width));
-    const h = Math.max(340, Math.floor(rect.height));
-    if (layerParts.width === w && layerParts.height === h) {
-      renderPartsLayer();
-      return;
-    }
-    const uSnap = layerUnder.width > 0 ? layerUnder.toDataURL() : '';
-    const nSnap = layerOnion.width > 0 ? layerOnion.toDataURL() : '';
-
-    [layerUnder, layerParts, layerOnion, layerUi].forEach(c => {
-      c.width = w;
-      c.height = h;
-    });
-
-    if (uSnap) loadImageToCtx(uSnap, ctxUnder, w, h);
-    if (nSnap) loadImageToCtx(nSnap, ctxOnion, w, h);
-    renderPartsLayer();
-  }
-
   function drawCursorAndSelection() {
     if (!ctxUi || layerUi.width === 0) return;
     const page = getCurrentPage();
     ctxUi.clearRect(0, 0, layerUi.width, layerUi.height);
 
+    // 選択枠
     if (page && selectedPartIds.length > 0) {
       ctxUi.save();
       ctxUi.strokeStyle = '#1976d2';
@@ -774,13 +744,13 @@
       ctxUi.restore();
     }
 
+    // 図形作成中のプレビュー
     if (toolMode === 'shape' && shapeVerts.length > 0) {
-      const color = document.getElementById('color-input').value;
-      const size = Math.max(1, Number(document.getElementById('size-range').value) || 2);
+      const color = getStrokeColor();
       ctxUi.save();
       ctxUi.strokeStyle = color;
       ctxUi.fillStyle = color;
-      ctxUi.lineWidth = size;
+      ctxUi.lineWidth = getStrokeSize();
       ctxUi.beginPath();
       ctxUi.moveTo(shapeVerts[0].x, shapeVerts[0].y);
       for (let i = 1; i < shapeVerts.length; i++) ctxUi.lineTo(shapeVerts[i].x, shapeVerts[i].y);
@@ -794,30 +764,44 @@
       ctxUi.restore();
     }
 
+    // カーソル
     ctxUi.save();
     ctxUi.beginPath();
     ctxUi.arc(cursor.x, cursor.y, 7, 0, Math.PI * 2);
     ctxUi.strokeStyle = '#181818';
     ctxUi.lineWidth = 2;
     ctxUi.stroke();
-
     ctxUi.beginPath();
     ctxUi.arc(cursor.x, cursor.y, 2, 0, Math.PI * 2);
     ctxUi.fillStyle = '#181818';
     ctxUi.fill();
     ctxUi.restore();
   }
+
+  function resizeCanvases() {
+    const rect = captureArea.getBoundingClientRect();
+    const w = Math.max(280, Math.floor(rect.width));
+    const h = Math.max(340, Math.floor(rect.height));
+    if (layerParts.width === w && layerParts.height === h) {
+      renderPartsLayer();
+      return;
+    }
+    const uSnap = layerUnder.width > 0 ? layerUnder.toDataURL() : '';
+    const nSnap = layerOnion.width > 0 ? layerOnion.toDataURL() : '';
+    [layerUnder, layerParts, layerOnion, layerUi].forEach(c => {
+      c.width = w;
+      c.height = h;
+    });
+    if (uSnap) loadImageToCtx(uSnap, ctxUnder, w, h);
+    if (nSnap) loadImageToCtx(nSnap, ctxOnion, w, h);
+    renderPartsLayer();
+  }
   // === PART1_END ===
  // === PART2_START ===
 
-  function saveState() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (e) {
-      console.warn('保存エラー:', e);
-    }
-  }
-
+  // =========================================================================
+  // 5. タイムマシン（スナップショット・もどる／すすむ）
+  // =========================================================================
   function snapshotPageToTM(page) {
     if (!page) return;
     if (!Array.isArray(page.timeMachine)) page.timeMachine = [];
@@ -856,199 +840,35 @@
   function syncTmUi() {
     const page = getCurrentPage();
     const list = (page && page.timeMachine) || [];
-    const slider = document.getElementById('tm-slider');
-    const status = document.getElementById('tm-status');
+    const slider = $('tm-slider');
     const idx = page && typeof page.tmIndex === 'number' && page.tmIndex >= 0
       ? Math.min(page.tmIndex, Math.max(0, list.length - 1))
       : Math.max(0, list.length - 1);
     slider.max = Math.max(0, list.length - 1);
     slider.value = list.length > 0 ? idx : 0;
-    status.textContent = list.length > 0 ? `${idx + 1}/${list.length}` : '0/0';
+    $('tm-status').textContent = list.length > 0 ? `${idx + 1}/${list.length}` : '0/0';
   }
 
-  function undoStep() {
+  function stepTimeMachine(delta) {
     const page = getCurrentPage();
     if (!page || !Array.isArray(page.timeMachine) || page.timeMachine.length <= 1) return;
     const cur = typeof page.tmIndex === 'number' && page.tmIndex >= 0 ? page.tmIndex : page.timeMachine.length - 1;
-    if (cur <= 0) return;
-    page.tmIndex = cur - 1;
-    applySnapshot(page, page.timeMachine[page.tmIndex]);
+    const next = cur + delta;
+    if (next < 0 || next >= page.timeMachine.length) return;
+    page.tmIndex = next;
+    applySnapshot(page, page.timeMachine[next]);
     syncTmUi();
   }
 
-  function redoStep() {
-    const page = getCurrentPage();
-    if (!page || !Array.isArray(page.timeMachine) || page.timeMachine.length <= 1) return;
-    const cur = typeof page.tmIndex === 'number' && page.tmIndex >= 0 ? page.tmIndex : page.timeMachine.length - 1;
-    if (cur >= page.timeMachine.length - 1) return;
-    page.tmIndex = cur + 1;
-    applySnapshot(page, page.timeMachine[page.tmIndex]);
-    syncTmUi();
+  // =========================================================================
+  // 6. 鋲（ピン）・選択・回転＆移動ロジック
+  // =========================================================================
+  function getPinsAttachedToPart(page, part) {
+    if (!page || !part) return [];
+    return (page.pins || []).filter(pin =>
+      Array.isArray(pin.targetPartIds) && pin.targetPartIds.includes(part.id)
+    );
   }
-
-  function updateABCLabels() {
-    const aSub = document.getElementById('a-sub');
-    const bSub = document.getElementById('b-sub');
-    const cSub = document.getElementById('c-sub');
-    document.getElementById('btn-shape').classList.toggle('active', toolMode === 'shape');
-    document.getElementById('btn-pin').classList.toggle('active', toolMode === 'pin');
-    document.getElementById('btn-fill').classList.toggle('active', fillActive);
-
-    aSub.textContent = selectedPartIds.length > 1 ? 'まとめて移動' : 'つかむ・回す';
-
-    if (toolMode === 'shape') {
-      bSub.textContent = '頂点描く';
-    } else if (toolMode === 'pin') {
-      bSub.textContent = '鋲を打つ';
-    } else {
-      bSub.textContent = '描く';
-    }
-
-    if (toolMode === 'shape' && shapeVerts.length >= 3) {
-      cSub.textContent = '図形確定';
-    } else if (selectedPartIds.length > 0 || selectedPinId) {
-      cSub.textContent = '選択解除';
-    } else {
-      cSub.textContent = '確定・解除';
-    }
-    drawCursorAndSelection();
-  }
-
-  function finalizeShapePart(page, color, size) {
-    if (shapeVerts.length < 3) return;
-    let cx = 0, cy = 0;
-    shapeVerts.forEach(v => { cx += v.x; cy += v.y; });
-    cx /= shapeVerts.length;
-    cy /= shapeVerts.length;
-    const localPts = shapeVerts.map(v => ({ x: v.x - cx, y: v.y - cy }));
-    if (!Array.isArray(page.parts)) page.parts = [];
-    const newPart = {
-      id: 'part-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
-      kind: 'shape',
-      x: cx,
-      y: cy,
-      angle: 0,
-      color,
-      size: Math.max(1, size),
-      points: localPts
-    };
-    page.parts.push(newPart);
-    selectedPartIds = [newPart.id];
-    shapeVerts = [];
-    renderPartsLayer();
-    updateABCLabels();
-    snapshotPageToTM(page);
-  }
-
-  function triggerCAction() {
-    const page = getCurrentPage();
-    if (!page) return;
-    const color = document.getElementById('color-input').value;
-    const size = Math.max(1, Number(document.getElementById('size-range').value) || 2);
-
-    if (toolMode === 'shape' && shapeVerts.length >= 3) {
-      finalizeShapePart(page, color, size);
-      return;
-    }
-
-    selectedPartIds = [];
-    selectedPinId = null;
-    shapeVerts = [];
-    renderPins(page);
-    renderPartsLayer();
-    updateABCLabels();
-  }
-
-  const charOverlay = document.getElementById('char-input-overlay');
-  const charBox = document.getElementById('char-input-box');
-
-  function setTopMode(nextMode) {
-    topMode = nextMode;
-    document.querySelectorAll('.editor-toolbar .tool-chip').forEach(el => el.classList.remove('active'));
-    const idMap = {
-      text: 'top-text',
-      draw: 'top-draw',
-      img: 'top-img',
-      wiki: 'top-wiki',
-      tm: 'top-tm',
-      stopmo: 'top-stopmo'
-    };
-    const activeChip = document.getElementById(idMap[nextMode]);
-    if (activeChip) activeChip.classList.add('active');
-
-    document.getElementById('tm-bar').classList.toggle('active', nextMode === 'tm');
-    document.getElementById('stopmo-bar').classList.toggle('active', nextMode === 'stopmo');
-    charOverlay.classList.toggle('active', nextMode === 'text');
-
-    if (nextMode === 'text') {
-      charBox.value = '';
-      charBox.focus();
-    } else if (nextMode === 'img') {
-      document.getElementById('img-input').click();
-    } else if (nextMode === 'wiki') {
-      insertWikiTermAsParts();
-    } else if (nextMode === 'tm') {
-      syncTmUi();
-    } else if (nextMode === 'stopmo') {
-      updateOnionSkin();
-      updateStopmoCount();
-    }
-  }
-
-  function addCharsAsParts(text) {
-    const page = getCurrentPage();
-    if (!page || !text) return;
-    if (!Array.isArray(page.parts)) page.parts = [];
-    const color = document.getElementById('color-input').value;
-    const fontSize = Math.max(18, (Number(document.getElementById('size-range').value) || 2) * 8 + 14);
-    const stepX = fontSize * 1.05;
-    const lineH = fontSize * 1.25;
-
-    let row = 0;
-    let col = 0;
-    const createdIds = [];
-    Array.from(text).forEach(ch => {
-      if (ch === '\n') {
-        row++;
-        col = 0;
-        return;
-      }
-      if (ch === ' ' || ch === ' ') {
-        col++;
-        return;
-      }
-      const part = {
-        id: 'part-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-        kind: 'char',
-        char: ch,
-        x: cursor.x + col * stepX,
-        y: cursor.y + row * lineH,
-        angle: 0,
-        color,
-        fontSize
-      };
-      page.parts.push(part);
-      createdIds.push(part.id);
-      col++;
-    });
-
-    if (createdIds.length > 0) {
-      selectedPartIds = createdIds;
-      renderPartsLayer();
-      updateABCLabels();
-      snapshotPageToTM(page);
-    }
-  }
-
-  document.getElementById('btn-char-place').addEventListener('click', () => {
-    addCharsAsParts(charBox.value);
-    charOverlay.classList.remove('active');
-    setTopMode('draw');
-  });
-  document.getElementById('btn-char-cancel').addEventListener('click', () => {
-    charOverlay.classList.remove('active');
-    setTopMode('draw');
-  });
 
   function renderPins(page) {
     pinLayer.innerHTML = '';
@@ -1060,7 +880,6 @@
       if (pin.id === selectedPinId) el.classList.add('selected');
       el.style.left = pin.x + 'px';
       el.style.top = pin.y + 'px';
-
       el.addEventListener('click', ev => {
         ev.stopPropagation();
         selectedPinId = pin.id;
@@ -1069,140 +888,49 @@
         updateABCLabels();
         saveState();
       });
-
       pinLayer.appendChild(el);
     });
   }
 
-  function renderEditorFromPage(page, recordInitial = false) {
-    if (!page) return;
-    noteTitle.value = page.title || '';
-    resizeCanvases();
-    ctxUnder.clearRect(0, 0, layerUnder.width, layerUnder.height);
-    if (page.underData) loadImageToCtx(page.underData, ctxUnder, layerUnder.width, layerUnder.height);
-    renderPartsLayer();
-    renderPins(page);
-    updateOnionSkin();
-    updateStopmoCount();
-    syncTmUi();
-    updateABCLabels();
-    if (recordInitial && (!page.timeMachine || page.timeMachine.length === 0)) {
-      snapshotPageToTM(page);
-    }
-  }
-
-  function renderNotesList() {
-    const listEl = document.getElementById('notes-list');
-    const notes = state.pages.filter(p => p.type !== 'diary');
-    if (notes.length === 0) {
-      listEl.innerHTML = '<div class="card"><div class="card-sub">メモはありません</div></div>';
-      return;
-    }
-    listEl.innerHTML = notes.map(p => {
-      const isSel = state.selectedNoteIds.includes(p.id);
-      const partCount = (p.parts || []).length;
-      return `
-        <div class="note-card ${isSel ? 'selected' : ''}" data-id="${esc(p.id)}">
-          <div class="note-card-title">${esc(p.title || '無題')}</div>
-          <div class="note-card-meta">パーツ: ${partCount} / ${esc(p.date || '')}</div>
-        </div>
-      `;
-    }).join('');
-
-    listEl.querySelectorAll('.note-card').forEach(card => {
-      let clickTimer = null;
-      card.addEventListener('click', () => {
-        const id = card.dataset.id;
-        if (clickTimer) {
-          clearTimeout(clickTimer);
-          clickTimer = null;
-          openEditor(id);
-          return;
-        }
-        clickTimer = setTimeout(() => {
-          clickTimer = null;
-          const idx = state.selectedNoteIds.indexOf(id);
-          if (idx >= 0) {
-            state.selectedNoteIds.splice(idx, 1);
-          } else {
-            state.selectedNoteIds.push(id);
-          }
-          state.activePageId = id;
-          saveState();
-          renderNotesList();
-        }, 200);
-      });
-    });
-  }
-
-  function deleteSelectedNotesFromList() {
-    const notes = state.pages.filter(p => p.type !== 'diary');
-    const targets = state.selectedNoteIds.length > 0
-      ? state.selectedNoteIds.filter(id => notes.some(n => n.id === id))
-      : (state.activePageId && notes.some(n => n.id === state.activePageId) ? [state.activePageId] : []);
-    if (targets.length === 0) return;
-
-    state.pages = state.pages.filter(p => !targets.includes(p.id));
-    state.selectedNoteIds = state.selectedNoteIds.filter(id => !targets.includes(id));
-    if (!state.pages.some(p => p.id === state.activePageId)) {
-      state.activePageId = state.pages.length > 0 ? state.pages[0].id : null;
-    }
-    saveState();
-    renderNotesList();
-    renderMemoryMemoSelect();
-  }
-
-  function openEditor(pageId) {
-    if (pageId) state.activePageId = pageId;
+  function updateABCLabels() {
     const page = getCurrentPage();
-    if (!page) return;
-    state.activeTab = 'editor';
-    switchView('editor');
-    renderEditorFromPage(page, true);
-    saveState();
+    $('btn-shape').classList.toggle('active', toolMode === 'shape');
+    $('btn-pin').classList.toggle('active', toolMode === 'pin');
+    $('btn-fill').classList.toggle('active', fillActive);
+
+    // Aボタンのラベルを現在の状態に合わせて切り替え
+    let aLabel = 'つかむ';
+    if (selectedPartIds.length > 1) {
+      aLabel = 'まとめて移動';
+    } else if (selectedPartIds.length === 1 && page) {
+      const part = (page.parts || []).find(p => p.id === selectedPartIds[0]);
+      aLabel = (part && getPinsAttachedToPart(page, part).length > 0) ? '回す' : '移動';
+    }
+    $('a-sub').textContent = aLabel;
+
+    $('b-sub').textContent = toolMode === 'shape'
+      ? '頂点描く'
+      : (toolMode === 'pin' ? '鋲を打つ' : '描く');
+
+    $('c-sub').textContent = (toolMode === 'shape' && shapeVerts.length >= 3)
+      ? '図形確定'
+      : ((selectedPartIds.length > 0 || selectedPinId) ? '選択解除' : '確定・解除');
+
+    drawCursorAndSelection();
   }
 
-  function switchView(tabName) {
-    state.activeTab = tabName;
-    Object.keys(views).forEach(k => {
-      views[k].classList.toggle('active', k === tabName);
-    });
-    document.querySelectorAll('.tab-btn').forEach(b => {
-      b.classList.toggle('active', b.dataset.tab === tabName);
-    });
-
-    const isEditor = tabName === 'editor';
-    btnBack.style.display = isEditor ? 'inline-block' : 'none';
-    btnNew.style.display = isEditor ? 'none' : 'inline-block';
-    btnDelete.style.display = isEditor ? 'none' : 'inline-block';
-
-    const titleMap = {
-      notes: 'ノート',
-      calendar: 'カレンダー',
-      wiki: '辞典',
-      memory: '記憶',
-      editor: 'ノート編集'
+  function moveCursorBy(dx, dy) {
+    cursor = {
+      x: Math.max(0, Math.min(layerUi.width - 1, cursor.x + dx)),
+      y: Math.max(0, Math.min(layerUi.height - 1, cursor.y + dy))
     };
-    topbarTitle.textContent = titleMap[tabName] || 'ノート';
-
-    if (tabName === 'notes') renderNotesList();
-    if (tabName === 'calendar') renderCalendar();
-    if (tabName === 'wiki') renderWikiList();
-    if (tabName === 'memory') renderMemoryMemoSelect();
-    if (tabName === 'editor') {
-      requestAnimationFrame(() => {
-        resizeCanvases();
-        renderEditorFromPage(getCurrentPage(), true);
-      });
-    }
-    saveState();
   }
 
   function hitTestPartAtCursor() {
     const page = getCurrentPage();
     if (!page) return null;
     for (let i = (page.parts || []).length - 1; i >= 0; i--) {
-      if (isPointNearPart(page.parts[i], cursor.x, cursor.y, 14)) {
+      if (isPointNearPart(page.parts[i], cursor.x, cursor.y, 12)) {
         return page.parts[i];
       }
     }
@@ -1212,16 +940,17 @@
   function hitTestPinAtCursor() {
     const page = getCurrentPage();
     if (!page) return null;
-    return (page.pins || []).find(pin => Math.hypot(pin.x - cursor.x, pin.y - cursor.y) <= 16) || null;
+    return (page.pins || []).find(pin => Math.hypot(pin.x - cursor.x, pin.y - cursor.y) <= 12) || null;
   }
 
+  // 案2：Aタップで選択を追加／解除（Cボタンで一括解除）
   function selectAtCursor() {
     const page = getCurrentPage();
     if (!page) return;
 
     const pin = hitTestPinAtCursor();
     if (pin) {
-      selectedPinId = pin.id;
+      selectedPinId = (selectedPinId === pin.id) ? null : pin.id;
       renderPins(page);
       updateABCLabels();
       return;
@@ -1245,28 +974,6 @@
     updateABCLabels();
   }
 
-  // この鋲が打たれているパーツ一覧を取得（打たれた瞬間に記録されたもの＋近接判定）
-  function getPartsAffectedByPin(page, pin) {
-    if (!pin) return [];
-    const parts = page.parts || [];
-    if (Array.isArray(pin.targetPartIds) && pin.targetPartIds.length > 0) {
-      const matched = parts.filter(p => pin.targetPartIds.includes(p.id));
-      if (matched.length > 0) return matched;
-    }
-    return parts.filter(p => isPointNearPart(p, pin.x, pin.y, 14));
-  }
-
-  // 指定パーツに打たれている鋲（そのパーツだけが鋲の影響を受ける）
-  function getPinsAttachedToPart(page, part) {
-    if (!part) return [];
-    return (page.pins || []).filter(pin => {
-      if (Array.isArray(pin.targetPartIds) && pin.targetPartIds.length > 0) {
-        return pin.targetPartIds.includes(part.id);
-      }
-      return isPointNearPart(part, pin.x, pin.y, 14);
-    });
-  }
-
   function rotatePartAroundPoint(part, pivotX, pivotY, deg) {
     const rad = (deg * Math.PI) / 180;
     const cos = Math.cos(rad);
@@ -1278,18 +985,12 @@
     part.angle = ((part.angle || 0) + deg) % 360;
   }
 
-  function moveCursorBy(dx, dy) {
-    cursor = {
-      x: Math.max(0, Math.min(layerUi.width - 1, cursor.x + dx)),
-      y: Math.max(0, Math.min(layerUi.height - 1, cursor.y + dy))
-    };
-  }
-
   function applyGrabMoveOrRotate(dx, dy) {
     const page = getCurrentPage();
     if (!page) return;
 
-    // つまむ時もカーソル自体が一緒に移動する
+    const prevX = cursor.x;
+    const prevY = cursor.y;
     moveCursorBy(dx, dy);
 
     let targetIds = selectedPartIds.slice();
@@ -1304,27 +1005,37 @@
     if (targetIds.length > 0) {
       const targets = (page.parts || []).filter(p => targetIds.includes(p.id));
 
-      // 単一パーツが選択されていて、そのパーツに鋲が打たれている場合 → 鋲を中心に回転
+      // 単一パーツ選択＋そのパーツに鋲あり → 鋲を中心にカーソル連動で回転
       if (targets.length === 1) {
         const part = targets[0];
         const attachedPins = getPinsAttachedToPart(page, part);
         if (attachedPins.length > 0) {
           const pivotPin = attachedPins[attachedPins.length - 1];
-          const deg = (dx + dy) * 1.2;
+          const distBefore = Math.hypot(prevX - pivotPin.x, prevY - pivotPin.y);
+          const distAfter = Math.hypot(cursor.x - pivotPin.x, cursor.y - pivotPin.y);
+          let deg = 0;
+          if (distBefore > 8 && distAfter > 8) {
+            const a1 = Math.atan2(prevY - pivotPin.y, prevX - pivotPin.x);
+            const a2 = Math.atan2(cursor.y - pivotPin.y, cursor.x - pivotPin.x);
+            let diff = a2 - a1;
+            if (diff > Math.PI) diff -= Math.PI * 2;
+            if (diff < -Math.PI) diff += Math.PI * 2;
+            deg = diff * (180 / Math.PI);
+          } else {
+            deg = (dx + dy) * 0.9;
+          }
           rotatePartAroundPoint(part, pivotPin.x, pivotPin.y, deg);
           renderPartsLayer();
           return;
         }
       }
 
-      // 複数パーツ選択時（胴体＋足など）、または鋲のない単一パーツ → 選択パーツとそれに打たれた鋲を一緒に平行移動
+      // 複数パーツ選択（足＋胴体など）、または鋲のない単一パーツ → パーツと打たれた鋲を一緒に平行移動
       const movingPinMap = new Map();
       targets.forEach(part => {
         part.x += dx;
         part.y += dy;
-        getPinsAttachedToPart(page, part).forEach(pin => {
-          movingPinMap.set(pin.id, pin);
-        });
+        getPinsAttachedToPart(page, part).forEach(pin => movingPinMap.set(pin.id, pin));
       });
       movingPinMap.forEach(pin => {
         pin.x += dx;
@@ -1345,7 +1056,6 @@
         renderPins(page);
       }
     }
-
     drawCursorAndSelection();
   }
 
@@ -1375,6 +1085,32 @@
       updateABCLabels();
       snapshotPageToTM(page);
     }
+  }
+
+  // =========================================================================
+  // 7. 描画・図形・文字・ぬり・ボタン＆パッド操作
+  // =========================================================================
+  function finalizeShapePart(page) {
+    if (shapeVerts.length < 3) return;
+    let cx = 0, cy = 0;
+    shapeVerts.forEach(v => { cx += v.x; cy += v.y; });
+    cx /= shapeVerts.length;
+    cy /= shapeVerts.length;
+    if (!Array.isArray(page.parts)) page.parts = [];
+    page.parts.push({
+      id: makeId('part'),
+      kind: 'shape',
+      x: cx,
+      y: cy,
+      angle: 0,
+      color: getStrokeColor(),
+      size: getStrokeSize(),
+      points: shapeVerts.map(v => ({ x: v.x - cx, y: v.y - cy }))
+    });
+    shapeVerts = [];
+    renderPartsLayer();
+    updateABCLabels();
+    snapshotPageToTM(page);
   }
 
   function floodFill(ctx, startX, startY, hexColor) {
@@ -1409,10 +1145,7 @@
         Math.abs(d[i + 2] - tb) <= 18 &&
         Math.abs(d[i + 3] - ta) <= 18
       ) {
-        d[i] = fr;
-        d[i + 1] = fg;
-        d[i + 2] = fb;
-        d[i + 3] = 255;
+        d[i] = fr; d[i + 1] = fg; d[i + 2] = fb; d[i + 3] = 255;
         stack.push(x + 1, y, x - 1, y, x, y + 1, x, y - 1);
       }
     }
@@ -1422,8 +1155,8 @@
   function triggerBAction() {
     const page = getCurrentPage();
     if (!page) return;
-    const size = Math.max(1, Number(document.getElementById('size-range').value) || 2);
-    const color = document.getElementById('color-input').value;
+    const color = getStrokeColor();
+    const size = getStrokeSize();
 
     if (fillActive) {
       if (selectedPartIds.length === 1) {
@@ -1445,12 +1178,9 @@
     }
 
     if (toolMode === 'shape') {
-      if (shapeVerts.length >= 3) {
-        const p0 = shapeVerts[0];
-        if (Math.hypot(cursor.x - p0.x, cursor.y - p0.y) <= 18) {
-          finalizeShapePart(page, color, size);
-          return;
-        }
+      if (shapeVerts.length >= 3 && Math.hypot(cursor.x - shapeVerts[0].x, cursor.y - shapeVerts[0].y) <= 18) {
+        finalizeShapePart(page);
+        return;
       }
       shapeVerts.push({ x: cursor.x, y: cursor.y });
       updateABCLabels();
@@ -1459,18 +1189,14 @@
 
     if (toolMode === 'pin') {
       if (!Array.isArray(page.pins)) page.pins = [];
-      // 鋲を打つ位置に重なっているパーツを特定（鋲の影響を受けるのは打たれたパーツのみ）
-      const hitParts = (page.parts || []).filter(p => isPointNearPart(p, cursor.x, cursor.y, 16));
-      const targetPartIds = hitParts.length > 0
-        ? hitParts.map(p => p.id)
-        : (selectedPartIds.length === 1 ? [selectedPartIds[0]] : []);
-
+      // ピクセルに当たっているパーツのみを鋲に結びつける
+      const hitParts = (page.parts || []).filter(p => isPixelHitPart(p, cursor.x, cursor.y));
       const newPin = {
-        id: 'pin-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+        id: makeId('pin'),
         x: cursor.x,
         y: cursor.y,
         fixed: false,
-        targetPartIds
+        targetPartIds: hitParts.map(p => p.id)
       };
       page.pins.push(newPin);
       selectedPinId = newPin.id;
@@ -1482,7 +1208,7 @@
 
     isBDrawingStroke = true;
     activeDraftPart = {
-      id: 'part-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+      id: makeId('part'),
       kind: 'stroke',
       x: cursor.x,
       y: cursor.y,
@@ -1501,7 +1227,6 @@
     if (page) {
       if (!Array.isArray(page.parts)) page.parts = [];
       page.parts.push(activeDraftPart);
-      selectedPartIds = [activeDraftPart.id];
       activeDraftPart = null;
       renderPartsLayer();
       updateABCLabels();
@@ -1511,10 +1236,92 @@
     }
   }
 
-  const btnA = document.getElementById('btn-a');
-  const btnB = document.getElementById('btn-b');
-  const btnC = document.getElementById('btn-c');
-  const btnPad = document.getElementById('btn-pad');
+  function triggerCAction() {
+    const page = getCurrentPage();
+    if (!page) return;
+    if (toolMode === 'shape' && shapeVerts.length >= 3) {
+      finalizeShapePart(page);
+      return;
+    }
+    selectedPartIds = [];
+    selectedPinId = null;
+    shapeVerts = [];
+    renderPins(page);
+    renderPartsLayer();
+    updateABCLabels();
+  }
+
+  function addCharsAsParts(text) {
+    const page = getCurrentPage();
+    if (!page || !text) return;
+    if (!Array.isArray(page.parts)) page.parts = [];
+    const color = getStrokeColor();
+    const fontSize = Math.max(18, getStrokeSize() * 8 + 14);
+    const stepX = fontSize * 1.05;
+    const lineH = fontSize * 1.25;
+    let row = 0, col = 0, added = 0;
+
+    Array.from(text).forEach(ch => {
+      if (ch === '\n') { row++; col = 0; return; }
+      if (ch === ' ' || ch === ' ') { col++; return; }
+      page.parts.push({
+        id: makeId('part'),
+        kind: 'char',
+        char: ch,
+        x: cursor.x + col * stepX,
+        y: cursor.y + row * lineH,
+        angle: 0,
+        color,
+        fontSize
+      });
+      col++;
+      added++;
+    });
+
+    if (added > 0) {
+      renderPartsLayer();
+      updateABCLabels();
+      snapshotPageToTM(page);
+    }
+  }
+
+  function setTopMode(nextMode) {
+    document.querySelectorAll('.editor-toolbar .tool-chip').forEach(el => el.classList.remove('active'));
+    const activeChip = $({
+      text: 'top-text', draw: 'top-draw', img: 'top-img',
+      wiki: 'top-wiki', tm: 'top-tm', stopmo: 'top-stopmo'
+    }[nextMode]);
+    if (activeChip) activeChip.classList.add('active');
+
+    $('tm-bar').classList.toggle('active', nextMode === 'tm');
+    $('stopmo-bar').classList.toggle('active', nextMode === 'stopmo');
+    $('char-input-overlay').classList.toggle('active', nextMode === 'text');
+
+    if (nextMode === 'text') {
+      $('char-input-box').value = '';
+      $('char-input-box').focus();
+    } else if (nextMode === 'img') {
+      $('img-input').click();
+    } else if (nextMode === 'wiki') {
+      const terms = state.wiki.map(w => w.term);
+      const val = terms.length > 0
+        ? prompt(`辞典項目を入力（例: ${terms.join(' / ')}）`, terms[0])
+        : prompt('辞典項目を入力');
+      if (val) addCharsAsParts(val);
+      setTopMode('draw');
+    } else if (nextMode === 'tm') {
+      syncTmUi();
+    } else if (nextMode === 'stopmo') {
+      updateOnionSkin();
+      updateStopmoCount();
+    }
+  }
+
+  // A・B・Cボタンとスライドタップのイベント
+  const btnA = $('btn-a');
+  const btnB = $('btn-b');
+  const btnC = $('btn-c');
+  const btnPad = $('btn-pad');
 
   let aHoldTimer = null;
   let aIsHolding = false;
@@ -1525,46 +1332,29 @@
     btnA.classList.add('active');
     aIsHolding = false;
     aDidHoldMove = false;
-
     aHoldTimer = setTimeout(() => {
       aIsHolding = true;
       updateABCLabels();
-    }, 220);
+    }, 200);
   });
 
-  btnA.addEventListener('pointerup', () => {
+  function endA(triggerSelect) {
     btnA.classList.remove('active');
-    if (aHoldTimer) {
-      clearTimeout(aHoldTimer);
-      aHoldTimer = null;
-    }
-    if (!aIsHolding && !aDidHoldMove) {
-      selectAtCursor();
-    }
+    if (aHoldTimer) { clearTimeout(aHoldTimer); aHoldTimer = null; }
+    if (triggerSelect && !aIsHolding && !aDidHoldMove) selectAtCursor();
     aIsHolding = false;
     updateABCLabels();
-  });
-
-  btnA.addEventListener('pointercancel', () => {
-    btnA.classList.remove('active');
-    if (aHoldTimer) clearTimeout(aHoldTimer);
-    aIsHolding = false;
-    updateABCLabels();
-  });
+  }
+  btnA.addEventListener('pointerup', () => endA(true));
+  btnA.addEventListener('pointercancel', () => endA(false));
 
   btnB.addEventListener('pointerdown', e => {
     e.preventDefault();
     btnB.classList.add('active');
     triggerBAction();
   });
-  btnB.addEventListener('pointerup', () => {
-    btnB.classList.remove('active');
-    finishDraftStroke();
-  });
-  btnB.addEventListener('pointercancel', () => {
-    btnB.classList.remove('active');
-    finishDraftStroke();
-  });
+  btnB.addEventListener('pointerup', () => { btnB.classList.remove('active'); finishDraftStroke(); });
+  btnB.addEventListener('pointercancel', () => { btnB.classList.remove('active'); finishDraftStroke(); });
 
   btnC.addEventListener('pointerdown', e => {
     e.preventDefault();
@@ -1594,15 +1384,10 @@
     }
 
     moveCursorBy(dx, dy);
-
     if (isBDrawingStroke && activeDraftPart) {
-      activeDraftPart.points.push({
-        x: cursor.x - activeDraftPart.x,
-        y: cursor.y - activeDraftPart.y
-      });
+      activeDraftPart.points.push({ x: cursor.x - activeDraftPart.x, y: cursor.y - activeDraftPart.y });
       renderPartsLayer();
     }
-
     drawCursorAndSelection();
   });
 
@@ -1618,136 +1403,9 @@
   btnPad.addEventListener('pointerup', endPadMove);
   btnPad.addEventListener('pointercancel', endPadMove);
 
-  const colorInput = document.getElementById('color-input');
-  const colorSwatch = document.getElementById('color-swatch');
-  document.getElementById('btn-color').addEventListener('click', () => colorInput.click());
-  colorInput.addEventListener('input', () => {
-    colorSwatch.style.background = colorInput.value;
-    drawCursorAndSelection();
-  });
-  colorInput.addEventListener('change', () => {
-    colorSwatch.style.background = colorInput.value;
-    drawCursorAndSelection();
-  });
-
-  const sizeBar = document.getElementById('size-bar');
-  const sizeRange = document.getElementById('size-range');
-  const sizeLabel = document.getElementById('size-label');
-  const sizeRangeLabel = document.getElementById('size-range-label');
-  document.getElementById('btn-size').addEventListener('click', () => {
-    sizeBar.classList.toggle('active');
-  });
-  sizeRange.addEventListener('input', () => {
-    const val = Math.max(1, Number(sizeRange.value) || 1);
-    sizeRange.value = String(val);
-    const v = val + 'px';
-    sizeLabel.textContent = v;
-    sizeRangeLabel.textContent = v;
-  });
-
-  document.getElementById('btn-fill').addEventListener('click', () => {
-    fillActive = !fillActive;
-    if (fillActive) {
-      toolMode = 'draw';
-      shapeVerts = [];
-    }
-    updateABCLabels();
-  });
-
-  document.getElementById('btn-shape').addEventListener('click', () => {
-    toolMode = toolMode === 'shape' ? 'draw' : 'shape';
-    fillActive = false;
-    shapeVerts = [];
-    updateABCLabels();
-  });
-
-  document.getElementById('btn-pin').addEventListener('click', () => {
-    toolMode = toolMode === 'pin' ? 'draw' : 'pin';
-    fillActive = false;
-    shapeVerts = [];
-    updateABCLabels();
-  });
-
-  document.getElementById('btn-undo').addEventListener('click', undoStep);
-  document.getElementById('btn-redo').addEventListener('click', redoStep);
-  document.getElementById('btn-erase-sel').addEventListener('click', deleteSelectedCanvasItem);
-
-  document.getElementById('top-text').addEventListener('click', () => setTopMode('text'));
-  document.getElementById('top-draw').addEventListener('click', () => setTopMode('draw'));
-  document.getElementById('top-img').addEventListener('click', () => setTopMode('img'));
-  document.getElementById('top-wiki').addEventListener('click', () => setTopMode('wiki'));
-  document.getElementById('top-tm').addEventListener('click', () => setTopMode('tm'));
-  document.getElementById('top-stopmo').addEventListener('click', () => setTopMode('stopmo'));
-
-  document.getElementById('img-input').addEventListener('change', e => {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const page = getCurrentPage();
-      if (!page) return;
-      if (!Array.isArray(page.parts)) page.parts = [];
-      const newPart = {
-        id: 'part-' + Date.now(),
-        kind: 'image',
-        src: reader.result,
-        x: cursor.x,
-        y: cursor.y,
-        w: 140,
-        h: 105,
-        angle: 0
-      };
-      page.parts.push(newPart);
-      selectedPartIds = [newPart.id];
-      renderPartsLayer();
-      updateABCLabels();
-      snapshotPageToTM(page);
-    };
-    reader.readAsDataURL(file);
-    e.target.value = '';
-    setTopMode('draw');
-  });
-
-  function insertWikiTermAsParts() {
-    const terms = (state.wiki || []).map(w => w.term);
-    const val = terms.length > 0
-      ? prompt(`辞典項目を入力（例: ${terms.join(' / ')}）`, terms[0])
-      : prompt('辞典項目を入力');
-    if (val) {
-      addCharsAsParts(val);
-    }
-    setTopMode('draw');
-  }
-
-  document.getElementById('btn-tm-prev').addEventListener('click', () => {
-    const p = getCurrentPage();
-    if (!p || !p.timeMachine || p.timeMachine.length === 0) return;
-    const cur = typeof p.tmIndex === 'number' && p.tmIndex >= 0 ? p.tmIndex : p.timeMachine.length - 1;
-    if (cur > 0) {
-      p.tmIndex = cur - 1;
-      applySnapshot(p, p.timeMachine[p.tmIndex]);
-      syncTmUi();
-    }
-  });
-  document.getElementById('btn-tm-next').addEventListener('click', () => {
-    const p = getCurrentPage();
-    if (!p || !p.timeMachine || p.timeMachine.length === 0) return;
-    const cur = typeof p.tmIndex === 'number' && p.tmIndex >= 0 ? p.tmIndex : 0;
-    if (cur < p.timeMachine.length - 1) {
-      p.tmIndex = cur + 1;
-      applySnapshot(p, p.timeMachine[p.tmIndex]);
-      syncTmUi();
-    }
-  });
-  document.getElementById('tm-slider').addEventListener('input', e => {
-    const p = getCurrentPage();
-    if (!p || !p.timeMachine || p.timeMachine.length === 0) return;
-    const idx = Math.max(0, Math.min(p.timeMachine.length - 1, Number(e.target.value) || 0));
-    p.tmIndex = idx;
-    applySnapshot(p, p.timeMachine[idx]);
-    syncTmUi();
-  });
-
+  // =========================================================================
+  // 8. コマ撮り（撮影時は鋲・カーソル・選択枠を一切写さない）・GIF出力
+  // =========================================================================
   function buildFrameDataUrl() {
     const w = Math.max(280, layerParts.width || 360);
     const h = Math.max(340, layerParts.height || 440);
@@ -1773,52 +1431,8 @@
 
   function updateStopmoCount() {
     const p = getCurrentPage();
-    document.getElementById('sm-count').textContent = `${((p && p.stopMotion && p.stopMotion.length) || 0)}コマ`;
+    $('sm-count').textContent = `${((p && p.stopMotion && p.stopMotion.length) || 0)}コマ`;
   }
-
-  document.getElementById('btn-sm-shoot').addEventListener('click', () => {
-    const p = getCurrentPage();
-    if (!p) return;
-    if (!Array.isArray(p.stopMotion)) p.stopMotion = [];
-    p.stopMotion.push(buildFrameDataUrl());
-    updateStopmoCount();
-    updateOnionSkin();
-    saveState();
-  });
-
-  let smTimer = null;
-  document.getElementById('btn-sm-play').addEventListener('click', () => {
-    const p = getCurrentPage();
-    const frames = (p && p.stopMotion) || [];
-    if (frames.length === 0) return;
-    if (smTimer) { clearInterval(smTimer); smTimer = null; }
-    const fps = Math.max(1, Math.min(30, Number(document.getElementById('btn-sm-fps').value) || 6));
-    const box = document.getElementById('sm-preview');
-    const imgEl = document.getElementById('sm-preview-img');
-    document.getElementById('sm-gif-dl').style.display = 'none';
-    box.classList.add('active');
-    let idx = 0;
-    imgEl.src = frames[0];
-    smTimer = setInterval(() => {
-      idx = (idx + 1) % frames.length;
-      imgEl.src = frames[idx];
-    }, Math.round(1000 / fps));
-  });
-
-  document.getElementById('sm-preview-close').addEventListener('click', () => {
-    if (smTimer) { clearInterval(smTimer); smTimer = null; }
-    document.getElementById('sm-preview').classList.remove('active');
-  });
-
-  document.getElementById('btn-sm-clear').addEventListener('click', () => {
-    const p = getCurrentPage();
-    if (!p || !p.stopMotion || p.stopMotion.length === 0) return;
-    if (!confirm('コマ撮りをクリアしますか？')) return;
-    p.stopMotion = [];
-    updateStopmoCount();
-    updateOnionSkin();
-    saveState();
-  });
 
   function encodeGif(canvases, delayMs) {
     const width = canvases[0].width;
@@ -1839,11 +1453,10 @@
     }
     while (palette.length < 256) palette.push([255, 255, 255]);
 
-    function nearest(r, g, b) {
-      return Math.min(5, Math.round(r / 51)) * 36 +
-             Math.min(5, Math.round(g / 51)) * 6 +
-             Math.min(5, Math.round(b / 51));
-    }
+    const nearest = (r, g, b) =>
+      Math.min(5, Math.round(r / 51)) * 36 +
+      Math.min(5, Math.round(g / 51)) * 6 +
+      Math.min(5, Math.round(b / 51));
 
     function lzw(indices, minCodeSize) {
       const clearCode = 1 << minCodeSize;
@@ -1854,22 +1467,11 @@
       const bytes = [];
       let bitBuf = 0, bitCount = 0;
 
-      function emit(code) {
+      const emit = code => {
         bitBuf |= (code << bitCount);
         bitCount += codeSize;
-        while (bitCount >= 8) {
-          bytes.push(bitBuf & 0xff);
-          bitBuf >>= 8;
-          bitCount -= 8;
-        }
-      }
-      function flush() {
-        if (bitCount > 0) {
-          bytes.push(bitBuf & 0xff);
-          bitBuf = 0;
-          bitCount = 0;
-        }
-      }
+        while (bitCount >= 8) { bytes.push(bitBuf & 0xff); bitBuf >>= 8; bitCount -= 8; }
+      };
 
       emit(clearCode);
       let cur = String(indices[0] || 0);
@@ -1894,7 +1496,7 @@
       }
       emit(cur.indexOf(',') === -1 ? Number(cur) : dict.get(cur));
       emit(eoiCode);
-      flush();
+      if (bitCount > 0) bytes.push(bitBuf & 0xff);
 
       const blocks = [];
       for (let p = 0; p < bytes.length; p += 255) {
@@ -1905,78 +1507,141 @@
       return blocks;
     }
 
-    ws('GIF89a');
-    ww(width);
-    ww(height);
-    wb(0xf7);
-    wb(0);
-    wb(0);
+    ws('GIF89a'); ww(width); ww(height); wb(0xf7); wb(0); wb(0);
     for (let i = 0; i < 256; i++) wba(palette[i]);
-    wba([0x21, 0xff, 0x0b]);
-    ws('NETSCAPE2.0');
-    wba([0x03, 0x01, 0x00, 0x00, 0x00]);
+    wba([0x21, 0xff, 0x0b]); ws('NETSCAPE2.0'); wba([0x03, 0x01, 0x00, 0x00, 0x00]);
 
     const delayCs = Math.max(2, Math.round(delayMs / 10));
     canvases.forEach(c => {
-      wba([0x21, 0xf9, 0x04, 0x00]);
-      ww(delayCs);
-      wba([0x00, 0x00]);
-      wb(0x2c);
-      ww(0); ww(0); ww(width); ww(height);
-      wb(0x00);
+      wba([0x21, 0xf9, 0x04, 0x00]); ww(delayCs); wba([0x00, 0x00]);
+      wb(0x2c); ww(0); ww(0); ww(width); ww(height); wb(0x00);
       const rgba = c.getContext('2d').getImageData(0, 0, width, height).data;
       const idx = new Uint8Array(width * height);
       for (let p = 0, i = 0; p < width * height; p++, i += 4) {
         idx[p] = nearest(rgba[i], rgba[i + 1], rgba[i + 2]);
       }
-      wb(8);
-      wba(lzw(idx, 8));
+      wb(8); wba(lzw(idx, 8));
     });
     wb(0x3b);
     return new Blob([new Uint8Array(out)], { type: 'image/gif' });
   }
 
-  document.getElementById('btn-sm-gif').addEventListener('click', () => {
-    const p = getCurrentPage();
-    const frames = (p && p.stopMotion) || [];
-    if (frames.length === 0) return;
-    const fps = Math.max(1, Math.min(30, Number(document.getElementById('btn-sm-fps').value) || 6));
-    const tw = 240;
-    const th = Math.max(160, Math.round((layerParts.height / Math.max(1, layerParts.width)) * tw));
-    let done = 0;
-    const list = new Array(frames.length);
-    frames.forEach((src, i) => {
-      const im = new Image();
-      im.onload = () => {
-        const c = document.createElement('canvas');
-        c.width = tw;
-        c.height = th;
-        const g = c.getContext('2d');
-        g.fillStyle = '#ffffff';
-        g.fillRect(0, 0, tw, th);
-        g.drawImage(im, 0, 0, tw, th);
-        list[i] = c;
-        done++;
-        if (done === frames.length) {
-          const blob = encodeGif(list, Math.round(1000 / fps));
-          const url = URL.createObjectURL(blob);
-          document.getElementById('sm-preview-img').src = url;
-          const dl = document.getElementById('sm-gif-dl');
-          dl.href = url;
-          dl.style.display = 'inline-block';
-          document.getElementById('sm-preview').classList.add('active');
+  // =========================================================================
+  // 9. 各タブ画面・イベント登録・初期化
+  // =========================================================================
+  function renderEditorFromPage(page, recordInitial = false) {
+    if (!page) return;
+    noteTitle.value = page.title || '';
+    resizeCanvases();
+    ctxUnder.clearRect(0, 0, layerUnder.width, layerUnder.height);
+    if (page.underData) loadImageToCtx(page.underData, ctxUnder, layerUnder.width, layerUnder.height);
+    renderPartsLayer();
+    renderPins(page);
+    updateOnionSkin();
+    updateStopmoCount();
+    syncTmUi();
+    updateABCLabels();
+    if (recordInitial && (!page.timeMachine || page.timeMachine.length === 0)) {
+      snapshotPageToTM(page);
+    }
+  }
+
+  function renderNotesList() {
+    const listEl = $('notes-list');
+    const notes = state.pages.filter(p => p.type !== 'diary');
+    if (notes.length === 0) {
+      listEl.innerHTML = '<div class="card"><div class="card-sub">メモはありません</div></div>';
+      return;
+    }
+    listEl.innerHTML = notes.map(p => `
+      <div class="note-card ${state.selectedNoteIds.includes(p.id) ? 'selected' : ''}" data-id="${esc(p.id)}">
+        <div class="note-card-title">${esc(p.title || '無題')}</div>
+        <div class="note-card-meta">パーツ: ${(p.parts || []).length} / ${esc(p.date || '')}</div>
+      </div>
+    `).join('');
+
+    listEl.querySelectorAll('.note-card').forEach(card => {
+      let clickTimer = null;
+      card.addEventListener('click', () => {
+        const id = card.dataset.id;
+        if (clickTimer) {
+          clearTimeout(clickTimer);
+          clickTimer = null;
+          openEditor(id);
+          return;
         }
-      };
-      im.src = src;
+        clickTimer = setTimeout(() => {
+          clickTimer = null;
+          const idx = state.selectedNoteIds.indexOf(id);
+          if (idx >= 0) state.selectedNoteIds.splice(idx, 1);
+          else state.selectedNoteIds.push(id);
+          state.activePageId = id;
+          saveState();
+          renderNotesList();
+        }, 200);
+      });
     });
-  });
+  }
+
+  function deleteSelectedNotesFromList() {
+    const notes = state.pages.filter(p => p.type !== 'diary');
+    const targets = state.selectedNoteIds.length > 0
+      ? state.selectedNoteIds.filter(id => notes.some(n => n.id === id))
+      : (state.activePageId && notes.some(n => n.id === state.activePageId) ? [state.activePageId] : []);
+    if (targets.length === 0) return;
+
+    state.pages = state.pages.filter(p => !targets.includes(p.id));
+    state.selectedNoteIds = state.selectedNoteIds.filter(id => !targets.includes(id));
+    if (!state.pages.some(p => p.id === state.activePageId)) {
+      state.activePageId = state.pages.length > 0 ? state.pages[0].id : null;
+    }
+    saveState();
+    renderNotesList();
+    renderMemoryMemoSelect();
+  }
+
+  function openEditor(pageId) {
+    if (pageId) state.activePageId = pageId;
+    const page = getCurrentPage();
+    if (!page) return;
+    selectedPartIds = [];
+    selectedPinId = null;
+    switchView('editor');
+    renderEditorFromPage(page, true);
+    saveState();
+  }
+
+  function switchView(tabName) {
+    state.activeTab = tabName;
+    Object.keys(views).forEach(k => views[k].classList.toggle('active', k === tabName));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+
+    const isEditor = tabName === 'editor';
+    $('btn-back').style.display = isEditor ? 'inline-block' : 'none';
+    $('btn-new').style.display = isEditor ? 'none' : 'inline-block';
+    $('btn-delete').style.display = isEditor ? 'none' : 'inline-block';
+    $('topbar-title').textContent = {
+      notes: 'ノート', calendar: 'カレンダー', wiki: '辞典', memory: '記憶', editor: 'ノート編集'
+    }[tabName] || 'ノート';
+
+    if (tabName === 'notes') renderNotesList();
+    if (tabName === 'calendar') renderCalendar();
+    if (tabName === 'wiki') renderWikiList();
+    if (tabName === 'memory') renderMemoryMemoSelect();
+    if (tabName === 'editor') {
+      requestAnimationFrame(() => {
+        resizeCanvases();
+        renderEditorFromPage(getCurrentPage(), true);
+      });
+    }
+    saveState();
+  }
 
   function renderCalendar() {
-    const y = state.calYear;
-    const m = state.calMonth;
-    document.getElementById('cal-month-label').textContent = `${y}年${m + 1}月`;
-    document.getElementById('cal-selected-label').textContent = state.selectedDate;
-    const grid = document.getElementById('cal-grid');
+    const y = state.calYear, m = state.calMonth;
+    $('cal-month-label').textContent = `${y}年${m + 1}月`;
+    $('cal-selected-label').textContent = state.selectedDate;
+    const grid = $('cal-grid');
     grid.innerHTML = '';
     const first = new Date(y, m, 1).getDay();
     const last = new Date(y, m + 1, 0).getDate();
@@ -1988,16 +1653,12 @@
       if (ds === state.selectedDate) cell.classList.add('selected');
       if (state.pages.some(p => p.type === 'diary' && p.date === ds)) cell.classList.add('has-entry');
       cell.textContent = String(d);
-      cell.addEventListener('click', () => {
-        state.selectedDate = ds;
-        saveState();
-        renderCalendar();
-      });
+      cell.addEventListener('click', () => { state.selectedDate = ds; saveState(); renderCalendar(); });
       grid.appendChild(cell);
     }
 
     const diaries = state.pages.filter(p => p.type === 'diary' && p.date === state.selectedDate);
-    const dl = document.getElementById('diary-list');
+    const dl = $('diary-list');
     dl.innerHTML = diaries.length === 0
       ? '<div class="card"><div class="card-sub">日記なし</div></div>'
       : diaries.map(item => `
@@ -2005,33 +1666,13 @@
             <div class="card-title">${esc(item.title || '日記')}</div>
           </div>
         `).join('');
-    dl.querySelectorAll('.diary-item').forEach(el => {
-      el.addEventListener('click', () => openEditor(el.dataset.id));
-    });
+    dl.querySelectorAll('.diary-item').forEach(el => el.addEventListener('click', () => openEditor(el.dataset.id)));
   }
 
-  document.getElementById('cal-prev').addEventListener('click', () => {
-    state.calMonth--;
-    if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; }
-    renderCalendar();
-  });
-  document.getElementById('cal-next').addEventListener('click', () => {
-    state.calMonth++;
-    if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; }
-    renderCalendar();
-  });
-  document.getElementById('cal-add-diary').addEventListener('click', () => {
-    const nd = createEmptyPage('diary', `${state.selectedDate} 日記`, state.selectedDate);
-    state.pages.unshift(nd);
-    openEditor(nd.id);
-  });
-
   function renderWikiList() {
-    const q = (document.getElementById('wiki-search').value || '').trim().toLowerCase();
-    const listEl = document.getElementById('wiki-list');
-    const items = (state.wiki || []).filter(w =>
-      !q || w.term.toLowerCase().includes(q) || w.desc.toLowerCase().includes(q)
-    );
+    const q = ($('wiki-search').value || '').trim().toLowerCase();
+    const listEl = $('wiki-list');
+    const items = state.wiki.filter(w => !q || w.term.toLowerCase().includes(q) || w.desc.toLowerCase().includes(q));
     listEl.innerHTML = items.length === 0
       ? '<div class="card"><div class="card-sub">項目なし</div></div>'
       : items.map(w => `
@@ -2047,48 +1688,29 @@
         `).join('');
     listEl.querySelectorAll('.wiki-del').forEach(b => {
       b.addEventListener('click', () => {
-        state.wiki = (state.wiki || []).filter(w => w.id !== b.dataset.id);
+        state.wiki = state.wiki.filter(w => w.id !== b.dataset.id);
         saveState();
         renderWikiList();
       });
     });
   }
 
-  document.getElementById('wiki-search').addEventListener('input', renderWikiList);
-  document.getElementById('btn-new-wiki').addEventListener('click', () => {
-    const term = prompt('項目名');
-    if (!term) return;
-    const desc = prompt('内容') || '';
-    if (!Array.isArray(state.wiki)) state.wiki = [];
-    state.wiki.unshift({ id: 'w-' + Date.now(), term: term.trim(), desc: desc.trim() });
-    saveState();
-    renderWikiList();
-  });
-
   function renderMemoryMemoSelect() {
-    const sel = document.getElementById('memory-memo-select');
-    if (state.pages.length === 0) {
-      sel.innerHTML = '<option value="">メモなし</option>';
-    } else {
-      sel.innerHTML = state.pages.map(p =>
-        `<option value="${esc(p.id)}" ${p.id === state.activePageId ? 'selected' : ''}>${esc(p.title || '無題')}</option>`
-      ).join('');
-    }
+    const sel = $('memory-memo-select');
+    sel.innerHTML = state.pages.length === 0
+      ? '<option value="">メモなし</option>'
+      : state.pages.map(p => `<option value="${esc(p.id)}" ${p.id === state.activePageId ? 'selected' : ''}>${esc(p.title || '無題')}</option>`).join('');
     updateMemoryStatus();
   }
 
   function updateMemoryStatus() {
-    const id = document.getElementById('memory-memo-select').value;
-    const p = state.pages.find(item => item.id === id) || getCurrentPage();
-    document.getElementById('memory-status-text').textContent =
+    const p = state.pages.find(item => item.id === $('memory-memo-select').value) || getCurrentPage();
+    $('memory-status-text').textContent =
       `TM: ${((p && p.timeMachine && p.timeMachine.length) || 0)} / コマ撮り: ${((p && p.stopMotion && p.stopMotion.length) || 0)}`;
   }
 
-  document.getElementById('memory-memo-select').addEventListener('change', updateMemoryStatus);
-
   function downloadJson(name, obj) {
-    const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
+    const url = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' }));
     const a = document.createElement('a');
     a.href = url;
     a.download = name;
@@ -2096,79 +1718,194 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  document.getElementById('btn-export-tm').addEventListener('click', () => {
-    const p = state.pages.find(i => i.id === document.getElementById('memory-memo-select').value) || getCurrentPage();
-    if (!p) return;
-    downloadJson(`tm-${p.id}.json`, { type: 'tm', memoId: p.id, timeMachine: p.timeMachine || [] });
+  // ツールバー・各種UIイベント
+  $('color-input').addEventListener('input', () => { $('color-swatch').style.background = getStrokeColor(); drawCursorAndSelection(); });
+  $('color-input').addEventListener('change', () => { $('color-swatch').style.background = getStrokeColor(); drawCursorAndSelection(); });
+  $('btn-size').addEventListener('click', () => $('size-bar').classList.toggle('active'));
+  $('size-range').addEventListener('input', () => {
+    const v = getStrokeSize() + 'px';
+    $('size-label').textContent = v;
+    $('size-range-label').textContent = v;
   });
-  document.getElementById('btn-export-sm').addEventListener('click', () => {
-    const p = state.pages.find(i => i.id === document.getElementById('memory-memo-select').value) || getCurrentPage();
-    if (!p) return;
-    downloadJson(`sm-${p.id}.json`, { type: 'sm', memoId: p.id, stopMotion: p.stopMotion || [] });
-  });
-  document.getElementById('btn-import-tm').addEventListener('click', () => document.getElementById('file-import-tm').click());
-  document.getElementById('btn-import-sm').addEventListener('click', () => document.getElementById('file-import-sm').click());
 
-  document.getElementById('file-import-tm').addEventListener('change', e => {
+  $('btn-fill').addEventListener('click', () => { fillActive = !fillActive; if (fillActive) { toolMode = 'draw'; shapeVerts = []; } updateABCLabels(); });
+  $('btn-shape').addEventListener('click', () => { toolMode = toolMode === 'shape' ? 'draw' : 'shape'; fillActive = false; shapeVerts = []; updateABCLabels(); });
+  $('btn-pin').addEventListener('click', () => { toolMode = toolMode === 'pin' ? 'draw' : 'pin'; fillActive = false; shapeVerts = []; updateABCLabels(); });
+  $('btn-undo').addEventListener('click', () => stepTimeMachine(-1));
+  $('btn-redo').addEventListener('click', () => stepTimeMachine(1));
+  $('btn-erase-sel').addEventListener('click', deleteSelectedCanvasItem);
+
+  ['text', 'draw', 'img', 'wiki', 'tm', 'stopmo'].forEach(m => {
+    $('top-' + m).addEventListener('click', () => setTopMode(m));
+  });
+
+  $('btn-char-place').addEventListener('click', () => { addCharsAsParts($('char-input-box').value); $('char-input-overlay').classList.remove('active'); setTopMode('draw'); });
+  $('btn-char-cancel').addEventListener('click', () => { $('char-input-overlay').classList.remove('active'); setTopMode('draw'); });
+
+  $('img-input').addEventListener('change', e => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
-    const r = new FileReader();
-    r.onload = () => {
-      try {
-        const data = JSON.parse(r.result);
-        const p = state.pages.find(i => i.id === document.getElementById('memory-memo-select').value) || getCurrentPage();
-        if (!p) return;
-        p.timeMachine = Array.isArray(data.timeMachine) ? data.timeMachine : [];
-        p.tmIndex = p.timeMachine.length - 1;
-        saveState();
-        updateMemoryStatus();
-      } catch {}
+    const reader = new FileReader();
+    reader.onload = () => {
+      const page = getCurrentPage();
+      if (!page) return;
+      if (!Array.isArray(page.parts)) page.parts = [];
+      page.parts.push({ id: makeId('part'), kind: 'image', src: reader.result, x: cursor.x, y: cursor.y, w: 140, h: 105, angle: 0 });
+      renderPartsLayer();
+      updateABCLabels();
+      snapshotPageToTM(page);
     };
-    r.readAsText(file);
+    reader.readAsDataURL(file);
     e.target.value = '';
+    setTopMode('draw');
   });
 
-  document.getElementById('file-import-sm').addEventListener('change', e => {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    const r = new FileReader();
-    r.onload = () => {
-      try {
-        const data = JSON.parse(r.result);
-        const p = state.pages.find(i => i.id === document.getElementById('memory-memo-select').value) || getCurrentPage();
-        if (!p) return;
-        p.stopMotion = Array.isArray(data.stopMotion) ? data.stopMotion : [];
-        saveState();
-        updateMemoryStatus();
-      } catch {}
-    };
-    r.readAsText(file);
-    e.target.value = '';
+  $('btn-tm-prev').addEventListener('click', () => stepTimeMachine(-1));
+  $('btn-tm-next').addEventListener('click', () => stepTimeMachine(1));
+  $('tm-slider').addEventListener('input', e => {
+    const p = getCurrentPage();
+    if (!p || !p.timeMachine || p.timeMachine.length === 0) return;
+    const idx = Math.max(0, Math.min(p.timeMachine.length - 1, Number(e.target.value) || 0));
+    p.tmIndex = idx;
+    applySnapshot(p, p.timeMachine[idx]);
+    syncTmUi();
   });
 
-  btnBack.addEventListener('click', () => switchView('notes'));
-  btnDelete.addEventListener('click', deleteSelectedNotesFromList);
+  let smTimer = null;
+  $('btn-sm-shoot').addEventListener('click', () => {
+    const p = getCurrentPage();
+    if (!p) return;
+    if (!Array.isArray(p.stopMotion)) p.stopMotion = [];
+    p.stopMotion.push(buildFrameDataUrl());
+    updateStopmoCount();
+    updateOnionSkin();
+    saveState();
+  });
 
-  btnNew.addEventListener('click', () => {
+  $('btn-sm-play').addEventListener('click', () => {
+    const p = getCurrentPage();
+    const frames = (p && p.stopMotion) || [];
+    if (frames.length === 0) return;
+    if (smTimer) { clearInterval(smTimer); smTimer = null; }
+    const fps = Math.max(1, Math.min(30, Number($('btn-sm-fps').value) || 6));
+    $('sm-gif-dl').style.display = 'none';
+    $('sm-preview').classList.add('active');
+    let idx = 0;
+    $('sm-preview-img').src = frames[0];
+    smTimer = setInterval(() => {
+      idx = (idx + 1) % frames.length;
+      $('sm-preview-img').src = frames[idx];
+    }, Math.round(1000 / fps));
+  });
+
+  $('sm-preview-close').addEventListener('click', () => {
+    if (smTimer) { clearInterval(smTimer); smTimer = null; }
+    $('sm-preview').classList.remove('active');
+  });
+
+  $('btn-sm-clear').addEventListener('click', () => {
+    const p = getCurrentPage();
+    if (!p || !p.stopMotion || p.stopMotion.length === 0) return;
+    if (!confirm('コマ撮りをクリアしますか？')) return;
+    p.stopMotion = [];
+    updateStopmoCount();
+    updateOnionSkin();
+    saveState();
+  });
+
+  $('btn-sm-gif').addEventListener('click', () => {
+    const p = getCurrentPage();
+    const frames = (p && p.stopMotion) || [];
+    if (frames.length === 0) return;
+    const fps = Math.max(1, Math.min(30, Number($('btn-sm-fps').value) || 6));
+    const tw = 240;
+    const th = Math.max(160, Math.round((layerParts.height / Math.max(1, layerParts.width)) * tw));
+    let done = 0;
+    const list = new Array(frames.length);
+    frames.forEach((src, i) => {
+      const im = new Image();
+      im.onload = () => {
+        const c = document.createElement('canvas');
+        c.width = tw; c.height = th;
+        const g = c.getContext('2d');
+        g.fillStyle = '#ffffff'; g.fillRect(0, 0, tw, th);
+        g.drawImage(im, 0, 0, tw, th);
+        list[i] = c;
+        if (++done === frames.length) {
+          const url = URL.createObjectURL(encodeGif(list, Math.round(1000 / fps)));
+          $('sm-preview-img').src = url;
+          $('sm-gif-dl').href = url;
+          $('sm-gif-dl').style.display = 'inline-block';
+          $('sm-preview').classList.add('active');
+        }
+      };
+      im.src = src;
+    });
+  });
+
+  $('cal-prev').addEventListener('click', () => { if (--state.calMonth < 0) { state.calMonth = 11; state.calYear--; } renderCalendar(); });
+  $('cal-next').addEventListener('click', () => { if (++state.calMonth > 11) { state.calMonth = 0; state.calYear++; } renderCalendar(); });
+  $('cal-add-diary').addEventListener('click', () => {
+    const nd = createEmptyPage('diary', `${state.selectedDate} 日記`, state.selectedDate);
+    state.pages.unshift(nd);
+    openEditor(nd.id);
+  });
+
+  $('wiki-search').addEventListener('input', renderWikiList);
+  $('btn-new-wiki').addEventListener('click', () => {
+    const term = prompt('項目名');
+    if (!term) return;
+    state.wiki.unshift({ id: makeId('w'), term: term.trim(), desc: (prompt('内容') || '').trim() });
+    saveState();
+    renderWikiList();
+  });
+
+  $('memory-memo-select').addEventListener('change', updateMemoryStatus);
+  $('btn-export-tm').addEventListener('click', () => {
+    const p = state.pages.find(i => i.id === $('memory-memo-select').value) || getCurrentPage();
+    if (p) downloadJson(`tm-${p.id}.json`, { type: 'tm', memoId: p.id, timeMachine: p.timeMachine || [] });
+  });
+  $('btn-export-sm').addEventListener('click', () => {
+    const p = state.pages.find(i => i.id === $('memory-memo-select').value) || getCurrentPage();
+    if (p) downloadJson(`sm-${p.id}.json`, { type: 'sm', memoId: p.id, stopMotion: p.stopMotion || [] });
+  });
+  $('btn-import-tm').addEventListener('click', () => $('file-import-tm').click());
+  $('btn-import-sm').addEventListener('click', () => $('file-import-sm').click());
+
+  function bindJsonImport(inputId, key) {
+    $(inputId).addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const data = JSON.parse(r.result);
+          const p = state.pages.find(i => i.id === $('memory-memo-select').value) || getCurrentPage();
+          if (!p) return;
+          p[key] = Array.isArray(data[key]) ? data[key] : [];
+          if (key === 'timeMachine') p.tmIndex = p.timeMachine.length - 1;
+          saveState();
+          updateMemoryStatus();
+        } catch {}
+      };
+      r.readAsText(file);
+      e.target.value = '';
+    });
+  }
+  bindJsonImport('file-import-tm', 'timeMachine');
+  bindJsonImport('file-import-sm', 'stopMotion');
+
+  $('btn-back').addEventListener('click', () => switchView('notes'));
+  $('btn-delete').addEventListener('click', deleteSelectedNotesFromList);
+  $('btn-new').addEventListener('click', () => {
     const np = createEmptyPage('note', `メモ ${state.pages.length + 1}`);
     state.pages.unshift(np);
     openEditor(np.id);
   });
 
-  document.querySelectorAll('.tab-btn').forEach(b => {
-    b.addEventListener('click', () => switchView(b.dataset.tab));
-  });
-
-  noteTitle.addEventListener('input', () => {
-    const p = getCurrentPage();
-    if (!p) return;
-    p.title = noteTitle.value;
-    saveState();
-  });
-
-  window.addEventListener('resize', () => {
-    if (state.activeTab === 'editor') resizeCanvases();
-  });
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchView(b.dataset.tab)));
+  noteTitle.addEventListener('input', () => { const p = getCurrentPage(); if (p) { p.title = noteTitle.value; saveState(); } });
+  window.addEventListener('resize', () => { if (state.activeTab === 'editor') resizeCanvases(); });
 
   renderNotesList();
   renderMemoryMemoSelect();
