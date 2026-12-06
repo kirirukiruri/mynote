@@ -58,6 +58,7 @@
     background: var(--paper); border: 1px solid var(--line); border-radius: 9px;
     padding: 11px 12px; margin-bottom: 8px; cursor: pointer;
     transition: background 0.12s ease;
+    user-select: none;
   }
   .note-card.selected {
     background: var(--sel-gray);
@@ -425,7 +426,7 @@
 
 <script>
 (() => {
-  const STORAGE_KEY = 'note_studio_parts_v3';
+  const STORAGE_KEY = 'note_studio_parts_v4';
 
   function todayStr() {
     const d = new Date();
@@ -1129,29 +1130,17 @@
           state.activePageId = id;
           saveState();
           renderNotesList();
-        }, 220);
+        }, 200);
       });
     });
   }
 
-  function deleteSelectedOrCurrent() {
-    if (state.activeTab === 'editor') {
-      const cur = getCurrentPage();
-      if (!cur) return;
-      if (!confirm(`「${cur.title || '無題'}」を削除しますか？`)) return;
-      state.pages = state.pages.filter(p => p.id !== cur.id);
-      state.selectedNoteIds = state.selectedNoteIds.filter(id => id !== cur.id);
-      state.activePageId = state.pages.length > 0 ? state.pages[0].id : null;
-      saveState();
-      switchView('notes');
-      return;
-    }
-
+  function deleteSelectedNotesFromList() {
+    const notes = state.pages.filter(p => p.type !== 'diary');
     const targets = state.selectedNoteIds.length > 0
-      ? state.selectedNoteIds
-      : (state.activePageId ? [state.activePageId] : []);
+      ? state.selectedNoteIds.filter(id => notes.some(n => n.id === id))
+      : (state.activePageId && notes.some(n => n.id === state.activePageId) ? [state.activePageId] : []);
     if (targets.length === 0) return;
-    if (!confirm(`選択した${targets.length}件のメモを削除しますか？`)) return;
 
     state.pages = state.pages.filter(p => !targets.includes(p.id));
     state.selectedNoteIds = state.selectedNoteIds.filter(id => !targets.includes(id));
@@ -1185,6 +1174,7 @@
     const isEditor = tabName === 'editor';
     btnBack.style.display = isEditor ? 'inline-block' : 'none';
     btnNew.style.display = isEditor ? 'none' : 'inline-block';
+    btnDelete.style.display = isEditor ? 'none' : 'inline-block';
 
     const titleMap = {
       notes: 'ノート',
@@ -2165,7 +2155,7 @@
   });
 
   btnBack.addEventListener('click', () => switchView('notes'));
-  btnDelete.addEventListener('click', deleteSelectedOrCurrent);
+  btnDelete.addEventListener('click', deleteSelectedNotesFromList);
 
   btnNew.addEventListener('click', () => {
     const np = createEmptyPage('note', `メモ ${state.pages.length + 1}`);
