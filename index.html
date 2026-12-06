@@ -199,21 +199,47 @@
   }
   .size-bar.active { display: flex; }
 
-  .ab-pad-row {
-    display: flex; align-items: stretch; gap: 6px;
+  /* A・Bボタン + 下にA+B幅のCボタン、右にA+C高さのスライドタップ */
+  .abc-pad-grid {
+    --ab-h: 48px;
+    --c-h: 40px;
+    --gap: 6px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.35fr;
+    grid-template-rows: var(--ab-h) var(--c-h);
+    gap: var(--gap);
   }
-  .ab-box {
-    width: 84px; height: 66px; border: 1.5px solid var(--accent); border-radius: 9px;
-    background: var(--paper); color: var(--ink); font-size: 13px; font-weight: 700;
-    cursor: pointer; touch-action: none; flex-shrink: 0;
+  .btn-a-cell {
+    grid-column: 1; grid-row: 1;
+    border: 1.5px solid var(--accent); border-radius: 9px;
+    background: var(--paper); color: var(--ink); font-size: 12px; font-weight: 700;
+    cursor: pointer; touch-action: none; line-height: 1.15;
   }
-  .ab-box.active { background: var(--accent); color: #fff; }
-  .pad-box {
-    flex: 1; height: 66px; border: 1.5px dashed var(--accent); border-radius: 9px;
-    background: #faf9f5; color: var(--ink); font-size: 13px; font-weight: 700;
+  .btn-b-cell {
+    grid-column: 2; grid-row: 1;
+    border: 1.5px solid var(--accent); border-radius: 9px;
+    background: var(--paper); color: var(--ink); font-size: 12px; font-weight: 700;
+    cursor: pointer; touch-action: none; line-height: 1.15;
+  }
+  .btn-c-cell {
+    grid-column: 1 / 3; grid-row: 2;
+    border: 1.5px solid var(--accent); border-radius: 9px;
+    background: var(--paper); color: var(--ink); font-size: 12px; font-weight: 700;
+    cursor: pointer; touch-action: none; line-height: 1.15;
+  }
+  .pad-slide-cell {
+    grid-column: 3; grid-row: 1 / 3;
+    height: calc(var(--ab-h) + var(--gap) + var(--c-h));
+    border: 1.5px dashed var(--accent); border-radius: 9px;
+    background: #faf9f5; color: var(--ink); font-size: 12px; font-weight: 700;
     cursor: pointer; touch-action: none;
   }
-  .pad-box.active { background: var(--soft); border-style: solid; }
+  .btn-a-cell.active, .btn-b-cell.active, .btn-c-cell.active {
+    background: var(--accent); color: #fff;
+  }
+  .pad-slide-cell.active {
+    background: var(--soft); border-style: solid;
+  }
 
   /* タブバー */
   .tabbar {
@@ -365,10 +391,11 @@
           <span id="size-range-label">0px</span>
         </div>
 
-        <div class="ab-pad-row">
-          <button class="ab-box active" id="btn-a">A<br><span id="a-sub" style="font-size:11px;">つかむ</span></button>
-          <button class="ab-box" id="btn-b">B<br><span id="b-sub" style="font-size:11px;">描く</span></button>
-          <button class="pad-box" id="btn-pad">パッド</button>
+        <div class="abc-pad-grid">
+          <button class="btn-a-cell active" id="btn-a">A <span id="a-sub" style="font-size:11px;">つかむ</span></button>
+          <button class="btn-b-cell" id="btn-b">B <span id="b-sub" style="font-size:11px;">描く</span></button>
+          <button class="btn-c-cell" id="btn-c">C <span id="c-sub" style="font-size:11px;">確定・解除</span></button>
+          <button class="pad-slide-cell" id="btn-pad">スライドタップ</button>
         </div>
       </div>
     </section>
@@ -384,7 +411,7 @@
 
 <script>
 (() => {
-  const STORAGE_KEY = 'note_studio_full_v1';
+  const STORAGE_KEY = 'note_studio_abc_v1';
 
   function todayStr() {
     const d = new Date();
@@ -652,9 +679,10 @@
     syncTmUi();
   }
 
-  function updateABLabels() {
+  function updateABCLabels() {
     const aSub = document.getElementById('a-sub');
     const bSub = document.getElementById('b-sub');
+    const cSub = document.getElementById('c-sub');
     document.getElementById('btn-shape').classList.toggle('active', toolMode === 'shape');
     document.getElementById('btn-pin').classList.toggle('active', toolMode === 'pin');
     document.getElementById('btn-fill').classList.toggle('active', fillActive);
@@ -668,7 +696,51 @@
     } else {
       bSub.textContent = '描く';
     }
+
+    if (toolMode === 'shape' && shapeVerts.length >= 3) {
+      cSub.textContent = '図形確定';
+    } else if (isRangeSelecting || selectionBox) {
+      cSub.textContent = '範囲解除';
+    } else if (selectedPinId || selectedImgId || selectedStrokeRect) {
+      cSub.textContent = '選択解除';
+    } else {
+      cSub.textContent = '確定・解除';
+    }
     drawCursorAndSelection();
+  }
+
+  function triggerCAction() {
+    const page = getCurrentPage();
+    if (!page) return;
+    const color = document.getElementById('color-input').value;
+    const size = Number(document.getElementById('size-range').value) || 0;
+
+    if (toolMode === 'shape' && shapeVerts.length >= 3) {
+      ctxOver.save();
+      ctxOver.strokeStyle = color;
+      ctxOver.lineWidth = Math.max(2, size || 3);
+      ctxOver.lineJoin = 'round';
+      ctxOver.beginPath();
+      ctxOver.moveTo(shapeVerts[0].x, shapeVerts[0].y);
+      for (let i = 1; i < shapeVerts.length; i++) ctxOver.lineTo(shapeVerts[i].x, shapeVerts[i].y);
+      ctxOver.closePath();
+      ctxOver.stroke();
+      ctxOver.restore();
+      shapeVerts = [];
+      snapshotPageToTM(page);
+      updateABCLabels();
+      return;
+    }
+
+    isRangeSelecting = false;
+    rangeStart = null;
+    selectionBox = null;
+    selectedPinId = null;
+    selectedImgId = null;
+    selectedStrokeRect = null;
+    renderImages(page);
+    renderPins(page);
+    updateABCLabels();
   }
 
   function setTopMode(nextMode) {
@@ -725,7 +797,7 @@
         selectedStrokeRect = null;
         renderImages(page);
         renderPins(page);
-        drawCursorAndSelection();
+        updateABCLabels();
       });
       mediaLayer.appendChild(el);
     });
@@ -742,7 +814,6 @@
       el.style.top = pin.y + 'px';
       el.textContent = String(idx + 1);
 
-      // 鋲を押すと：1回で鋲を打つ／もう一度押すと鋲固定／もう一度押すと鋲解除
       el.addEventListener('click', ev => {
         ev.stopPropagation();
         selectedPinId = pin.id;
@@ -750,7 +821,7 @@
         selectedStrokeRect = null;
         pin.fixed = !pin.fixed;
         renderPins(page);
-        drawCursorAndSelection();
+        updateABCLabels();
         saveState();
       });
 
@@ -772,7 +843,7 @@
     updateOnionSkin();
     updateStopmoCount();
     syncTmUi();
-    updateABLabels();
+    updateABCLabels();
     if (recordInitial && (!page.timeMachine || page.timeMachine.length === 0)) {
       snapshotPageToTM(page);
     }
@@ -899,7 +970,6 @@
     saveState();
   }
 
-  // カーソル位置のヒット判定と選択・つかみ移動・回転
   function hitTestAtCursor() {
     const page = getCurrentPage();
     if (!page) return null;
@@ -936,13 +1006,13 @@
     selectedImgId = null;
     selectedStrokeRect = null;
     if (!hit) {
-      drawCursorAndSelection();
+      updateABCLabels();
       return;
     }
     if (hit.type === 'pin') selectedPinId = hit.id;
     if (hit.type === 'img') selectedImgId = hit.id;
     if (hit.type === 'stroke') selectedStrokeRect = hit.rect;
-    drawCursorAndSelection();
+    updateABCLabels();
   }
 
   function applyMoveOrRotateFromPad(dx, dy) {
@@ -1019,6 +1089,7 @@
       page.pins = (page.pins || []).filter(p => p.id !== selectedPinId);
       selectedPinId = null;
       renderPins(page);
+      updateABCLabels();
       snapshotPageToTM(page);
       return;
     }
@@ -1026,6 +1097,7 @@
       page.images = (page.images || []).filter(i => i.id !== selectedImgId);
       selectedImgId = null;
       renderImages(page);
+      updateABCLabels();
       snapshotPageToTM(page);
       return;
     }
@@ -1033,7 +1105,7 @@
       const r = selectedStrokeRect;
       ctxOver.clearRect(r.x, r.y, r.w, r.h);
       selectedStrokeRect = null;
-      drawCursorAndSelection();
+      updateABCLabels();
       snapshotPageToTM(page);
       return;
     }
@@ -1050,9 +1122,11 @@
       });
       page.pins = (page.pins || []).filter(p => !(p.x >= x && p.x <= x + w && p.y >= y && p.y <= y + h));
       selectionBox = null;
+      isRangeSelecting = false;
+      rangeStart = null;
       renderImages(page);
       renderPins(page);
-      drawCursorAndSelection();
+      updateABCLabels();
       snapshotPageToTM(page);
     }
   }
@@ -1108,7 +1182,7 @@
     if (fillActive) {
       floodFill(ctxUnder, cursor.x, cursor.y, color);
       fillActive = false;
-      updateABLabels();
+      updateABCLabels();
       snapshotPageToTM(page);
       return;
     }
@@ -1128,6 +1202,7 @@
           ctxOver.stroke();
           ctxOver.restore();
           shapeVerts = [];
+          updateABCLabels();
           snapshotPageToTM(page);
           return;
         }
@@ -1148,6 +1223,7 @@
         ctxOver.stroke();
       }
       ctxOver.restore();
+      updateABCLabels();
       return;
     }
 
@@ -1162,6 +1238,7 @@
       page.pins.push(newPin);
       selectedPinId = newPin.id;
       renderPins(page);
+      updateABCLabels();
       snapshotPageToTM(page);
       return;
     }
@@ -1177,6 +1254,7 @@
 
   const btnA = document.getElementById('btn-a');
   const btnB = document.getElementById('btn-b');
+  const btnC = document.getElementById('btn-c');
   const btnPad = document.getElementById('btn-pad');
 
   let aHoldTimer = null;
@@ -1194,13 +1272,13 @@
       isRangeSelecting = true;
       rangeStart = { x: cursor.x, y: cursor.y };
       selectionBox = { x1: cursor.x, y1: cursor.y, x2: cursor.x, y2: cursor.y };
-      updateABLabels();
+      updateABCLabels();
       return;
     }
 
     if (isRangeSelecting) {
       isRangeSelecting = false;
-      updateABLabels();
+      updateABCLabels();
       return;
     }
 
@@ -1250,6 +1328,14 @@
     isBDrawingStroke = false;
     lastDrawPt = null;
   });
+
+  btnC.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    btnC.classList.add('active');
+    triggerCAction();
+  });
+  btnC.addEventListener('pointerup', () => btnC.classList.remove('active'));
+  btnC.addEventListener('pointercancel', () => btnC.classList.remove('active'));
 
   let padLastPt = null;
   btnPad.addEventListener('pointerdown', e => {
@@ -1334,21 +1420,21 @@
       toolMode = 'draw';
       shapeVerts = [];
     }
-    updateABLabels();
+    updateABCLabels();
   });
 
   document.getElementById('btn-shape').addEventListener('click', () => {
     toolMode = toolMode === 'shape' ? 'draw' : 'shape';
     fillActive = false;
     shapeVerts = [];
-    updateABLabels();
+    updateABCLabels();
   });
 
   document.getElementById('btn-pin').addEventListener('click', () => {
     toolMode = toolMode === 'pin' ? 'draw' : 'pin';
     fillActive = false;
     shapeVerts = [];
-    updateABLabels();
+    updateABCLabels();
   });
 
   document.getElementById('btn-undo').addEventListener('click', undoStep);
@@ -1380,6 +1466,7 @@
       page.images.push(newImg);
       selectedImgId = newImg.id;
       renderImages(page);
+      updateABCLabels();
       snapshotPageToTM(page);
     };
     reader.readAsDataURL(file);
