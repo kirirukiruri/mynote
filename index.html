@@ -234,6 +234,7 @@
       line-height: 1.7;
     }
 
+    /* カレンダー */
     .cal-header {
       display: flex;
       align-items: center;
@@ -322,6 +323,7 @@
       gap: 6px;
     }
 
+    /* エディタ上部バー */
     .editor-toolbar {
       display: flex;
       align-items: center;
@@ -458,6 +460,7 @@
       display: none;
     }
 
+    /* 病院日記専用：上部服薬・体調記録ボックス */
     .medical-box {
       display: none;
       flex-direction: column;
@@ -709,6 +712,7 @@
       display: flex;
     }
 
+    /* 下部トラックパッド手描きコントローラー */
     .draw-controller {
       display: none;
       flex-direction: column;
@@ -950,6 +954,7 @@
       padding: 0 8px;
     }
 
+    /* モーダル共通 */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -985,6 +990,7 @@
       flex-shrink: 0;
     }
 
+    /* PDF出力設定モーダル */
     .pdf-controls {
       display: flex;
       flex-direction: column;
@@ -1214,6 +1220,7 @@
           <div class="wiki-tag-hint" id="wiki-tag-hint">📖 辞典ページ（この中の言葉もさらに辞典リンクにできます）</div>
           <input type="text" id="note-title" placeholder="タイトル">
 
+          <!-- 病院日記専用：上部服薬・体調記録欄 -->
           <div class="medical-box" id="medical-box">
             <div class="medical-box-header">
               <span>🏥 服薬・体調記録（主治医報告用）</span>
@@ -1346,6 +1353,7 @@
     </button>
   </nav>
 
+  <!-- PDF範囲・項目選択モーダル -->
   <div class="modal-backdrop" id="pdf-modal">
     <div class="modal-box">
       <div class="modal-header">
@@ -1381,13 +1389,14 @@
       <div class="pdf-select-list" id="pdf-select-list"></div>
 
       <div style="font-size:11px;color:var(--ink-sub);line-height:1.4;">
-        ※A4サイズ・読みやすい文字大きさで1ページに複数詰め込んだPDFファイル（.pdf）を直接作成し、保存画面を開きます。
+        ※A4サイズ・落ち着いたノート風のレイアウトで1ページに複数詰め込んだPDFファイル（.pdf）を作成します。
       </div>
 
       <button class="btn btn-primary" id="pdf-exec-btn" style="padding:10px;font-size:14px;">PDF化してファイルに保存</button>
     </div>
   </div>
 
+  <!-- 写真集ビューアモーダル -->
   <div class="modal-backdrop" id="album-modal">
     <div class="modal-box">
       <div class="modal-header">
@@ -1406,6 +1415,7 @@
     </div>
   </div>
 
+  <!-- Gemini連携モーダル -->
   <div class="modal-backdrop" id="gemini-modal">
     <div class="modal-box">
       <div class="modal-header">
@@ -1427,7 +1437,8 @@
       </div>
     </div>
   </div>
-    <script>
+
+  <script>
     const STORAGE_KEY = "mono_wiki_note_v1";
     let store = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"items":[]}');
 
@@ -2092,6 +2103,7 @@
       }
     });
 
+    // PDF範囲・項目選択＆直接PDFバイナリ生成（落ち着いたノート風レイアウト）
     function getFilteredPdfCandidates() {
       const allowMed = document.getElementById("pdf-chk-medical").checked;
       const allowDiary = document.getElementById("pdf-chk-diary").checked;
@@ -2226,14 +2238,26 @@
       return result;
     }
 
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + w, y, x + w, y + h, radius);
+      ctx.arcTo(x + w, y + h, x, y + h, radius);
+      ctx.arcTo(x, y + h, x, y, radius);
+      ctx.arcTo(x, y, x + w, y, radius);
+      ctx.closePath();
+    }
+
     function buildMultiPagePdfBlob(candidates, rangeText) {
       const PAGE_W = 1240;
       const PAGE_H = 1754;
-      const MARGIN_X = 64;
-      const MARGIN_Y = 64;
+      const MARGIN_X = 76;
+      const MARGIN_Y = 72;
       const CONTENT_W = PAGE_W - MARGIN_X * 2;
-      const MAX_Y = PAGE_H - MARGIN_Y;
-      const FONT_FAMILY = '-apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif';
+      const MAX_Y = PAGE_H - MARGIN_Y - 24;
+      const FONT_FAMILY = '"Hiragino Mincho ProN", "Yu Mincho", "Hiragino Sans", serif';
+      const SANS_FAMILY = '"Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif';
 
       const pages = [];
       let canvas = null;
@@ -2245,47 +2269,67 @@
         canvas.width = PAGE_W;
         canvas.height = PAGE_H;
         ctx = canvas.getContext("2d");
-        ctx.fillStyle = "#ffffff";
+
+        // 温かみのある落ち着いた紙面背景（ごく淡いアイボリー）
+        ctx.fillStyle = "#fcfbf8";
         ctx.fillRect(0, 0, PAGE_W, PAGE_H);
+
+        // ノート・便せん風の淡い横罫線（控えめ）
+        ctx.strokeStyle = "#f0ede6";
+        ctx.lineWidth = 1;
+        for (let ly = MARGIN_Y + 42; ly < PAGE_H - MARGIN_Y; ly += 34) {
+          ctx.beginPath();
+          ctx.moveTo(MARGIN_X - 8, ly);
+          ctx.lineTo(PAGE_W - MARGIN_X + 8, ly);
+          ctx.stroke();
+        }
+
         pages.push(canvas);
         curY = MARGIN_Y;
 
         if (isFirst) {
-          ctx.fillStyle = "#111111";
-          ctx.font = `bold 28px ${FONT_FAMILY}`;
-          ctx.fillText("記録レポート", MARGIN_X, curY + 26);
+          ctx.fillStyle = "#3a352f";
+          ctx.font = `bold 29px ${FONT_FAMILY}`;
+          ctx.fillText("服薬と日々の記録", MARGIN_X, curY + 28);
 
-          ctx.fillStyle = "#444444";
-          ctx.font = `20px ${FONT_FAMILY}`;
-          const metaStr = `対象: ${rangeText} ／ 件数: ${candidates.length}件`;
+          ctx.fillStyle = "#7a7267";
+          ctx.font = `19px ${SANS_FAMILY}`;
+          const metaStr = `${rangeText}（${candidates.length}件）`;
           const metaW = ctx.measureText(metaStr).width;
-          ctx.fillText(metaStr, PAGE_W - MARGIN_X - metaW, curY + 25);
+          ctx.fillText(metaStr, PAGE_W - MARGIN_X - metaW, curY + 26);
 
-          curY += 38;
-          ctx.strokeStyle = "#111111";
-          ctx.lineWidth = 3;
+          curY += 44;
+          ctx.strokeStyle = "#c8bfb2";
+          ctx.lineWidth = 2;
           ctx.beginPath();
           ctx.moveTo(MARGIN_X, curY);
           ctx.lineTo(PAGE_W - MARGIN_X, curY);
           ctx.stroke();
-          curY += 16;
+
+          ctx.strokeStyle = "#e3dcd2";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(MARGIN_X, curY + 5);
+          ctx.lineTo(PAGE_W - MARGIN_X, curY + 5);
+          ctx.stroke();
+
+          curY += 24;
         }
       }
 
       startNewPage(true);
 
-      const innerPadX = 18;
-      const innerPadY = 14;
+      const innerPadX = 12;
       const innerW = CONTENT_W - innerPadX * 2;
 
-      for (const item of candidates) {
+      for (let idx = 0; idx < candidates.length; idx++) {
+        const item = candidates[idx];
         const dKey = getItemDateKey(item);
         const typeLabel = item.type === "medical" ? "病院日記" : (item.type === "diary" ? "通常日記" : "メモ");
-        const titlePart = item.title ? `：${item.title}` : "";
-        const headLine = `【${typeLabel}】 ${dKey}${titlePart}`;
+        const titlePart = item.title ? ` ${item.title}` : "";
 
-        ctx.font = `22px ${FONT_FAMILY}`;
-        const lineHeight = 31;
+        ctx.font = `22px ${SANS_FAMILY}`;
+        const lineHeight = 33;
 
         let medLines = [];
         if (item.type === "medical") {
@@ -2294,77 +2338,99 @@
             : (item.medDose || "—");
           const timeText = item.medOffDay ? "休薬日" : (item.medTime || "—");
           const medSummary = [item.medName || "—", doseText, timeText].join(" / ");
-          medLines.push(...wrapTextLines(ctx, `服薬: ${medSummary}`, innerW));
+          medLines.push(...wrapTextLines(ctx, `服薬：${medSummary}`, innerW - 24));
           if ((item.medCondition || "").trim()) {
-            medLines.push(...wrapTextLines(ctx, `体調: ${item.medCondition.trim()}`, innerW));
+            medLines.push(...wrapTextLines(ctx, `体調：${item.medCondition.trim()}`, innerW - 24));
           }
         }
 
         const bodyText = stripHtml(item.bodyHtml).trim();
         const bodyLines = bodyText ? wrapTextLines(ctx, bodyText, innerW) : [];
 
-        const headH = 34;
-        const medH = medLines.length > 0 ? (medLines.length * lineHeight + 12) : 0;
-        const bodyH = bodyLines.length > 0 ? (bodyLines.length * lineHeight + 6) : 0;
-        const boxH = innerPadY * 2 + headH + medH + bodyH;
+        const headH = 36;
+        const medH = medLines.length > 0 ? (medLines.length * lineHeight + 18) : 0;
+        const bodyH = bodyLines.length > 0 ? (bodyLines.length * lineHeight + 8) : 0;
+        const entryH = headH + medH + bodyH + 14;
 
-        if (curY + boxH > MAX_Y && curY > MARGIN_Y + 60) {
+        if (curY + entryH > MAX_Y && curY > MARGIN_Y + 70) {
           startNewPage(false);
         }
 
-        ctx.strokeStyle = "#555555";
-        ctx.lineWidth = 2;
-        ctx.strokeRect(MARGIN_X, curY, CONTENT_W, boxH);
+        let y = curY;
 
-        let y = curY + innerPadY;
+        // やわらかい種別ピルバッジ（枠線なし・淡い色面）
+        ctx.font = `bold 17px ${SANS_FAMILY}`;
+        const badgeW = ctx.measureText(typeLabel).width + 20;
+        ctx.fillStyle = item.type === "medical" ? "#e5eef7" : "#ece8e1";
+        drawRoundedRect(ctx, MARGIN_X, y + 2, badgeW, 26, 13);
+        ctx.fill();
 
-        ctx.fillStyle = "#111111";
+        ctx.fillStyle = item.type === "medical" ? "#3b5e80" : "#5e564d";
+        ctx.fillText(typeLabel, MARGIN_X + 10, y + 21);
+
+        // 日付・タイトル見出し
+        ctx.fillStyle = "#332e29";
         ctx.font = `bold 23px ${FONT_FAMILY}`;
-        ctx.fillText(headLine, MARGIN_X + innerPadX, y + 22);
-        y += 30;
+        ctx.fillText(`${dKey}${titlePart}`, MARGIN_X + badgeW + 14, y + 23);
+        y += headH;
 
-        ctx.strokeStyle = "#cccccc";
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(MARGIN_X + innerPadX, y);
-        ctx.lineTo(PAGE_W - MARGIN_X - innerPadX, y);
-        ctx.stroke();
-        y += 8;
-
+        // 服薬・体調帯（硬い枠線なし、角丸の淡い背景帯と左アクセントのみ）
         if (medLines.length > 0) {
-          const medBoxH = medLines.length * lineHeight + 8;
-          ctx.fillStyle = "#f2f5f9";
-          ctx.fillRect(MARGIN_X + innerPadX, y, innerW, medBoxH);
-          ctx.fillStyle = "#111111";
-          ctx.font = `21px ${FONT_FAMILY}`;
-          let my = y + 24;
+          const medBoxH = medLines.length * lineHeight + 12;
+          ctx.fillStyle = "#f4f1ea";
+          drawRoundedRect(ctx, MARGIN_X + innerPadX, y, innerW, medBoxH, 8);
+          ctx.fill();
+
+          ctx.fillStyle = "#8faec9";
+          drawRoundedRect(ctx, MARGIN_X + innerPadX, y + 6, 4, medBoxH - 12, 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#3b3630";
+          ctx.font = `21px ${SANS_FAMILY}`;
+          let my = y + 27;
           for (const ml of medLines) {
-            ctx.fillText(ml, MARGIN_X + innerPadX + 8, my);
+            ctx.fillText(ml, MARGIN_X + innerPadX + 16, my);
             my += lineHeight;
           }
-          y += medBoxH + 8;
+          y += medBoxH + 10;
         }
 
+        // 日記・本文（自然なノート記述）
         if (bodyLines.length > 0) {
-          ctx.fillStyle = "#111111";
-          ctx.font = `22px ${FONT_FAMILY}`;
-          let by = y + 22;
+          ctx.fillStyle = "#2b2723";
+          ctx.font = `22px ${SANS_FAMILY}`;
+          let by = y + 24;
           for (const bl of bodyLines) {
             ctx.fillText(bl, MARGIN_X + innerPadX, by);
             by += lineHeight;
           }
+          y = by - 6;
         }
 
-        curY += boxH + 14;
+        curY = y + 12;
+
+        // 最後の項目以外は、薄い点線でやさしく区切る
+        if (idx < candidates.length - 1 && curY + 24 < MAX_Y) {
+          ctx.save();
+          ctx.strokeStyle = "#d5cec2";
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([4, 6]);
+          ctx.beginPath();
+          ctx.moveTo(MARGIN_X + 12, curY);
+          ctx.lineTo(PAGE_W - MARGIN_X - 12, curY);
+          ctx.stroke();
+          ctx.restore();
+          curY += 18;
+        }
       }
 
       pages.forEach((pg, idx) => {
         const pctx = pg.getContext("2d");
-        pctx.fillStyle = "#666666";
+        pctx.fillStyle = "#8c8377";
         pctx.font = `18px ${FONT_FAMILY}`;
-        const label = `${idx + 1} / ${pages.length}`;
+        const label = `— ${idx + 1} / ${pages.length} —`;
         const lw = pctx.measureText(label).width;
-        pctx.fillText(label, PAGE_W - MARGIN_X - lw, PAGE_H - 28);
+        pctx.fillText(label, (PAGE_W - lw) / 2, PAGE_H - 30);
       });
 
       return assemblePdfFromCanvases(pages);
@@ -2473,7 +2539,7 @@
         const rangeText = (startD || endD) ? `${startD || "最初"} 〜 ${endD || "最新"}` : "全期間（選択項目）";
 
         const pdfBlob = buildMultiPagePdfBlob(candidates, rangeText);
-        const fileName = `記録レポート_${formatDateKey(new Date())}.pdf`;
+        const fileName = `服薬と日々の記録_${formatDateKey(new Date())}.pdf`;
         const pdfFile = new File([pdfBlob], fileName, { type: "application/pdf" });
 
         if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
@@ -2509,6 +2575,7 @@
       }
     });
 
+    // パレット・混色皿・手描き
     function initProPaletteUI() {
       const grid = document.getElementById("palette-grid");
       grid.innerHTML = PALETTE_36.map(hex =>
