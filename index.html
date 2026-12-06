@@ -537,7 +537,7 @@
     .ctrl-row {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       width: 100%;
     }
     .seg-group {
@@ -570,10 +570,10 @@
       background: var(--surface);
       border: 1px solid var(--ink);
       border-radius: 5px;
-      padding: 1px 6px;
+      padding: 1px 5px;
       height: 24px;
       flex: 1;
-      min-width: 64px;
+      min-width: 58px;
       justify-content: flex-end;
       gap: 2px;
     }
@@ -594,8 +594,8 @@
       color: var(--ink-sub);
     }
     .color-dot {
-      width: 21px;
-      height: 21px;
+      width: 18px;
+      height: 18px;
       border-radius: 50%;
       border: 2px solid var(--surface);
       box-shadow: 0 0 0 1px #999;
@@ -604,7 +604,7 @@
     }
     .color-dot.active {
       box-shadow: 0 0 0 2px var(--ink);
-      transform: scale(1.1);
+      transform: scale(1.08);
     }
     .tool-toggle-btn {
       border: 1px solid var(--ink);
@@ -613,13 +613,14 @@
       color: var(--ink);
       font-size: 11px;
       font-weight: 600;
-      padding: 3px 8px;
+      padding: 3px 6px;
       cursor: pointer;
       white-space: nowrap;
       height: 24px;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
+      flex-shrink: 0;
     }
     .tool-toggle-btn.active {
       background: var(--ink);
@@ -941,7 +942,7 @@
           </div>
 
           <div class="ctrl-row">
-            <div id="simple-colors" style="display:flex;gap:4px;align-items:center;">
+            <div id="simple-colors" style="display:flex;gap:3px;align-items:center;flex-shrink:0;">
               <span class="color-dot active" data-color="#111111" style="background:#111111;"></span>
               <span class="color-dot" data-color="#888888" style="background:#888888;"></span>
               <span class="color-dot" data-color="#d93025" style="background:#d93025;"></span>
@@ -951,8 +952,8 @@
             <button class="tool-toggle-btn" id="btn-eraser">消しゴム</button>
             <button class="tool-toggle-btn" id="btn-bucket">バケツ</button>
             <button class="tool-toggle-btn" id="btn-pro-mode" style="margin-left:auto;">
-              <span>🎨 パレット</span>
-              <span id="palette-indicator-dot" style="width:9px;height:9px;border-radius:50%;background:#111111;border:1px solid #999;display:inline-block;"></span>
+              <span>パレット</span>
+              <span id="palette-indicator-dot" style="width:8px;height:8px;border-radius:50%;background:#111111;border:1px solid #999;display:inline-block;"></span>
             </button>
           </div>
         </div>
@@ -1750,6 +1751,8 @@
       if (!on) {
         trackpadTouchId = null;
         drawTouchId = null;
+        lastTouchX = null;
+        lastTouchY = null;
         if (activeTool === "eyedropper") activeTool = "draw";
         finishDrawStroke();
       }
@@ -1833,10 +1836,17 @@
       setActiveTool(activeTool === "eyedropper" ? "draw" : "eyedropper");
     });
 
+    // トラックパッド指移動（ジャンプ防止・滑らかな追従）
     const trackpad = document.getElementById("trackpad");
     let trackpadTouchId = null;
     let lastTouchX = null;
     let lastTouchY = null;
+
+    function clampStep(delta, maxAbs = 28) {
+      if (delta > maxAbs) return maxAbs;
+      if (delta < -maxAbs) return -maxAbs;
+      return delta;
+    }
 
     trackpad.addEventListener("touchstart", (e) => {
       e.preventDefault();
@@ -1851,12 +1861,23 @@
       e.preventDefault();
       if (trackpadTouchId === null) return;
       const t = Array.from(e.touches).find(touch => touch.identifier === trackpadTouchId);
-      if (!t || lastTouchX === null) return;
+      if (!t) return;
 
-      const dx = (t.clientX - lastTouchX) * 1.35;
-      const dy = (t.clientY - lastTouchY) * 1.35;
+      if (lastTouchX === null || lastTouchY === null) {
+        lastTouchX = t.clientX;
+        lastTouchY = t.clientY;
+        return;
+      }
+
+      const rawDx = (t.clientX - lastTouchX) * 1.05;
+      const rawDy = (t.clientY - lastTouchY) * 1.05;
       lastTouchX = t.clientX;
       lastTouchY = t.clientY;
+
+      // 1イベントあたりの急激な飛びを抑制
+      const dx = clampStep(rawDx, 28);
+      const dy = clampStep(rawDy, 28);
+      if (Math.abs(dx) < 0.2 && Math.abs(dy) < 0.2) return;
 
       const sheet = document.getElementById("paper-sheet");
       pointerX = Math.max(4, Math.min(sheet.clientWidth - 4, pointerX + dx));
@@ -1866,8 +1887,8 @@
       const scrollEl = document.getElementById("paper-scroll");
       const viewTop = scrollEl.scrollTop;
       const viewBottom = viewTop + scrollEl.clientHeight;
-      if (pointerY > viewBottom - 40) scrollEl.scrollTop += 6;
-      if (pointerY < viewTop + 40) scrollEl.scrollTop -= 6;
+      if (pointerY > viewBottom - 40) scrollEl.scrollTop += 4;
+      if (pointerY < viewTop + 40) scrollEl.scrollTop -= 4;
 
       if (isPressingDraw && activeStroke) {
         if (activeStroke.brush === "oil" && !activeStroke.eraser) {
