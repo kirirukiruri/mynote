@@ -426,7 +426,7 @@
 
 <script>
 (() => {
-  const STORAGE_KEY = 'note_studio_parts_v4';
+  const STORAGE_KEY = 'note_studio_parts_v5';
 
   function todayStr() {
     const d = new Date();
@@ -894,7 +894,7 @@
     document.getElementById('btn-pin').classList.toggle('active', toolMode === 'pin');
     document.getElementById('btn-fill').classList.toggle('active', fillActive);
 
-    aSub.textContent = selectedPartIds.length > 1 ? 'まとめて掴む' : 'つかむ';
+    aSub.textContent = selectedPartIds.length > 1 ? 'まとめて移動' : 'つかむ・回す';
 
     if (toolMode === 'shape') {
       bSub.textContent = '頂点描く';
@@ -1245,37 +1245,26 @@
     updateABCLabels();
   }
 
-  function findJointPinForPart(page, part) {
-    const pins = page.pins || [];
-    if (pins.length === 0) return null;
-    let best = null;
-    let bestDist = 48;
-    pins.forEach(pin => {
-      const d = Math.hypot(pin.x - part.x, pin.y - part.y);
-      if (d <= bestDist || isPointNearPart(part, pin.x, pin.y, 18)) {
-        if (d < bestDist) {
-          bestDist = d;
-          best = pin;
-        }
+  // この鋲が打たれているパーツ一覧を取得（打たれた瞬間に記録されたもの＋近接判定）
+  function getPartsAffectedByPin(page, pin) {
+    if (!pin) return [];
+    const parts = page.parts || [];
+    if (Array.isArray(pin.targetPartIds) && pin.targetPartIds.length > 0) {
+      const matched = parts.filter(p => pin.targetPartIds.includes(p.id));
+      if (matched.length > 0) return matched;
+    }
+    return parts.filter(p => isPointNearPart(p, pin.x, pin.y, 14));
+  }
+
+  // 指定パーツに打たれている鋲（そのパーツだけが鋲の影響を受ける）
+  function getPinsAttachedToPart(page, part) {
+    if (!part) return [];
+    return (page.pins || []).filter(pin => {
+      if (Array.isArray(pin.targetPartIds) && pin.targetPartIds.length > 0) {
+        return pin.targetPartIds.includes(part.id);
       }
+      return isPointNearPart(part, pin.x, pin.y, 14);
     });
-    return best;
-  }
-
-  // パーツに打たれた鋲（またはパーツの近くにある鋲）を取得
-  function getAttachedPinsForPart(page, part) {
-    const pins = page.pins || [];
-    return pins.filter(pin => {
-      if (isPointNearPart(part, pin.x, pin.y, 18)) return true;
-      return Math.hypot(pin.x - part.x, pin.y - part.y) <= 36;
-    });
-  }
-
-  // 1本の鋲の近くに複数のパーツがある場合は「接合」されたパーツ群として返す
-  function getJoinedPartsViaPin(page, pin) {
-    return (page.parts || []).filter(p =>
-      isPointNearPart(p, pin.x, pin.y, 20) || Math.hypot(p.x - pin.x, p.y - pin.y) <= 40
-    );
   }
 
   function rotatePartAroundPoint(part, pivotX, pivotY, deg) {
@@ -1289,9 +1278,19 @@
     part.angle = ((part.angle || 0) + deg) % 360;
   }
 
+  function moveCursorBy(dx, dy) {
+    cursor = {
+      x: Math.max(0, Math.min(layerUi.width - 1, cursor.x + dx)),
+      y: Math.max(0, Math.min(layerUi.height - 1, cursor.y + dy))
+    };
+  }
+
   function applyGrabMoveOrRotate(dx, dy) {
     const page = getCurrentPage();
     if (!page) return;
+
+    // つまむ時もカーソル自体が一緒に移動する
+    moveCursorBy(dx, dy);
 
     let targetIds = selectedPartIds.slice();
     if (targetIds.length === 0) {
@@ -1303,61 +1302,41 @@
     }
 
     if (targetIds.length > 0) {
-      const movingPartMap = new Map();
-      const movingPinMap = new Map();
+      const targets = (page.parts || []).filter(p => targetIds.includes(p.id));
 
-      const addPartAndAttachedPins = part => {
-        if (!part || movingPartMap.has(part.id)) return;
-        movingPartMap.set(part.id, part);
-        getAttachedPinsForPart(page, part).forEach(pin => {
-          movingPinMap.set(pin.id, pin);
-        });
-      };
-
-      const seedParts = (page.parts || []).filter(p => targetIds.includes(p.id));
-      seedParts.forEach(p => addPartAndAttachedPins(p));
-
-      // 鋲で接合された他のパーツ（図形・文字・線・写真）も一緒に移動させる
-      const seedPinIds = Array.from(movingPinMap.keys());
-      seedPinIds.forEach(pinId => {
-        const pin = (page.pins || []).find(item => item.id === pinId);
-        if (!pin) return;
-        getJoinedPartsViaPin(page, pin).forEach(joinedPart => {
-          addPartAndAttachedPins(joinedPart);
-        });
-      });
-
-      const movingParts = Array.from(movingPartMap.values());
-      const movingPins = Array.from(movingPinMap.values());
-
-      // 単一パーツが対象で、そのパーツに関節（鋲）がある場合 → 鋲を中心に回転
-      if (movingParts.length === 1 && seedParts.length === 1) {
-        const part = movingParts[0];
-        const jointPin = findJointPinForPart(page, part);
-        if (jointPin) {
-          const deg = (dx + dy) * 0.9;
-          rotatePartAroundPoint(part, jointPin.x, jointPin.y, deg);
+      // 単一パーツが選択されていて、そのパーツに鋲が打たれている場合 → 鋲を中心に回転
+      if (targets.length === 1) {
+        const part = targets[0];
+        const attachedPins = getPinsAttachedToPart(page, part);
+        if (attachedPins.length > 0) {
+          const pivotPin = attachedPins[attachedPins.length - 1];
+          const deg = (dx + dy) * 1.2;
+          rotatePartAroundPoint(part, pivotPin.x, pivotPin.y, deg);
           renderPartsLayer();
           return;
         }
       }
 
-      // パーツ（＋打たれた鋲・接合されたパーツ）をそのまま平行移動
-      movingParts.forEach(part => {
+      // 複数パーツ選択時（胴体＋足など）、または鋲のない単一パーツ → 選択パーツとそれに打たれた鋲を一緒に平行移動
+      const movingPinMap = new Map();
+      targets.forEach(part => {
         part.x += dx;
         part.y += dy;
+        getPinsAttachedToPart(page, part).forEach(pin => {
+          movingPinMap.set(pin.id, pin);
+        });
       });
-      movingPins.forEach(pin => {
+      movingPinMap.forEach(pin => {
         pin.x += dx;
         pin.y += dy;
       });
 
       renderPartsLayer();
-      if (movingPins.length > 0) renderPins(page);
+      if (movingPinMap.size > 0) renderPins(page);
       return;
     }
 
-    // パーツ未選択時は鋲自体を移動
+    // パーツ未選択時は選択中の鋲自体を移動
     if (selectedPinId) {
       const pin = (page.pins || []).find(p => p.id === selectedPinId);
       if (pin) {
@@ -1366,6 +1345,8 @@
         renderPins(page);
       }
     }
+
+    drawCursorAndSelection();
   }
 
   function deleteSelectedCanvasItem() {
@@ -1382,7 +1363,13 @@
     }
 
     if (selectedPartIds.length > 0) {
-      page.parts = (page.parts || []).filter(p => !selectedPartIds.includes(p.id));
+      const deletedSet = new Set(selectedPartIds);
+      page.parts = (page.parts || []).filter(p => !deletedSet.has(p.id));
+      (page.pins || []).forEach(pin => {
+        if (Array.isArray(pin.targetPartIds)) {
+          pin.targetPartIds = pin.targetPartIds.filter(id => !deletedSet.has(id));
+        }
+      });
       selectedPartIds = [];
       renderPartsLayer();
       updateABCLabels();
@@ -1472,11 +1459,18 @@
 
     if (toolMode === 'pin') {
       if (!Array.isArray(page.pins)) page.pins = [];
+      // 鋲を打つ位置に重なっているパーツを特定（鋲の影響を受けるのは打たれたパーツのみ）
+      const hitParts = (page.parts || []).filter(p => isPointNearPart(p, cursor.x, cursor.y, 16));
+      const targetPartIds = hitParts.length > 0
+        ? hitParts.map(p => p.id)
+        : (selectedPartIds.length === 1 ? [selectedPartIds[0]] : []);
+
       const newPin = {
         id: 'pin-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
         x: cursor.x,
         y: cursor.y,
-        fixed: false
+        fixed: false,
+        targetPartIds
       };
       page.pins.push(newPin);
       selectedPinId = newPin.id;
@@ -1599,18 +1593,16 @@
       return;
     }
 
-    const nx = Math.max(0, Math.min(layerUi.width - 1, cursor.x + dx));
-    const ny = Math.max(0, Math.min(layerUi.height - 1, cursor.y + dy));
+    moveCursorBy(dx, dy);
 
     if (isBDrawingStroke && activeDraftPart) {
       activeDraftPart.points.push({
-        x: nx - activeDraftPart.x,
-        y: ny - activeDraftPart.y
+        x: cursor.x - activeDraftPart.x,
+        y: cursor.y - activeDraftPart.y
       });
       renderPartsLayer();
     }
 
-    cursor = { x: nx, y: ny };
     drawCursorAndSelection();
   });
 
