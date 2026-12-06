@@ -642,7 +642,6 @@
     document.getElementById('btn-pin').classList.toggle('active', toolMode === 'pin');
     document.getElementById('btn-fill').classList.toggle('active', fillActive);
 
-    // Aは常に「つかむ」（範囲選択中は範囲選択確定／解除も兼ねる）
     aSub.textContent = isRangeSelecting ? '範囲確定' : 'つかむ';
 
     if (toolMode === 'shape') {
@@ -726,7 +725,6 @@
       el.style.top = pin.y + 'px';
       el.textContent = String(idx + 1);
 
-      // 鋲を押すと：1回で鋲を打つ／もう一度押すと鋲固定／もう一度押すと鋲解除
       el.addEventListener('click', ev => {
         ev.stopPropagation();
         selectedPinId = pin.id;
@@ -891,7 +889,6 @@
     saveState();
   }
 
-  // カーソル位置のヒット判定と選択・つかみ移動・回転
   function hitTestAtCursor() {
     const page = getCurrentPage();
     if (!page) return null;
@@ -906,7 +903,6 @@
     });
     if (hitImg) return { type: 'img', id: hitImg.id };
 
-    // キャンバス上の不透明ピクセル判定
     if (layerOver.width > 0 && layerOver.height > 0) {
       const px = Math.floor(cursor.x);
       const py = Math.floor(cursor.y);
@@ -944,7 +940,6 @@
 
     const fixedPin = (page.pins || []).find(p => p.fixed);
     if (fixedPin) {
-      // 鋲固定中は鋲を中心に回転
       const deg = (dx + dy) * 0.8;
       if (selectedImgId) {
         const im = (page.images || []).find(i => i.id === selectedImgId);
@@ -972,7 +967,6 @@
       return;
     }
 
-    // 通常の移動（つかみ中）
     if (selectedImgId) {
       const im = (page.images || []).find(i => i.id === selectedImgId);
       if (im) {
@@ -996,7 +990,6 @@
       }
     }
 
-    // 固定されていない鋲は対象と一緒に移動
     (page.pins || []).forEach(p => {
       if (!p.fixed && (!selectedPinId || p.id === selectedPinId)) {
         p.x += dx;
@@ -1053,7 +1046,6 @@
     }
   }
 
-  // ぬり（フラッドフィル）
   function floodFill(ctx, startX, startY, hexColor) {
     const w = ctx.canvas.width;
     const h = ctx.canvas.height;
@@ -1096,7 +1088,6 @@
     ctx.putImageData(imgData, 0, 0);
   }
 
-  // Bボタン押下：描く / 頂点描く / 鋲を押す
   function triggerBAction() {
     const page = getCurrentPage();
     if (!page) return;
@@ -1164,7 +1155,6 @@
       return;
     }
 
-    // 通常の描く操作
     ctxOver.save();
     ctxOver.fillStyle = color;
     ctxOver.beginPath();
@@ -1174,7 +1164,6 @@
     snapshotPageToTM(page);
   }
 
-  // Aボタン：カーソル合わせて1回押すと選択／押し続けるとつかむ／何もない所で移動してAで範囲選択
   const btnA = document.getElementById('btn-a');
   const btnB = document.getElementById('btn-b');
   const btnPad = document.getElementById('btn-pad');
@@ -1191,7 +1180,6 @@
 
     const hit = hitTestAtCursor();
     if (!hit && !isRangeSelecting) {
-      // 何もないところにカーソルを置いて移動→Aで範囲選択開始
       isRangeSelecting = true;
       rangeStart = { x: cursor.x, y: cursor.y };
       selectionBox = { x1: cursor.x, y1: cursor.y, x2: cursor.x, y2: cursor.y };
@@ -1200,7 +1188,6 @@
     }
 
     if (isRangeSelecting) {
-      // 移動後にAを押して範囲選択確定
       isRangeSelecting = false;
       updateABLabels();
       return;
@@ -1220,7 +1207,6 @@
       aHoldTimer = null;
     }
     if (!aIsHolding && !aDidHoldMove && !isRangeSelecting) {
-      // 1回押すと選択
       selectAtCursor();
     }
     aIsHolding = false;
@@ -1232,7 +1218,6 @@
     aIsHolding = false;
   });
 
-  // Bボタン押下中・クリックで描画／頂点／鋲
   let bDrawingStroke = false;
   btnB.addEventListener('pointerdown', e => {
     e.preventDefault();
@@ -1257,7 +1242,6 @@
     lastDrawPt = null;
   });
 
-  // パッド操作：なぞるとカーソル移動／A押し続け中はつかみ移動／範囲選択中は枠拡張／B押し続け中は線描画
   let padLastPt = null;
   btnPad.addEventListener('pointerdown', e => {
     e.preventDefault();
@@ -1315,7 +1299,6 @@
   btnPad.addEventListener('pointerup', endPadMove);
   btnPad.addEventListener('pointercancel', endPadMove);
 
-  // ツール列ボタン
   const colorInput = document.getElementById('color-input');
   const colorSwatch = document.getElementById('color-swatch');
   document.getElementById('btn-color').addEventListener('click', () => colorInput.click());
@@ -1363,7 +1346,6 @@
   document.getElementById('btn-redo').addEventListener('click', redoStep);
   document.getElementById('btn-erase-sel').addEventListener('click', deleteSelectedCanvasItem);
 
-  // 上部ツールバー
   document.getElementById('top-text').addEventListener('click', () => setTopMode('text'));
   document.getElementById('top-draw').addEventListener('click', () => setTopMode('draw'));
   document.getElementById('top-img').addEventListener('click', () => setTopMode('img'));
@@ -1412,7 +1394,6 @@
     setTopMode('draw');
   }
 
-  // タイムマシン
   document.getElementById('btn-tm-prev').addEventListener('click', () => {
     const p = getCurrentPage();
     if (!p || !p.timeMachine || p.timeMachine.length === 0) return;
@@ -1442,7 +1423,6 @@
     syncTmUi();
   });
 
-  // コマ撮り（タイトル除外）
   function buildFrameDataUrl() {
     const w = Math.max(280, layerOver.width || 360);
     const h = Math.max(340, layerOver.height || 440);
@@ -1689,7 +1669,6 @@
     });
   });
 
-  // カレンダー
   function renderCalendar() {
     const y = state.calYear;
     const m = state.calMonth;
@@ -1749,7 +1728,6 @@
     openEditor(nd.id);
   });
 
-  // 辞典
   function renderWikiList() {
     const q = (document.getElementById('wiki-search').value || '').trim().toLowerCase();
     const listEl = document.getElementById('wiki-list');
@@ -1789,7 +1767,6 @@
     renderWikiList();
   });
 
-  // 記憶
   function renderMemoryMemoSelect() {
     const sel = document.getElementById('memory-memo-select');
     sel.innerHTML = state.pages.map(p =>
@@ -1853,4 +1830,56 @@
     r.onload = () => {
       try {
         const data = JSON.parse(r.result);
-        const p = state.pages.find(
+        const p = state.pages.find(i => i.id === document.getElementById('memory-memo-select').value) || getCurrentPage();
+        p.stopMotion = Array.isArray(data.stopMotion) ? data.stopMotion : [];
+        saveState();
+        updateMemoryStatus();
+      } catch {}
+    };
+    r.readAsText(file);
+    e.target.value = '';
+  });
+
+  btnBack.addEventListener('click', () => switchView('notes'));
+  btnDelete.addEventListener('click', deleteSelectedOrCurrent);
+
+  btnNew.addEventListener('click', () => {
+    const np = {
+      id: 'p-' + Date.now(), type: 'note', date: todayStr(),
+      title: `メモ ${state.pages.length + 1}`, body: '', underData: '', overData: '',
+      images: [], pins: [], timeMachine: [], tmIndex: -1, stopMotion: []
+    };
+    state.pages.unshift(np);
+    openEditor(np.id);
+  });
+
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    b.addEventListener('click', () => switchView(b.dataset.tab));
+  });
+
+  noteTitle.addEventListener('input', () => {
+    const p = getCurrentPage();
+    p.title = noteTitle.value;
+    saveState();
+  });
+
+  let bodyDebounce = null;
+  noteBody.addEventListener('input', () => {
+    const p = getCurrentPage();
+    p.body = noteBody.innerHTML;
+    saveState();
+    clearTimeout(bodyDebounce);
+    bodyDebounce = setTimeout(() => snapshotPageToTM(p), 400);
+  });
+
+  window.addEventListener('resize', () => {
+    if (state.activeTab === 'editor') resizeCanvases();
+  });
+
+  renderNotesList();
+  renderMemoryMemoSelect();
+  switchView(state.activeTab === 'editor' ? 'notes' : (state.activeTab || 'notes'));
+})();
+</script>
+</body>
+</html>
