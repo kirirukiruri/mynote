@@ -483,8 +483,6 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 4px;
-      flex-wrap: wrap;
     }
     .med-grid {
       display: grid;
@@ -1136,6 +1134,133 @@
       resize: none;
       user-select: text;
     }
+
+    /* 追加機能（クラウド保存・ペット・タイムマシン・コマ撮り）の控えめな追加スタイル */
+    .cloud-bar {
+      display: flex;
+      gap: 6px;
+      padding: 6px 12px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+    .cloud-mini-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .cloud-mini-btn:active {
+      background: var(--surface-sub);
+    }
+
+    .memo-extra-chip {
+      display: none;
+    }
+    .memo-extra-chip.visible {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    /* たまごっち風・文字1文字サイズ（約16px）のドット絵ペット */
+    .tamagotchi-pet {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      z-index: 18;
+      pointer-events: auto;
+      cursor: pointer;
+      display: none;
+      image-rendering: pixelated;
+    }
+    .tamagotchi-pet.active {
+      display: block;
+    }
+    .pet-pixel-canvas {
+      width: 16px;
+      height: 16px;
+      display: block;
+      image-rendering: pixelated;
+    }
+    .pet-bubble {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ink);
+      color: var(--surface);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      white-space: nowrap;
+      pointer-events: none;
+      display: none;
+    }
+    .pet-bubble.show {
+      display: block;
+    }
+
+    /* コマ撮り透かしガイド＆コントロールバー（メモのみ） */
+    .stopmo-onion {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 6;
+      opacity: 0.28;
+      display: none;
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: top left;
+    }
+    .stopmo-onion.active {
+      display: block;
+    }
+    .stopmo-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 10px;
+      background: var(--surface-sub);
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      z-index: 32;
+      flex-wrap: wrap;
+    }
+    .stopmo-bar.active {
+      display: flex;
+    }
+
+    /* タイムマシン再生バー（メモのみ） */
+    .timemachine-bar {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      padding: 7px 10px calc(env(safe-area-inset-bottom) + 7px);
+      background: var(--surface-sub);
+      border-top: 1.5px solid var(--ink);
+      font-size: 11px;
+      z-index: 34;
+    }
+    .timemachine-bar.active {
+      display: flex;
+    }
+    .tm-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tm-slider {
+      flex: 1;
+      accent-color: var(--ink);
+    }
   </style>
 </head>
 <body>
@@ -1163,6 +1288,11 @@
         <input type="search" id="search-notes" placeholder="メモを検索...">
       </div>
       <div class="list-scroll" id="notes-list"></div>
+      <div class="cloud-bar" id="cloud-bar">
+        <button type="button" class="cloud-mini-btn" id="cloud-save-btn">☁️ 保存(JSON)</button>
+        <button type="button" class="cloud-mini-btn" id="cloud-load-btn">☁️ 読み込み</button>
+        <input type="file" id="cloud-file-input" accept=".json,application/json" style="display:none;">
+      </div>
     </div>
 
     <div id="view-calendar" class="view">
@@ -1195,6 +1325,10 @@
         <button class="tool-chip" id="tool-draw">ペン手描き</button>
         <button class="tool-chip" id="tool-img">＋ 画像</button>
         <button class="tool-chip" id="tool-gemini">Geminiへ</button>
+        <button class="tool-chip memo-extra-chip" id="tool-timemachine">タイムマシン</button>
+        <button class="tool-chip memo-extra-chip" id="tool-stopmo">コマ撮り</button>
+        <button class="tool-chip memo-extra-chip" id="tool-pet">ペット:OFF</button>
+        <button class="tool-chip memo-extra-chip" id="tool-pet-restore" style="display:none;">元に戻す</button>
         <input type="file" id="img-file-input" accept="image/*" multiple style="display:none;">
       </div>
 
@@ -1256,8 +1390,37 @@
           <canvas id="canvas-under" class="draw-canvas"></canvas>
           <div id="note-body" contenteditable="true"></div>
           <canvas id="canvas-over" class="draw-canvas"></canvas>
+          <div id="stopmo-onion" class="stopmo-onion"></div>
           <div id="media-layer"></div>
+          <div id="tamagotchi-pet" class="tamagotchi-pet" title="タップで声かけ">
+            <div class="pet-bubble" id="pet-bubble">ぴこ</div>
+            <canvas id="pet-pixel-canvas" class="pet-pixel-canvas" width="16" height="16"></canvas>
+          </div>
           <div id="draw-pointer"></div>
+        </div>
+      </div>
+
+      <div class="stopmo-bar" id="stopmo-bar">
+        <span id="stopmo-status">コマ: 0枚</span>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          <button type="button" class="mini-btn" id="stopmo-snap-btn">● 1コマ撮る</button>
+          <button type="button" class="mini-btn" id="stopmo-export-btn">🎬 書き出し</button>
+          <button type="button" class="mini-btn" id="stopmo-clear-btn">クリア</button>
+          <button type="button" class="mini-btn" id="stopmo-close-btn">閉じる</button>
+        </div>
+      </div>
+
+      <div class="timemachine-bar" id="timemachine-bar">
+        <div class="tm-row">
+          <button type="button" class="mini-btn" id="tm-play-btn">▶ 再生</button>
+          <input type="range" class="tm-slider" id="tm-slider" min="0" max="0" value="0">
+          <button type="button" class="mini-btn" id="tm-pause-mode-btn">間:そのまま</button>
+          <button type="button" class="mini-btn" id="tm-speed-btn">1x</button>
+          <button type="button" class="mini-btn" id="tm-close-btn">終了</button>
+        </div>
+        <div class="tm-row" style="justify-content:space-between;color:var(--ink-sub);">
+          <span id="tm-info-label">待機中</span>
+          <span id="tm-progress-label">0 / 0</span>
         </div>
       </div>
 
@@ -2270,11 +2433,9 @@
         canvas.height = PAGE_H;
         ctx = canvas.getContext("2d");
 
-        // 温かみのある落ち着いた紙面背景（ごく淡いアイボリー）
         ctx.fillStyle = "#fcfbf8";
         ctx.fillRect(0, 0, PAGE_W, PAGE_H);
 
-        // ノート・便せん風の淡い横罫線（控えめ）
         ctx.strokeStyle = "#f0ede6";
         ctx.lineWidth = 1;
         for (let ly = MARGIN_Y + 42; ly < PAGE_H - MARGIN_Y; ly += 34) {
@@ -2358,7 +2519,6 @@
 
         let y = curY;
 
-        // やわらかい種別ピルバッジ（枠線なし・淡い色面）
         ctx.font = `bold 17px ${SANS_FAMILY}`;
         const badgeW = ctx.measureText(typeLabel).width + 20;
         ctx.fillStyle = item.type === "medical" ? "#e5eef7" : "#ece8e1";
@@ -2368,13 +2528,11 @@
         ctx.fillStyle = item.type === "medical" ? "#3b5e80" : "#5e564d";
         ctx.fillText(typeLabel, MARGIN_X + 10, y + 21);
 
-        // 日付・タイトル見出し
         ctx.fillStyle = "#332e29";
         ctx.font = `bold 23px ${FONT_FAMILY}`;
         ctx.fillText(`${dKey}${titlePart}`, MARGIN_X + badgeW + 14, y + 23);
         y += headH;
 
-        // 服薬・体調帯（硬い枠線なし、角丸の淡い背景帯と左アクセントのみ）
         if (medLines.length > 0) {
           const medBoxH = medLines.length * lineHeight + 12;
           ctx.fillStyle = "#f4f1ea";
@@ -2395,7 +2553,6 @@
           y += medBoxH + 10;
         }
 
-        // 日記・本文（自然なノート記述）
         if (bodyLines.length > 0) {
           ctx.fillStyle = "#2b2723";
           ctx.font = `22px ${SANS_FAMILY}`;
@@ -2409,7 +2566,6 @@
 
         curY = y + 12;
 
-        // 最後の項目以外は、薄い点線でやさしく区切る
         if (idx < candidates.length - 1 && curY + 24 < MAX_Y) {
           ctx.save();
           ctx.strokeStyle = "#d5cec2";
@@ -3716,6 +3872,632 @@
         document.getElementById("gemini-modal").classList.remove("active");
       }, 300);
     });
+
+    // === 1. iCloud / Googleドライブ（JSONファイル経由）保存・読み込み ===
+    function buildFullBackupPayload() {
+      return {
+        app: "mono_wiki_note",
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        items: store.items
+      };
+    }
+
+    document.getElementById("cloud-save-btn").addEventListener("click", async () => {
+      const payload = JSON.stringify(buildFullBackupPayload(), null, 2);
+      const fileName = `mynote_backup_${formatDateKey(new Date())}.json`;
+      const blob = new Blob([payload], { type: "application/json" });
+      const file = new File([blob], fileName, { type: "application/json" });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: fileName
+          });
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileName;
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    });
+
+    document.getElementById("cloud-load-btn").addEventListener("click", () => {
+      document.getElementById("cloud-file-input").click();
+    });
+
+    document.getElementById("cloud-file-input").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = "";
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          const importedItems = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.items) ? parsed.items : null);
+          if (!importedItems) {
+            alert("読み込めないファイル形式です。");
+            return;
+          }
+          const mergeMode = confirm("「OK」を押すと今のデータに【追加】します。「キャンセル」を押すと今のデータを【上書き】して復元します。");
+          if (mergeMode) {
+            const existingIds = new Set(store.items.map(x => x.id));
+            for (const it of importedItems) {
+              if (!it || !it.id) continue;
+              if (existingIds.has(it.id)) {
+                it.id = "id_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+              }
+              store.items.push(it);
+            }
+          } else {
+            store.items = importedItems;
+          }
+          saveStore();
+          renderNotesList();
+          alert(`データを読み込みました（${importedItems.length}件）。`);
+        } catch (err) {
+          alert("JSONファイルの読み込みに失敗しました。");
+        }
+      };
+      reader.readAsText(file, "utf-8");
+    });
+
+    // === 2. ペット機能（たまごっち風 16x16px・1文字サイズ・二重保存） ===
+    const PET_FRAMES = [
+      [
+        "....######......",
+        "...########.....",
+        "..##..##..##....",
+        "..##########....",
+        "..##.#..#.##....",
+        "..##########....",
+        "...########.....",
+        "..##########....",
+        ".##.######.##...",
+        ".##.######.##...",
+        "....######......",
+        "....##..##......",
+        "...##....##.....",
+        "................",
+        "................",
+        "................"
+      ],
+      [
+        "................",
+        "....######......",
+        "...########.....",
+        "..##..##..##....",
+        "..##########....",
+        "..##.#..#.##....",
+        "..##########....",
+        "...########.....",
+        "..##########....",
+        "..##########....",
+        "....######......",
+        "....##..##......",
+        "....##..##......",
+        "................",
+        "................",
+        "................"
+      ]
+    ];
+
+    let petTimer = null;
+    let petWalkPhase = 0;
+
+    function drawPetSprite(phase = 0) {
+      const canvas = document.getElementById("pet-pixel-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, 16, 16);
+      const grid = PET_FRAMES[phase % PET_FRAMES.length];
+      ctx.fillStyle = "#2b2b2b";
+      for (let r = 0; r < 16; r++) {
+        for (let c = 0; c < 16; c++) {
+          if (grid[r][c] === "#") {
+            ctx.fillRect(c, r, 1, 1);
+          }
+        }
+      }
+    }
+
+    function showPetBubble(msg) {
+      const b = document.getElementById("pet-bubble");
+      if (!b) return;
+      b.textContent = msg;
+      b.classList.add("show");
+      setTimeout(() => b.classList.remove("show"), 1400);
+    }
+
+    function ensurePetBackup(item) {
+      if (item && !item.petBackup) {
+        item.petBackup = {
+          title: item.title || "",
+          bodyHtml: item.bodyHtml || "",
+          strokes: JSON.parse(JSON.stringify(item.strokes || [])),
+          media: JSON.parse(JSON.stringify(item.media || []))
+        };
+      }
+    }
+
+    function nibbleMemoCharacter(item) {
+      ensurePetBackup(item);
+      const bodyEl = document.getElementById("note-body");
+      const text = stripHtml(bodyEl.innerHTML);
+      if (text.trim().length > 0 && Math.random() < 0.7) {
+        const trimmed = text.slice(0, -1);
+        bodyEl.textContent = trimmed;
+        item.bodyHtml = bodyEl.innerHTML;
+        showPetBubble("ぱくっ");
+      } else {
+        const wikiWords = store.items.filter(x => x.type === "wiki" && x.title).map(x => x.title);
+        const word = wikiWords.length > 0
+          ? wikiWords[Math.floor(Math.random() * wikiWords.length)].slice(0, 2)
+          : ["ぴ", "ぽ", "む"][Math.floor(Math.random() * 3)];
+        const current = stripHtml(bodyEl.innerHTML);
+        bodyEl.textContent = current + word;
+        item.bodyHtml = bodyEl.innerHTML;
+        showPetBubble(word);
+      }
+      item.updatedAt = Date.now();
+      saveStore();
+      syncPetRestoreBtn(item);
+    }
+
+    function syncPetRestoreBtn(item) {
+      const btn = document.getElementById("tool-pet-restore");
+      if (!btn) return;
+      const isMemo = item && item.type === "note";
+      btn.style.display = (isMemo && item.petBackup) ? "inline-flex" : "none";
+    }
+
+    function startPetLoop() {
+      stopPetLoop();
+      drawPetSprite(0);
+      petTimer = setInterval(() => {
+        const item = getCurrentItem();
+        if (!item || item.type !== "note" || !item.petEnabled) {
+          stopPetLoop();
+          return;
+        }
+        petWalkPhase++;
+        drawPetSprite(petWalkPhase);
+
+        const sheet = document.getElementById("paper-sheet");
+        const petEl = document.getElementById("tamagotchi-pet");
+        const maxX = Math.max(20, (sheet ? sheet.clientWidth : 300) - 32);
+        const maxY = Math.max(120, Math.min(460, (sheet ? sheet.scrollHeight : 420) - 40));
+
+        const curLeft = parseFloat(petEl.style.left || "28");
+        const curTop = parseFloat(petEl.style.top || "140");
+        const nextX = Math.max(14, Math.min(maxX, curLeft + (Math.random() * 28 - 14)));
+        const nextY = Math.max(110, Math.min(maxY, curTop + (Math.random() * 24 - 12)));
+
+        petEl.style.left = Math.round(nextX) + "px";
+        petEl.style.top = Math.round(nextY) + "px";
+
+        if (Math.random() < 0.28) {
+          nibbleMemoCharacter(item);
+        }
+      }, 950);
+    }
+
+    function stopPetLoop() {
+      if (petTimer) {
+        clearInterval(petTimer);
+        petTimer = null;
+      }
+    }
+
+    function syncPetUI(item) {
+      const petBtn = document.getElementById("tool-pet");
+      const petEl = document.getElementById("tamagotchi-pet");
+      const isMemo = item && item.type === "note";
+      const enabled = Boolean(isMemo && item.petEnabled);
+
+      if (petBtn) {
+        petBtn.textContent = enabled ? "ペット:ON" : "ペット:OFF";
+        petBtn.classList.toggle("active", enabled);
+      }
+      if (petEl) {
+        petEl.classList.toggle("active", enabled);
+      }
+      syncPetRestoreBtn(item);
+
+      if (enabled) {
+        startPetLoop();
+      } else {
+        stopPetLoop();
+      }
+    }
+
+    document.getElementById("tool-pet").addEventListener("click", () => {
+      const item = getCurrentItem();
+      if (!item || item.type !== "note") return;
+      item.petEnabled = !item.petEnabled;
+      if (item.petEnabled) {
+        ensurePetBackup(item);
+        showPetBubble("ぽこ！");
+      }
+      saveStore();
+      recordHistory();
+      syncPetUI(item);
+    });
+
+    document.getElementById("tool-pet-restore").addEventListener("click", () => {
+      const item = getCurrentItem();
+      if (!item || item.type !== "note" || !item.petBackup) return;
+      item.title = item.petBackup.title;
+      item.bodyHtml = item.petBackup.bodyHtml;
+      item.strokes = JSON.parse(JSON.stringify(item.petBackup.strokes || []));
+      item.media = JSON.parse(JSON.stringify(item.petBackup.media || []));
+      delete item.petBackup;
+      item.updatedAt = Date.now();
+      saveStore();
+      recordHistory();
+
+      document.getElementById("note-title").value = item.title;
+      document.getElementById("note-body").innerHTML = item.bodyHtml;
+      renderMediaLayer();
+      resizeAndRedrawCanvases();
+      syncPetRestoreBtn(item);
+      showPetBubble("もどった");
+    });
+
+    document.getElementById("tamagotchi-pet").addEventListener("click", () => {
+      showPetBubble(["ぴこ", "もぐ", "きゅ"][Math.floor(Math.random() * 3)]);
+    });
+    // === 3. タイムマシン機能（メモのみ適用・思考の間も再現） ===
+    let tmPlayTimer = null;
+    let tmIndex = 0;
+    let tmPlaying = false;
+    let tmSkipPause = false;
+    const TM_SPEEDS = [1, 2, 5, 10];
+    let tmSpeedIdx = 0;
+
+    function pushTimeMachineEvent(item, kind, payload = {}) {
+      if (!item || item.type !== "note") return;
+      if (!Array.isArray(item.timeMachineEvents)) item.timeMachineEvents = [];
+      const nowTs = Date.now();
+      const prevTs = item.timeMachineEvents.length > 0
+        ? item.timeMachineEvents[item.timeMachineEvents.length - 1].ts
+        : nowTs;
+      const delayMs = Math.max(120, Math.min(120000, nowTs - prevTs));
+      item.timeMachineEvents.push({
+        ts: nowTs,
+        delayMs,
+        kind,
+        title: item.title || "",
+        bodyHtml: item.bodyHtml || "",
+        strokesCount: (item.strokes || []).length,
+        strokes: JSON.parse(JSON.stringify(item.strokes || [])),
+        mediaCount: (item.media || []).length,
+        ...payload
+      });
+      if (item.timeMachineEvents.length > 300) {
+        item.timeMachineEvents.shift();
+      }
+      saveStore();
+    }
+
+    function getEventsForMemo(item) {
+      if (Array.isArray(item.timeMachineEvents) && item.timeMachineEvents.length > 0) {
+        return item.timeMachineEvents;
+      }
+      // 過去メモ向けのフォールバック（1文字ずつ打ち込み再生）
+      const plain = stripHtml(item.bodyHtml || "");
+      if (!plain) {
+        return [{ delayMs: 300, title: item.title || "", bodyHtml: "", strokes: [] }];
+      }
+      const evs = [];
+      for (let i = 1; i <= plain.length; i++) {
+        evs.push({
+          delayMs: 140,
+          title: item.title || "",
+          bodyHtml: escapeHtml(plain.slice(0, i)).replace(/\n/g, "<br>"),
+          strokes: i === plain.length ? JSON.parse(JSON.stringify(item.strokes || [])) : []
+        });
+      }
+      return evs;
+    }
+
+    function applyTimeMachineStep(item, events, idx) {
+      const ev = events[idx];
+      if (!ev) return;
+      document.getElementById("note-title").value = ev.title !== undefined ? ev.title : (item.title || "");
+      document.getElementById("note-body").innerHTML = ev.bodyHtml !== undefined ? ev.bodyHtml : "";
+      const cOver = document.getElementById("canvas-over");
+      const cUnder = document.getElementById("canvas-under");
+      cOver.getContext("2d").clearRect(0, 0, cOver.width, cOver.height);
+      cUnder.getContext("2d").clearRect(0, 0, cUnder.width, cUnder.height);
+      if (Array.isArray(ev.strokes) && ev.strokes.length > 0) {
+        ev.strokes.forEach(s => {
+          if (!s.points || !s.points.length) return;
+          const ctx = (s.layer === "under" ? cUnder : cOver).getContext("2d");
+          renderSingleStroke(ctx, s);
+        });
+      }
+      document.getElementById("tm-slider").value = idx;
+      document.getElementById("tm-progress-label").textContent = `${idx + 1} / ${events.length}`;
+      const waitSec = Math.round((ev.delayMs || 300) / 1000);
+      document.getElementById("tm-info-label").textContent = waitSec >= 3 ? `思考中…（約${waitSec}秒の間）` : "再生中";
+    }
+
+    function stopTimeMachinePlayback() {
+      tmPlaying = false;
+      if (tmPlayTimer) {
+        clearTimeout(tmPlayTimer);
+        tmPlayTimer = null;
+      }
+      document.getElementById("tm-play-btn").textContent = "▶ 再生";
+    }
+
+    function stepTimeMachineForward(item, events) {
+      if (!tmPlaying) return;
+      if (tmIndex >= events.length) {
+        stopTimeMachinePlayback();
+        document.getElementById("tm-info-label").textContent = "再生完了";
+        return;
+      }
+      applyTimeMachineStep(item, events, tmIndex);
+      const rawDelay = events[tmIndex].delayMs || 300;
+      const effectiveDelay = tmSkipPause ? Math.min(rawDelay, 600) : rawDelay;
+      const speed = TM_SPEEDS[tmSpeedIdx];
+      tmIndex++;
+
+      tmPlayTimer = setTimeout(() => {
+        stepTimeMachineForward(item, events);
+      }, Math.max(40, effectiveDelay / speed));
+    }
+
+    function closeTimeMachine() {
+      stopTimeMachinePlayback();
+      document.getElementById("timemachine-bar").classList.remove("active");
+      const item = getCurrentItem();
+      if (item) {
+        document.getElementById("note-title").value = item.title || "";
+        document.getElementById("note-body").innerHTML = item.bodyHtml || "";
+        renderMediaLayer();
+        resizeAndRedrawCanvases();
+      }
+    }
+
+    document.getElementById("tool-timemachine").addEventListener("click", () => {
+      const item = getCurrentItem();
+      if (!item || item.type !== "note") return;
+      const events = getEventsForMemo(item);
+      const bar = document.getElementById("timemachine-bar");
+      bar.classList.add("active");
+      const slider = document.getElementById("tm-slider");
+      slider.max = Math.max(0, events.length - 1);
+      slider.value = 0;
+      tmIndex = 0;
+      applyTimeMachineStep(item, events, 0);
+      tmPlaying = true;
+      document.getElementById("tm-play-btn").textContent = "❚❚ 一時停止";
+      stepTimeMachineForward(item, events);
+    });
+
+    document.getElementById("tm-play-btn").addEventListener("click", () => {
+      const item = getCurrentItem();
+      if (!item || item.type !== "note") return;
+      const events = getEventsForMemo(item);
+      if (tmPlaying) {
+        stopTimeMachinePlayback();
+      } else {
+        if (tmIndex >= events.length) tmIndex = 0;
+        tmPlaying = true;
+        document.getElementById("tm-play-btn").textContent = "❚❚ 一時停止";
+        stepTimeMachineForward(item, events);
+      }
+    });
+
+    document.getElementById("tm-slider").addEventListener("input", (e) => {
+      const item = getCurrentItem();
+      if (!item || item.type !== "note") return;
+      stopTimeMachinePlayback();
+      const events = getEventsForMemo(item);
+      tmIndex = parseInt(e.target.value, 10) || 0;
+      applyTimeMachineStep(item, events, tmIndex);
+    });
+
+    document.getElementById("tm-pause-mode-btn").addEventListener("click", (e) => {
+      tmSkipPause = !tmSkipPause;
+      e.currentTarget.textContent = tmSkipPause ? "間:カット" : "間:そのまま";
+    });
+
+    document.getElementById("tm-speed-btn").addEventListener("click", (e) => {
+      tmSpeedIdx = (tmSpeedIdx + 1) % TM_SPEEDS.length;
+      e.currentTarget.textContent = TM_SPEEDS[tmSpeedIdx] + "x";
+    });
+
+    document.getElementById("tm-close-btn").addEventListener("click", closeTimeMachine);
+
+    // === 4. コマ撮りモード機能（メモのみ適用・透かしガイド・書き出し） ===
+    function renderStopMoState(item) {
+      const isMemo = item && item.type === "note";
+      const frames = (isMemo && Array.isArray(item.stopMotionFrames)) ? item.stopMotionFrames : [];
+      const onionEl = document.getElementById("stopmo-onion");
+      const statusEl = document.getElementById("stopmo-status");
+
+      if (statusEl) {
+        statusEl.textContent = `コマ: ${frames.length}枚`;
+      }
+      if (onionEl && frames.length > 0 && document.getElementById("stopmo-bar").classList.contains("active")) {
+        onionEl.style.backgroundImage = `url("${frames[frames.length - 1]}")`;
+        onionEl.classList.add("active");
+      } else if (onionEl) {
+        onionEl.classList.remove("active");
+      }
+    }
+
+    function captureCurrentMemoFrameDataUrl(item) {
+      const sheet = document.getElementById("paper-sheet");
+      const w = Math.max(300, sheet ? sheet.clientWidth : 360);
+      const h = Math.max(360, Math.min(640, sheet ? sheet.scrollHeight : 480));
+      const snapCanvas = document.createElement("canvas");
+      snapCanvas.width = w;
+      snapCanvas.height = h;
+      const ctx = snapCanvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, w, h);
+
+      const cUnder = document.getElementById("canvas-under");
+      const cOver = document.getElementById("canvas-over");
+      if (cUnder && cUnder.width > 0) ctx.drawImage(cUnder, 0, 0);
+
+      ctx.fillStyle = "#111111";
+      ctx.font = "bold 18px sans-serif";
+      ctx.fillText(item.title || "無題のメモ", 16, 48);
+
+      ctx.font = "15px sans-serif";
+      const lines = wrapTextLines(ctx, stripHtml(item.bodyHtml || ""), w - 32);
+      let y = 84;
+      for (const ln of lines.slice(0, 14)) {
+        ctx.fillText(ln, 16, y);
+        y += 24;
+      }
+
+      if (cOver && cOver.width > 0) ctx.drawImage(cOver, 0, 0);
+      return snapCanvas.toDataURL("image/png");
+    }
+
+    document.getElementById("tool-stopmo").addEventListener("click", () => {
+      const item = getCurrentItem();
+      if (!item || item.type !== "note") return;
+      const bar = document.getElementById("stopmo-bar");
+      const nextOpen = !bar.classList.contains("active");
+      bar.classList.toggle("active", nextOpen);
+      document.getElementById("tool-stopmo").classList.toggle("active", nextOpen);
+      renderStopMoState(item);
+    });
+
+    document.getElementById("stopmo-snap-btn").addEventListener("click", () => {
+      const item = getCurrentItem();
+      if (!item || item.type !== "note") return;
+      if (!Array.isArray(item.stopMotionFrames)) item.stopMotionFrames = [];
+      const dataUrl = captureCurrentMemoFrameDataUrl(item);
+      item.stopMotionFrames.push(dataUrl);
+      item.updatedAt = Date.now();
+      saveStore();
+      renderStopMoState(item);
+      showPetBubble("ぱしゃ");
+    });
+
+    document.getElementById("stopmo-clear-btn").addEventListener("click", () => {
+      const item = getCurrentItem();
+      if (!item || item.type !== "note") return;
+      item.stopMotionFrames = [];
+      saveStore();
+      renderStopMoState(item);
+    });
+
+    document.getElementById("stopmo-close-btn").addEventListener("click", () => {
+      document.getElementById("stopmo-bar").classList.remove("active");
+      document.getElementById("tool-stopmo").classList.remove("active");
+      document.getElementById("stopmo-onion").classList.remove("active");
+    });
+
+    document.getElementById("stopmo-export-btn").addEventListener("click", async () => {
+      const item = getCurrentItem();
+      if (!item || item.type !== "note") return;
+      const frames = item.stopMotionFrames || [];
+      if (!frames.length) {
+        alert("先に「● 1コマ撮る」でコマを撮影してください。");
+        return;
+      }
+
+      // 複数コマを並べたパラパラ漫画シート画像を書き出し（共有/保存対応）
+      const firstImg = new Image();
+      firstImg.onload = async () => {
+        const fw = firstImg.width;
+        const fh = firstImg.height;
+        const cols = Math.min(3, frames.length);
+        const rows = Math.ceil(frames.length / cols);
+        const sheetC = document.createElement("canvas");
+        sheetC.width = fw * cols;
+        sheetC.height = fh * rows;
+        const sctx = sheetC.getContext("2d");
+        sctx.fillStyle = "#ffffff";
+        sctx.fillRect(0, 0, sheetC.width, sheetC.height);
+
+        for (let i = 0; i < frames.length; i++) {
+          const im = new Image();
+          im.src = frames[i];
+          await new Promise(r => { im.onload = r; im.onerror = r; });
+          const col = i % cols;
+          const row = Math.floor(i / cols);
+          sctx.drawImage(im, col * fw, row * fh, fw, fh);
+        }
+
+        sheetC.toBlob(async (blob) => {
+          if (!blob) return;
+          const fileName = `stopmotion_${item.id}_${formatDateKey(new Date())}.png`;
+          const file = new File([blob], fileName, { type: "image/png" });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            try {
+              await navigator.share({ files: [file], title: fileName });
+              return;
+            } catch (e) {
+              if (e && e.name === "AbortError") return;
+            }
+          }
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 60000);
+        }, "image/png");
+      };
+      firstImg.src = frames[0];
+    });
+
+    // メモ限定チップの表示切替＆入力イベントへのタイムマシン記録フック
+    const origSyncEditorTypeUI = syncEditorTypeUI;
+    syncEditorTypeUI = function(item) {
+      origSyncEditorTypeUI(item);
+      const isMemo = Boolean(item && item.type === "note");
+      document.querySelectorAll(".memo-extra-chip").forEach(el => {
+        if (el.id === "tool-pet-restore") return;
+        el.classList.toggle("visible", isMemo);
+      });
+      if (!isMemo) {
+        document.getElementById("stopmo-bar").classList.remove("active");
+        document.getElementById("stopmo-onion").classList.remove("active");
+        stopTimeMachinePlayback();
+        document.getElementById("timemachine-bar").classList.remove("active");
+      }
+      syncPetUI(item);
+      renderStopMoState(item);
+    };
+
+    const origSaveEditorContent = saveEditorContent;
+    saveEditorContent = function() {
+      const prevItem = getCurrentItem();
+      const prevBody = prevItem ? (prevItem.bodyHtml || "") : "";
+      const prevTitle = prevItem ? (prevItem.title || "") : "";
+      origSaveEditorContent();
+      const curItem = getCurrentItem();
+      if (curItem && curItem.type === "note") {
+        if (curItem.bodyHtml !== prevBody || curItem.title !== prevTitle) {
+          pushTimeMachineEvent(curItem, "edit");
+        }
+      }
+    };
 
     initProPaletteUI();
     renderNotesList();
