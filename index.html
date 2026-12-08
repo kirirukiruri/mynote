@@ -444,6 +444,8 @@
           </label>
           <button class="btn" id="btn-size">太さ</button>
           <span id="size-label" style="font-size:12px;font-weight:700;min-width:30px;">2px</span>
+          <button class="btn" id="btn-sensitivity">感度</button>
+          <span id="sensitivity-label" style="font-size:12px;font-weight:700;min-width:36px;">0.75x</span>
           <button class="btn" id="btn-shape-text">文字</button>
           <button class="btn" id="btn-fill">ぬり</button>
           <button class="btn" id="btn-shape">図形</button>
@@ -458,6 +460,13 @@
           <span>太さ</span>
           <input type="range" id="size-range" min="1" max="60" value="2" style="flex:1;">
           <span id="size-range-label">2px</span>
+        </div>
+
+        <!-- 「感度」スライダーバー（自動の線補正は入れずスライドタップ倍率のみ調整） -->
+        <div class="size-bar" id="sensitivity-bar">
+          <span>感度</span>
+          <input type="range" id="sensitivity-range" min="0.2" max="2.5" step="0.05" value="0.75" style="flex:1;">
+          <span id="sensitivity-range-label">0.75x</span>
         </div>
 
         <!-- 下部「文字」（図形パーツとして1文字ずつ置くバー） -->
@@ -496,7 +505,7 @@
   // =========================================================================
   // 1. 状態管理・永続化
   // =========================================================================
-  const STORAGE_KEY = 'note_studio_parts_v13';
+  const STORAGE_KEY = 'note_studio_parts_v14';
   const FONT_FAMILY = '-apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif';
 
   const todayStr = () => {
@@ -676,6 +685,10 @@
 
   const getStrokeColor = () => $('color-input').value || '#181818';
   const getStrokeSize = () => Math.max(1, Number($('size-range').value) || 2);
+  const getPadSensitivity = () => {
+    const v = Number($('sensitivity-range').value);
+    return Number.isFinite(v) && v > 0 ? v : 0.75;
+  };
   const getShapeTextSize = () => Math.max(12, Number($('shape-text-size').value) || 28);
 
   function measureTextBlock(part) {
@@ -1305,7 +1318,7 @@
     requestAnimationFrame(() => resizeCanvases());
   }
   // === PART1_END ===
- // === PART2_START ===
+   // === PART2_START ===
 
   // =========================================================================
   // 5. タイムマシン（スナップショット・もどる／すすむ）
@@ -2004,7 +2017,7 @@
 
     Array.from(rawText).forEach(ch => {
       if (ch === '\n') { row++; col = 0; return; }
-      if (ch === ' ' || ch === ' ') { col++; return; }
+      if (ch === ' ' || ch === '　') { col++; return; }
       pushPartWithLayerOrder(page, {
         id: makeId('part'),
         kind: 'char',
@@ -2233,6 +2246,7 @@
   btnC.addEventListener('pointerup', () => btnC.classList.remove('active'));
   btnC.addEventListener('pointercancel', () => btnC.classList.remove('active'));
 
+  // スライドタップ：自動線補正は入れず、「感度」スライダーの倍率のみで繊細な描画に対応
   let padLastPt = null;
   btnPad.addEventListener('pointerdown', e => {
     e.preventDefault();
@@ -2242,8 +2256,9 @@
 
   btnPad.addEventListener('pointermove', e => {
     if (!padLastPt) return;
-    const dx = (e.clientX - padLastPt.x) * 1.4;
-    const dy = (e.clientY - padLastPt.y) * 1.4;
+    const sens = getPadSensitivity();
+    const dx = (e.clientX - padLastPt.x) * sens;
+    const dy = (e.clientY - padLastPt.y) * sens;
     padLastPt = { x: e.clientX, y: e.clientY };
 
     if (aIsHolding) {
@@ -2726,6 +2741,15 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  function closeAllBottomSubBars(exceptId = '') {
+    ['size-bar', 'sensitivity-bar', 'shape-text-bar'].forEach(id => {
+      if (id !== exceptId) $(id).classList.remove('active');
+    });
+    if (exceptId !== 'shape-text-bar') $('btn-shape-text').classList.remove('active');
+    if (exceptId !== 'size-bar') $('btn-size').classList.remove('active');
+    if (exceptId !== 'sensitivity-bar') $('btn-sensitivity').classList.remove('active');
+  }
+
   // フリーボード・ロックボタンの切り替え
   $('btn-freeboard').addEventListener('click', () => {
     setFreeboardEnabled(!freeboardEnabled);
@@ -2769,7 +2793,7 @@
   $('btn-shape-text').addEventListener('click', () => {
     const bar = $('shape-text-bar');
     const willOpen = !bar.classList.contains('active');
-    $('size-bar').classList.remove('active');
+    closeAllBottomSubBars(willOpen ? 'shape-text-bar' : '');
     bar.classList.toggle('active', willOpen);
     $('btn-shape-text').classList.toggle('active', willOpen);
     if (willOpen) $('shape-text-input').focus();
@@ -2811,14 +2835,28 @@
     drawCursorAndSelection();
   });
   $('btn-size').addEventListener('click', () => {
-    $('shape-text-bar').classList.remove('active');
-    $('btn-shape-text').classList.remove('active');
-    $('size-bar').classList.toggle('active');
+    const willOpen = !$('size-bar').classList.contains('active');
+    closeAllBottomSubBars(willOpen ? 'size-bar' : '');
+    $('size-bar').classList.toggle('active', willOpen);
+    $('btn-size').classList.toggle('active', willOpen);
   });
   $('size-range').addEventListener('input', () => {
     const v = getStrokeSize() + 'px';
     $('size-label').textContent = v;
     $('size-range-label').textContent = v;
+  });
+
+  // 「感度」ボタンとスライダー
+  $('btn-sensitivity').addEventListener('click', () => {
+    const willOpen = !$('sensitivity-bar').classList.contains('active');
+    closeAllBottomSubBars(willOpen ? 'sensitivity-bar' : '');
+    $('sensitivity-bar').classList.toggle('active', willOpen);
+    $('btn-sensitivity').classList.toggle('active', willOpen);
+  });
+  $('sensitivity-range').addEventListener('input', () => {
+    const label = `${getPadSensitivity().toFixed(2).replace(/\.?0+$/, '')}x`;
+    $('sensitivity-label').textContent = label;
+    $('sensitivity-range-label').textContent = label;
   });
 
   $('btn-fill').addEventListener('click', () => { fillActive = !fillActive; if (fillActive) { toolMode = 'draw'; shapeVerts = []; } updateABCLabels(); });
