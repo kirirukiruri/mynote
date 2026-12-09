@@ -6,15 +6,17 @@
 <title>ノートスタジオ</title>
 <style>
   :root {
-    --bg: #f4f3ef;
+    --bg: #e8e8e8;
     --paper: #ffffff;
-    --ink: #181818;
+    --ink: #111111;
     --muted: #666666;
-    --line: #d6d3c9;
-    --accent: #1e1e1e;
-    --soft: #eae7de;
-    --danger: #b71c1c;
-    --pin-fixed: #f5c400;
+    --line: #c8c8c8;
+    --accent: #111111;
+    --soft: #dcdcdc;
+    --surface: #f4f4f4;
+    --surface-2: #ededed;
+    --danger: #222222;
+    --pin-fixed: #777777;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -50,7 +52,7 @@
     width: 96px; min-width: 72px;
     border: 1px solid var(--line); border-radius: 6px;
     padding: 4px 7px; font-size: 13px; font-weight: 700;
-    background: #faf9f5; color: var(--ink); outline: none;
+    background: var(--surface); color: var(--ink); outline: none;
     user-select: text; -webkit-user-select: text;
   }
   .btn {
@@ -59,7 +61,7 @@
     cursor: pointer; white-space: nowrap; flex-shrink: 0;
   }
   .btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-  .btn-danger { color: var(--danger); border-color: #dfb4b4; }
+  .btn-danger { color: var(--danger); border-color: #999999; background: var(--surface); }
 
   /* メイン領域 */
   .main { flex: 1; position: relative; overflow: hidden; }
@@ -101,8 +103,8 @@
     background: var(--soft); color: var(--ink); border: 1px solid var(--line);
     margin-right: 5px;
   }
-  .badge-hospital { background: #e8f1fb; border-color: #b7d2f2; color: #12467c; }
-  .badge-schedule { background: #eaf7ee; border-color: #b9dfc4; color: #185c2d; }
+  .badge-hospital { background: #ffffff; border-color: #333333; color: #111111; }
+  .badge-schedule { background: #333333; border-color: #111111; color: #ffffff; }
 
   .row-flex { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
   .search-input, .select-input, .num-input {
@@ -123,7 +125,7 @@
     border-radius: 6px; font-size: 12px; cursor: pointer;
     user-select: none; -webkit-user-select: none;
   }
-  .cal-cell.selected { background: var(--soft); font-weight: 700; border: 1px solid #888; }
+  .cal-cell.selected { background: var(--soft); font-weight: 700; border: 1px solid #333333; }
   .cal-cell.has-entry { font-weight: 700; }
   .cal-day-num { line-height: 1; }
   .cal-marks {
@@ -158,7 +160,7 @@
     width: 100%; min-height: 92px; resize: vertical;
     border: 1px solid var(--line); border-radius: 7px; padding: 8px;
     font-size: 13px; line-height: 1.45; font-family: inherit;
-    background: #faf9f5; color: var(--ink); outline: none;
+    background: var(--surface); color: var(--ink); outline: none;
     user-select: text; -webkit-user-select: text;
   }
   .hospital-textarea.doctor-diary { min-height: 150px; }
@@ -177,7 +179,7 @@
   }
   .modal-list {
     flex: 1; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px;
-    padding: 6px; background: #faf9f5; display: flex; flex-direction: column; gap: 6px;
+    padding: 6px; background: var(--surface); display: flex; flex-direction: column; gap: 6px;
   }
   .pdf-day-row {
     display: flex; align-items: flex-start; gap: 8px;
@@ -198,26 +200,26 @@
     display: flex; align-items: center; gap: 8px;
     min-height: 38px; padding: 6px 10px;
     border: 1px solid var(--line); border-radius: 7px;
-    background: #faf9f5; cursor: pointer;
+    background: var(--surface); cursor: pointer;
   }
   .sched-block.filled {
-    background: #eef6ff; border-color: #9ec2ea;
+    background: var(--soft); border-color: #777777;
   }
   .sched-hour {
     font-size: 12px; font-weight: 700; min-width: 46px; color: var(--muted);
   }
-  .sched-block.filled .sched-hour { color: #12467c; }
+  .sched-block.filled .sched-hour { color: var(--ink); }
   .sched-task {
     flex: 1; font-size: 13px; font-weight: 700; color: var(--ink);
     word-break: break-word;
   }
   .sched-placeholder {
-    flex: 1; font-size: 11px; color: #999;
+    flex: 1; font-size: 11px; color: #999999;
   }
   .sched-inline-input {
-    flex: 1; border: 1px solid #1976d2; border-radius: 5px;
+    flex: 1; border: 1px solid #333333; border-radius: 5px;
     padding: 4px 7px; font-size: 13px; font-weight: 700;
-    background: #fff; color: var(--ink); outline: none;
+    background: #ffffff; color: var(--ink); outline: none;
     user-select: text; -webkit-user-select: text;
   }
 
@@ -228,7 +230,7 @@
     overflow-x: auto; flex-shrink: 0;
   }
   .tool-chip {
-    border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+    border: 1px solid var(--line); background: var(--surface-2); color: var(--ink);
     border-radius: 7px; padding: 5px 8px; font-size: 12px; font-weight: 700;
     cursor: pointer; white-space: nowrap;
   }
@@ -237,7 +239,7 @@
   /* 上部文字スタイルバー（サイズ・太文字・アンダーライン） */
   .top-sub-bar {
     display: none; align-items: center; gap: 6px; flex-wrap: wrap;
-    padding: 6px 8px; background: #faf9f5; border-bottom: 1px solid var(--line);
+    padding: 6px 8px; background: var(--surface); border-bottom: 1px solid var(--line);
     font-size: 12px; flex-shrink: 0;
   }
   .top-sub-bar.active { display: flex; }
@@ -295,7 +297,7 @@
     background: transparent;
   }
   .paper-media-box.selected {
-    outline: 1.5px dashed #1976d2;
+    outline: 1.5px dashed #333333;
   }
   .paper-media-box video {
     display: block; width: 100%; height: 100%; object-fit: cover;
@@ -304,7 +306,7 @@
   .media-resize-handle {
     position: absolute; right: -7px; bottom: -7px;
     width: 16px; height: 16px; border-radius: 50%;
-    background: #1976d2; border: 2px solid #fff;
+    background: #333333; border: 2px solid #fff;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
     touch-action: none; cursor: nwse-resize; display: none;
   }
@@ -328,24 +330,24 @@
     border-radius: 50%; background: var(--accent);
     border: 1px solid #fff; box-shadow: 0 0 2px rgba(0, 0, 0, 0.55);
     pointer-events: auto; cursor: pointer; touch-action: none;
-  }
-  .pin-marker.fixed { background: var(--pin-fixed); border-color: #181818; }
-  .pin-marker.selected { box-shadow: 0 0 0 2px #1976d2, 0 0 2px rgba(0, 0, 0, 0.55); }
+  .pin-marker.fixed { background: var(--pin-fixed); border-color: #111111; }
+  .pin-marker.selected { box-shadow: 0 0 0 2px #555555, 0 0 2px rgba(0, 0, 0, 0.55); }
   .hidden-in-sm { display: none !important; }
 
   /* サブバー（ムービーコマ・タイムマシン・コマ撮り再生／スライド／修正） */
   .sub-bar {
     display: none; align-items: center; gap: 6px; flex-wrap: wrap;
-    padding: 6px 8px; background: #faf9f5; border-top: 1px solid var(--line);
+    padding: 6px 8px; background: var(--surface); border-top: 1px solid var(--line);
     font-size: 12px; flex-shrink: 0;
   }
   .sub-bar.active { display: flex; }
 
-  /* 下部操作ドック */
+  /* 下部操作ドック（手描きモード時のみ表示） */
   .bottom-dock {
     background: var(--paper); border-top: 1px solid var(--line);
     padding: 6px 8px; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0;
   }
+  .bottom-dock.hidden { display: none; }
   .tool-strip { display: flex; align-items: center; gap: 5px; overflow-x: auto; }
   .color-picker-wrap {
     position: relative; display: inline-flex; align-items: center; gap: 4px;
@@ -389,7 +391,7 @@
     grid-column: 3; grid-row: 1 / 3;
     height: calc(var(--ab-h) + var(--gap) + var(--c-h));
     border: 1.5px dashed var(--accent); border-radius: 9px;
-    background: #faf9f5; color: var(--ink); font-size: 12px; font-weight: 700;
+    background: var(--surface); color: var(--ink); font-size: 12px; font-weight: 700;
     cursor: pointer; touch-action: none;
   }
   .btn-a-cell.active, .btn-b-cell.active, .btn-c-cell.active { background: var(--accent); color: #fff; }
@@ -451,17 +453,17 @@
     <section id="view-hospital" class="view">
       <div class="hospital-box">
         <div class="hospital-label">
-          <span>薬のこと（服薬・時間・体調メモ）</span>
+          <span>薬のこと</span>
           <span id="hospital-date-label" style="color:var(--muted);font-size:11px;"></span>
         </div>
-        <textarea id="hospital-meds-input" class="hospital-textarea" placeholder="例：朝 〇〇錠 1錠 / 夕 〇〇錠 1錠、眠気少しあり"></textarea>
+        <textarea id="hospital-meds-input" class="hospital-textarea"></textarea>
       </div>
       <div class="hospital-box">
         <div class="hospital-label">
           <span>主治医に見せる日記</span>
-          <button class="btn" id="btn-hospital-pdf-inner">印刷日を選んでPDF出力</button>
+          <button class="btn" id="btn-hospital-pdf-inner">PDF出力</button>
         </div>
-        <textarea id="hospital-diary-input" class="hospital-textarea doctor-diary" placeholder="診察時に先生へ伝えたい経過・症状・質問などを記入してください"></textarea>
+        <textarea id="hospital-diary-input" class="hospital-textarea doctor-diary"></textarea>
       </div>
     </section>
 
@@ -469,21 +471,20 @@
     <div class="modal-backdrop" id="hospital-pdf-modal">
       <div class="modal-sheet">
         <div class="row-flex">
-          <strong style="font-size:14px;">病院日記 まとめてPDF出力（印刷日選択）</strong>
+          <strong style="font-size:14px;">PDF出力</strong>
           <button class="btn" id="btn-close-pdf-modal">閉じる</button>
         </div>
-        <div class="card-sub">選んだ日付をA4用紙へ隙間なく連続配置して、枚数を抑えてPDF出力します。</div>
         <div class="row-flex">
           <div style="display:flex;gap:5px;flex-wrap:wrap;">
             <button class="btn" id="btn-pdf-select-all">すべて選択</button>
             <button class="btn" id="btn-pdf-select-month">今月のみ</button>
             <button class="btn" id="btn-pdf-clear-all">解除</button>
           </div>
-          <span id="pdf-selected-count" style="font-size:12px;font-weight:700;">0件選択</span>
+          <span id="pdf-selected-count" style="font-size:12px;font-weight:700;">0件</span>
         </div>
         <div class="modal-list" id="hospital-pdf-list"></div>
         <div class="row-flex" style="justify-content:flex-end;">
-          <button class="btn active" id="btn-run-hospital-pdf">選んだ日をまとめてPDF出力</button>
+          <button class="btn active" id="btn-run-hospital-pdf">PDF出力</button>
         </div>
       </div>
     </div>
@@ -492,7 +493,6 @@
     <section id="view-schedule" class="view">
       <div class="row-flex" style="margin-bottom:8px;">
         <strong id="schedule-date-label" style="font-size:13px;"></strong>
-        <span style="font-size:11px;color:var(--muted);">時間帯をタップして予定を入力</span>
       </div>
       <div class="sched-list" id="schedule-blocks"></div>
     </section>
@@ -507,7 +507,7 @@
 
     <section id="view-memory" class="view">
       <div class="card">
-        <div class="card-title">記憶カセット（メモ単位）</div>
+        <div class="card-title">記憶カセット</div>
         <div class="row-flex" style="margin-bottom:8px;">
           <select id="memory-memo-select" class="select-input" style="flex:1;"></select>
         </div>
@@ -569,7 +569,7 @@
             <div id="pin-layer"></div>
 
             <!-- 紙面上で直接キーボード入力するエリア（左上始まり・Enter改行可） -->
-            <textarea id="direct-memo-input" placeholder="メモを入力"></textarea>
+            <textarea id="direct-memo-input"></textarea>
           </div>
         </div>
       </div>
@@ -633,7 +633,7 @@
 
         <!-- 下部「文字」（図形パーツとして1文字ずつ置くバー） -->
         <div class="size-bar" id="shape-text-bar">
-          <input type="text" id="shape-text-input" class="search-input" style="flex:1;min-width:110px;" placeholder="1文字ずつ置く文字">
+          <input type="text" id="shape-text-input" class="search-input" style="flex:1;min-width:110px;" placeholder="文字">
           <button class="btn active" id="btn-shape-text-place">置く</button>
           <div style="display:flex;align-items:center;gap:6px;width:100%;">
             <span>大きさ</span>
@@ -758,6 +758,7 @@
   const pinLayer = $('pin-layer');
   const mediaOverlayLayer = $('media-overlay-layer');
   const directMemoInput = $('direct-memo-input');
+  const bottomDock = document.querySelector('.bottom-dock');
 
   const layerUnder = $('layer-under');
   const layerParts = $('layer-parts');
@@ -1298,7 +1299,7 @@
 
     if (page && selectedPartIds.length > 0) {
       ctxUi.save();
-      ctxUi.strokeStyle = '#1976d2';
+      ctxUi.strokeStyle = '#333333';
       ctxUi.lineWidth = 1.5;
       ctxUi.setLineDash([4, 3]);
       selectedPartIds.forEach(id => {
@@ -2299,6 +2300,8 @@
     $('tm-bar').classList.toggle('active', nextMode === 'tm');
     $('stopmo-bar').classList.toggle('active', nextMode === 'stopmo');
     if (nextMode !== 'text') $('text-style-bar').classList.remove('active');
+    if (bottomDock) bottomDock.classList.toggle('hidden', nextMode !== 'draw');
+    requestAnimationFrame(() => resizeCanvases());
 
     if (nextMode === 'text') {
       openDirectMemoAtTopLeft();
@@ -2691,15 +2694,15 @@
 
   function updatePdfSelectedCount() {
     const checked = $('hospital-pdf-list').querySelectorAll('input[type="checkbox"]:checked').length;
-    $('pdf-selected-count').textContent = `${checked}件選択`;
+    $('pdf-selected-count').textContent = `${checked}件`;
   }
 
   function openHospitalPdfModal(defaultSelectId = null) {
     const list = getSortedHospitalPages();
     const listEl = $('hospital-pdf-list');
     if (list.length === 0) {
-      listEl.innerHTML = '<div class="card-sub" style="padding:8px;">病院日記がまだありません。カレンダーの「＋ 病院日記」から作成してください。</div>';
-      $('pdf-selected-count').textContent = '0件選択';
+      listEl.innerHTML = '';
+      $('pdf-selected-count').textContent = '0件';
       $('hospital-pdf-modal').classList.add('active');
       return;
     }
@@ -2709,13 +2712,13 @@
       const checked = defaultSelectId
         ? p.id === defaultSelectId
         : String(p.date || '').startsWith(activeMonthPrefix);
-      const preview = (p.doctorDiaryText || p.medsText || '（未記入）').replace(/\s+/g, ' ').slice(0, 36);
+      const preview = (p.doctorDiaryText || p.medsText || '').replace(/\s+/g, ' ').slice(0, 36);
       return `
         <label class="pdf-day-row" data-date="${esc(p.date || '')}">
           <input type="checkbox" value="${esc(p.id)}" ${checked ? 'checked' : ''}>
           <div style="min-width:0;flex:1;">
             <div style="font-size:13px;font-weight:700;">${esc(p.date || '')}　${esc(p.title || '病院日記')}</div>
-            <div class="card-sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(preview)}</div>
+            ${preview ? `<div class="card-sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(preview)}</div>` : ''}
           </div>
         </label>
       `;
@@ -2894,9 +2897,9 @@
       g.lineWidth = 1.5;
       g.strokeRect(marginX, y, innerW, totalCardH);
 
-      g.fillStyle = '#f0efe9';
+      g.fillStyle = '#ececec';
       g.fillRect(marginX + 1, y + 1, innerW - 2, headerH - 1);
-      g.fillStyle = '#181818';
+      g.fillStyle = '#111111';
       g.font = `700 21px ${FONT_FAMILY}`;
       g.fillText(`${entry.date || ''}　${entry.title || '病院日記'}`, marginX + 14, y + 26);
 
@@ -2909,7 +2912,7 @@
       g.lineTo(marginX + innerW, cy);
       g.stroke();
 
-      g.fillStyle = '#12467c';
+      g.fillStyle = '#333333';
       g.font = `700 18px ${FONT_FAMILY}`;
       g.fillText('【薬のこと】', marginX + 12, cy + 21);
       cy += 28;
@@ -2967,7 +2970,7 @@
 
   function renderScheduleView(dateStr) {
     const ds = dateStr || state.selectedDate || todayStr();
-    $('schedule-date-label').textContent = `${ds} のスケジュール`;
+    $('schedule-date-label').textContent = ds;
     const dayMap = state.schedules[ds] || {};
     const container = $('schedule-blocks');
     let html = '';
@@ -2979,7 +2982,7 @@
           <span class="sched-hour">${hourLabel}</span>
           ${task
             ? `<span class="sched-task">${esc(task)}</span>`
-            : `<span class="sched-placeholder">タップして予定を入力</span>`}
+            : `<span class="sched-placeholder"></span>`}
         </div>
       `;
     }
@@ -2997,7 +3000,6 @@
         input.type = 'text';
         input.className = 'sched-inline-input';
         input.value = cur;
-        input.placeholder = `${String(h).padStart(2, '0')}:00 に何をするか入力`;
         textEl.replaceWith(input);
         input.focus();
         input.select();
@@ -3073,7 +3075,7 @@
     const listEl = $('notes-list');
     const notes = state.pages.filter(p => p.type !== 'diary' && p.type !== 'hospital');
     if (notes.length === 0) {
-      listEl.innerHTML = '<div class="card"><div class="card-sub">メモはありません</div></div>';
+      listEl.innerHTML = '';
       return;
     }
     listEl.innerHTML = notes.map(p => `
@@ -3140,6 +3142,7 @@
     smEditingIndex = -1;
     stopSmPlaybackOnly();
     switchView('editor');
+    if (bottomDock) bottomDock.classList.toggle('hidden', topMode !== 'draw');
     renderEditorFromPage(page, true);
     saveState();
   }
@@ -3266,7 +3269,7 @@
     }).join('');
 
     if (!html) {
-      html = '<div class="card"><div class="card-sub">この日の日記・病院日記・スケジュールはありません</div></div>';
+      html = '';
     }
 
     dl.innerHTML = html;
@@ -3290,7 +3293,7 @@
     const listEl = $('wiki-list');
     const items = state.wiki.filter(w => !q || w.term.toLowerCase().includes(q) || w.desc.toLowerCase().includes(q));
     listEl.innerHTML = items.length === 0
-      ? '<div class="card"><div class="card-sub">項目なし</div></div>'
+      ? ''
       : items.map(w => `
           <div class="card">
             <div class="row-flex">
