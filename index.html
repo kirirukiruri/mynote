@@ -1,6 +1,84 @@
 <!DOCTYPE html>
-<html lang="ja">
-<head>
+<html lang="ja"><head><script>(function(){
+function slug(s){
+  try{return s.trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu,'').replace(/\s+/g,'-');}
+  catch(e){return s.trim().toLowerCase().replace(/[^a-z0-9\s_-]/g,'').replace(/\s+/g,'-');}
+}
+function findHashTarget(hash){
+  if(!hash||hash==='#')return null;
+  var raw=hash.charAt(0)==='#'?hash.slice(1):hash;
+  var dec=raw;
+  try{dec=decodeURIComponent(raw);}catch(e){}
+  var el=document.getElementById(raw)||document.getElementById(dec);
+  if(el)return el;
+  try{
+    if(typeof CSS!=='undefined'&&CSS.escape){
+      el=document.querySelector('[name="'+CSS.escape(raw)+'"]')||
+         document.querySelector('[name="'+CSS.escape(dec)+'"]');
+    }else{
+      var named=document.getElementsByName(raw);
+      if(named&&named.length>0)return named[0];
+    }
+  }catch(e){}
+  if(el)return el;
+  var targetSlug=slug(dec);
+  if(targetSlug){
+    var headings=document.querySelectorAll('h1,h2,h3,h4,h5,h6');
+    for(var i=0;i<headings.length;i++){
+      if(slug(headings[i].textContent||'')===targetSlug)return headings[i];
+    }
+  }
+  return null;
+}
+function getInPageHash(a,href){
+  if(href.charAt(0)==='#')return href;
+  try{
+    var u=new URL(href,window.location.href);
+    if(u.hash&&u.origin===window.location.origin&&u.pathname===window.location.pathname){
+      return u.hash;
+    }
+  }catch(e){}
+  return null;
+}
+function findAnchor(target){
+  var el=target instanceof Element?target:(target&&target.parentElement?target.parentElement:null);
+  return el&&typeof el.closest==='function'?el.closest('a'):null;
+}
+function configureAnchor(a){
+  var href=a.getAttribute('href');
+  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
+  if(getInPageHash(a,href)!==null)return;
+  var t=a.getAttribute('target');
+  if(!t||t.toLowerCase()!=='_blank'){a.setAttribute('target','_blank');}
+  if(!a.getAttribute('rel')){a.setAttribute('rel','noopener noreferrer');}
+}
+function configureAllAnchors(){
+  var anchors=document.querySelectorAll('a[href]');
+  for(var i=0;i<anchors.length;i++){configureAnchor(anchors[i]);}
+}
+if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded',configureAllAnchors,{once:true});
+}else{
+  configureAllAnchors();
+}
+document.addEventListener('click',function(event){
+  var a=findAnchor(event.target);
+  if(a)configureAnchor(a);
+},{capture:true});
+document.addEventListener('click',function(event){
+  if(event.defaultPrevented)return;
+  var a=findAnchor(event.target);
+  if(!a)return;
+  var href=a.getAttribute('href');
+  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
+  var hash=getInPageHash(a,href);
+  if(hash===null)return;
+  event.preventDefault();
+  if(hash==='#'){window.scrollTo({top:0,behavior:'smooth'});return;}
+  var targetEl=findHashTarget(hash);
+  if(targetEl){targetEl.scrollIntoView({behavior:'smooth',block:'start'});}
+});
+})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>ノートスタジオ</title>
@@ -362,37 +440,46 @@
     <div class="topbar-left">
       <button class="btn" id="btn-back" style="display:none;">＜ もどる</button>
       <input type="text" id="note-title" placeholder="タイトル" style="display:none;">
-      <span class="topbar-title" id="topbar-title">ノート</span>
+      <span class="topbar-title" id="topbar-title" style="display: inline-block;">ノート</span>
       <button class="btn" id="btn-freeboard" style="display:none;">フリーボード</button>
       <button class="btn" id="btn-fb-lock" style="display:none;">ロック</button>
       <button class="btn" id="btn-hospital-pdf" style="display:none;">PDF出力</button>
     </div>
     <div class="topbar-right">
-      <button class="btn" id="btn-new">＋新規</button>
+      <button class="btn" id="btn-copy-code">コピー完了</button>
+      <button class="btn" id="btn-new" style="display: inline-block;">＋新規</button>
     </div>
   </header>
 
   <main class="main">
-    <section id="view-notes" class="view active">
-      <div id="notes-list"></div>
+    <section id="view-notes" class="view">
+      <div id="notes-list">
+      <div class="swipe-row" data-id="p-1796812130909-4xkk">
+        <button type="button" class="swipe-delete-bg" data-del-id="p-1796812130909-4xkk">削除</button>
+        <div class="note-card" data-id="p-1796812130909-4xkk">
+          <div class="note-card-title">メモ 1</div>
+          <div class="note-card-meta">パーツ: 0 / 2026-12-09</div>
+        </div>
+      </div>
+    </div>
     </section>
 
-    <section id="view-calendar" class="view">
+    <section id="view-calendar" class="view active">
       <div class="row-flex" style="margin-bottom:8px;">
         <button class="btn" id="cal-prev">＜</button>
-        <strong id="cal-month-label"></strong>
+        <strong id="cal-month-label">2026年12月</strong>
         <button class="btn" id="cal-next">＞</button>
       </div>
-      <div class="cal-grid" id="cal-grid"></div>
+      <div class="cal-grid" id="cal-grid"><div></div><div></div><div class="cal-cell">1</div><div class="cal-cell">2</div><div class="cal-cell">3</div><div class="cal-cell">4</div><div class="cal-cell">5</div><div class="cal-cell">6</div><div class="cal-cell">7</div><div class="cal-cell">8</div><div class="cal-cell">9</div><div class="cal-cell">10</div><div class="cal-cell">11</div><div class="cal-cell">12</div><div class="cal-cell">13</div><div class="cal-cell">14</div><div class="cal-cell">15</div><div class="cal-cell">16</div><div class="cal-cell">17</div><div class="cal-cell">18</div><div class="cal-cell">19</div><div class="cal-cell">20</div><div class="cal-cell">21</div><div class="cal-cell">22</div><div class="cal-cell">23</div><div class="cal-cell">24</div><div class="cal-cell">25</div><div class="cal-cell selected">26</div><div class="cal-cell">27</div><div class="cal-cell">28</div><div class="cal-cell">29</div><div class="cal-cell">30</div><div class="cal-cell">31</div></div>
       <div class="row-flex" style="margin-bottom:8px;">
-        <span id="cal-selected-label" style="font-size:12px;font-weight:700;"></span>
+        <span id="cal-selected-label" style="font-size:12px;font-weight:700;">2026-12-26</span>
         <div style="display:flex;gap:5px;flex-wrap:wrap;">
           <button class="btn" id="cal-add-diary">＋ 日記</button>
           <button class="btn" id="cal-add-hospital">＋ 病院日記</button>
           <button class="btn" id="cal-open-schedule">＋ スケジュール</button>
         </div>
       </div>
-      <div id="diary-list"></div>
+      <div id="diary-list"><div class="card"><div class="card-sub">この日の日記・病院日記・スケジュールはありません</div></div></div>
     </section>
 
     <!-- 病院日記専用ビュー（薬のこと＋主治医に見せる日記＋PDF出力） -->
@@ -427,14 +514,14 @@
         <input type="search" id="wiki-search" class="search-input" style="flex:1;" placeholder="検索">
         <button class="btn" id="btn-new-wiki">＋ 項目</button>
       </div>
-      <div id="wiki-list"></div>
+      <div id="wiki-list"><div class="card"><div class="card-sub">項目なし</div></div></div>
     </section>
 
     <section id="view-memory" class="view">
       <div class="card">
         <div class="card-title">記憶カセット（メモ単位）</div>
         <div class="row-flex" style="margin-bottom:8px;">
-          <select id="memory-memo-select" class="select-input" style="flex:1;"></select>
+          <select id="memory-memo-select" class="select-input" style="flex:1;"><option value="p-1796812130909-4xkk">メモ 1</option></select>
         </div>
         <div class="row-flex" style="margin-bottom:6px;">
           <button class="btn" id="btn-export-tm">タイムマシン保存</button>
@@ -448,7 +535,7 @@
         </div>
       </div>
       <div class="card">
-        <div class="card-sub" id="memory-status-text"></div>
+        <div class="card-sub" id="memory-status-text">TM: 0 / コマ撮り: 0</div>
       </div>
     </section>
 
@@ -578,8 +665,8 @@
   </main>
 
   <nav class="tabbar">
-    <button class="tab-btn active" data-tab="notes">ノート</button>
-    <button class="tab-btn" data-tab="calendar">カレンダー</button>
+    <button class="tab-btn" data-tab="notes">ノート</button>
+    <button class="tab-btn active" data-tab="calendar">カレンダー</button>
     <button class="tab-btn" data-tab="wiki">辞典</button>
     <button class="tab-btn" data-tab="memory">記憶</button>
   </nav>
@@ -1411,11 +1498,6 @@
     syncFreeboardUi();
     requestAnimationFrame(() => resizeCanvases());
   }
-  // === PART1_END ===
-```
-
-続けて**【後半】**をお出しします。「後半お願いします」とおっしゃってください。
-  // === PART2_START ===
 
   // =========================================================================
   // 5. タイムマシン（スナップショット・もどる／すすむ）
@@ -1511,7 +1593,6 @@
     drawCursorAndSelection();
   }
 
-  // 選択パーツを1つの合成パーツにまとめる（「鋲」横の「合成」ボタン）
   function mergeSelectedParts() {
     const page = getCurrentPage();
     if (!page || !Array.isArray(page.parts) || selectedPartIds.length < 2) return;
@@ -1667,7 +1748,6 @@
     return (page.pins || []).find(pin => Math.hypot(pin.x - cursor.x, pin.y - cursor.y) <= 12) || null;
   }
 
-  // Aタップ：図形モード中は頂点を打つ／通常時は選択を追加・解除（もう一度押すと解除）
   function handleATap() {
     const page = getCurrentPage();
     if (!page) return;
@@ -1742,7 +1822,6 @@
     if (targetIds.length > 0) {
       const targets = (page.parts || []).filter(p => targetIds.includes(p.id));
 
-      // 単体選択で写真・ムービーの角付近から摘んだ場合はサイズ変更（拡大・縮小）
       if (targets.length === 1) {
         const onlyPart = targets[0];
         if ((onlyPart.kind === 'image' || onlyPart.kind === 'video') && hitTestCornerAtCursor(onlyPart, 22)) {
@@ -1836,7 +1915,6 @@
     }
   }
 
-  // Cボタン：上に置く／下に置くを切り替え（対象パーツがあれば重なり順も移動）
   function triggerCAction() {
     const page = getCurrentPage();
     if (!page) return;
@@ -1889,7 +1967,6 @@
     snapshotPageToTM(page);
   }
 
-  // バケツ塗り：線・図形を壁にして領域を塗り、移動できる「ぬりパーツ」として追加
   function bucketFillAsPart(page, startX, startY, hexColor) {
     const w = layerParts.width;
     const h = layerParts.height;
@@ -2105,7 +2182,6 @@
     }
   }
 
-  // 共通：テキストを1文字ずつ独立した文字パーツ（kind: 'char'）に分けて配置
   function appendSeparatedCharParts(page, rawText, startX, startY, fontSize, color, bold, underline) {
     if (!page || !rawText) return 0;
     const stepX = fontSize * 1.05;
@@ -2133,7 +2209,6 @@
     return added;
   }
 
-  // 紙面直接メモ入力（左上始まり・Enter改行可・1文字ずつ独立パーツ化して定着）
   function syncDirectMemoStyle() {
     directMemoInput.style.fontSize = memoTextStyle.fontSize + 'px';
     directMemoInput.style.fontWeight = memoTextStyle.bold ? '700' : '400';
@@ -2186,7 +2261,6 @@
     }
   }
 
-  // 下部「文字」：1文字ずつ独立パーツとして配置
   function addShapeCharsAsParts(text, fontSize) {
     const page = getCurrentPage();
     if (!page || !text) return;
@@ -2288,13 +2362,11 @@
     }
   }
 
-  // 操作ボタン・パッドの長押しコンテキストメニュー（「コピー」「Google検索」「調べる」等）を抑止
   document.addEventListener('contextmenu', e => {
     if (e.target && e.target.closest('input, textarea')) return;
     e.preventDefault();
   });
 
-  // A・B・Cボタンとスライドタップのイベント
   const btnA = $('btn-a');
   const btnB = $('btn-b');
   const btnC = $('btn-c');
@@ -2343,7 +2415,6 @@
   btnC.addEventListener('pointerup', () => btnC.classList.remove('active'));
   btnC.addEventListener('pointercancel', () => btnC.classList.remove('active'));
 
-  // スライドタップ：自動線補正は入れず、「感度」スライダーの倍率のみで繊細な描画に対応
   let padLastPt = null;
   btnPad.addEventListener('pointerdown', e => {
     e.preventDefault();
@@ -3014,7 +3085,6 @@
     if (exceptId !== 'sensitivity-bar') $('btn-sensitivity').classList.remove('active');
   }
 
-  // フリーボード・ロックボタンの切り替え
   $('btn-freeboard').addEventListener('click', () => {
     setFreeboardEnabled(!freeboardEnabled);
   });
@@ -3022,7 +3092,6 @@
     setFreeboardLocked(!freeboardLocked);
   });
 
-  // 上部「文字」スタイル設定バーのイベント
   $('memo-text-size').addEventListener('input', () => {
     memoTextStyle.fontSize = Math.max(12, Number($('memo-text-size').value) || 20);
     $('memo-text-size-label').textContent = memoTextStyle.fontSize + 'px';
@@ -3053,7 +3122,6 @@
     }, 80);
   });
 
-  // 下部「文字」（1文字ずつ置くバー）の開閉・サイズ・配置
   $('btn-shape-text').addEventListener('click', () => {
     const bar = $('shape-text-bar');
     const willOpen = !bar.classList.contains('active');
@@ -3077,7 +3145,6 @@
     $('shape-text-input').value = '';
   });
 
-  // 「ムービーコマ」トグル＆1コマ送り・戻し
   $('top-movie-frame').addEventListener('click', () => {
     movieFrameMode = !movieFrameMode;
     $('top-movie-frame').classList.toggle('active', movieFrameMode);
@@ -3087,7 +3154,6 @@
   $('btn-mf-prev').addEventListener('click', () => stepSelectedMovieFrame(-1));
   $('btn-mf-next').addEventListener('click', () => stepSelectedMovieFrame(1));
 
-  // ツールバー・各種UIイベント
   $('color-input').addEventListener('input', () => {
     $('color-swatch').style.background = getStrokeColor();
     syncDirectMemoStyle();
@@ -3110,7 +3176,6 @@
     $('size-range-label').textContent = v;
   });
 
-  // 「感度」ボタンとスライダー
   $('btn-sensitivity').addEventListener('click', () => {
     const willOpen = !$('sensitivity-bar').classList.contains('active');
     closeAllBottomSubBars(willOpen ? 'sensitivity-bar' : '');
@@ -3330,7 +3395,6 @@
     openScheduleForDate(state.selectedDate);
   });
 
-  // 病院日記入力保存・PDF出力
   $('hospital-meds-input').addEventListener('input', () => {
     const p = getCurrentPage();
     if (p && p.type === 'hospital') {
@@ -3393,6 +3457,28 @@
   bindJsonImport('file-import-tm', 'timeMachine');
   bindJsonImport('file-import-sm', 'stopMotion');
 
+  // ワンタップで全HTMLコードをクリップボードへコピーするボタン
+  $('btn-copy-code').addEventListener('click', async () => {
+    const btn = $('btn-copy-code');
+    const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    try {
+      await navigator.clipboard.writeText(fullHtml);
+      btn.textContent = 'コピー完了';
+      setTimeout(() => { btn.textContent = 'コードコピー'; }, 1600);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = fullHtml;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      btn.textContent = 'コピー完了';
+      setTimeout(() => { btn.textContent = 'コードコピー'; }, 1600);
+    }
+  });
+
   $('btn-back').addEventListener('click', () => switchView(backTargetView || 'notes'));
   $('btn-new').addEventListener('click', () => {
     const np = createEmptyPage('note', `メモ ${state.pages.length + 1}`);
@@ -3412,5 +3498,5 @@
   switchView(initialView);
 })();
 </script>
-</body>
-</html>
+
+</body></html>
