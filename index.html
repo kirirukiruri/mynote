@@ -1,84 +1,6 @@
 <!DOCTYPE html>
-<html lang="ja"><head><script>(function(){
-function slug(s){
-  try{return s.trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu,'').replace(/\s+/g,'-');}
-  catch(e){return s.trim().toLowerCase().replace(/[^a-z0-9\s_-]/g,'').replace(/\s+/g,'-');}
-}
-function findHashTarget(hash){
-  if(!hash||hash==='#')return null;
-  var raw=hash.charAt(0)==='#'?hash.slice(1):hash;
-  var dec=raw;
-  try{dec=decodeURIComponent(raw);}catch(e){}
-  var el=document.getElementById(raw)||document.getElementById(dec);
-  if(el)return el;
-  try{
-    if(typeof CSS!=='undefined'&&CSS.escape){
-      el=document.querySelector('[name="'+CSS.escape(raw)+'"]')||
-         document.querySelector('[name="'+CSS.escape(dec)+'"]');
-    }else{
-      var named=document.getElementsByName(raw);
-      if(named&&named.length>0)return named[0];
-    }
-  }catch(e){}
-  if(el)return el;
-  var targetSlug=slug(dec);
-  if(targetSlug){
-    var headings=document.querySelectorAll('h1,h2,h3,h4,h5,h6');
-    for(var i=0;i<headings.length;i++){
-      if(slug(headings[i].textContent||'')===targetSlug)return headings[i];
-    }
-  }
-  return null;
-}
-function getInPageHash(a,href){
-  if(href.charAt(0)==='#')return href;
-  try{
-    var u=new URL(href,window.location.href);
-    if(u.hash&&u.origin===window.location.origin&&u.pathname===window.location.pathname){
-      return u.hash;
-    }
-  }catch(e){}
-  return null;
-}
-function findAnchor(target){
-  var el=target instanceof Element?target:(target&&target.parentElement?target.parentElement:null);
-  return el&&typeof el.closest==='function'?el.closest('a'):null;
-}
-function configureAnchor(a){
-  var href=a.getAttribute('href');
-  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
-  if(getInPageHash(a,href)!==null)return;
-  var t=a.getAttribute('target');
-  if(!t||t.toLowerCase()!=='_blank'){a.setAttribute('target','_blank');}
-  if(!a.getAttribute('rel')){a.setAttribute('rel','noopener noreferrer');}
-}
-function configureAllAnchors(){
-  var anchors=document.querySelectorAll('a[href]');
-  for(var i=0;i<anchors.length;i++){configureAnchor(anchors[i]);}
-}
-if(document.readyState==='loading'){
-  document.addEventListener('DOMContentLoaded',configureAllAnchors,{once:true});
-}else{
-  configureAllAnchors();
-}
-document.addEventListener('click',function(event){
-  var a=findAnchor(event.target);
-  if(a)configureAnchor(a);
-},{capture:true});
-document.addEventListener('click',function(event){
-  if(event.defaultPrevented)return;
-  var a=findAnchor(event.target);
-  if(!a)return;
-  var href=a.getAttribute('href');
-  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
-  var hash=getInPageHash(a,href);
-  if(hash===null)return;
-  event.preventDefault();
-  if(hash==='#'){window.scrollTo({top:0,behavior:'smooth'});return;}
-  var targetEl=findHashTarget(hash);
-  if(targetEl){targetEl.scrollIntoView({behavior:'smooth',block:'start'});}
-});
-})();</script>
+<html lang="ja">
+<head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>ノートスタジオ</title>
@@ -221,6 +143,31 @@ document.addEventListener('click',function(event){
   }
   .hospital-textarea.doctor-diary { min-height: 150px; }
 
+  /* 病院日記まとめてPDF印刷日選択モーダル */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 40;
+    background: rgba(0, 0, 0, 0.42);
+    display: none; align-items: center; justify-content: center; padding: 12px;
+  }
+  .modal-backdrop.active { display: flex; }
+  .modal-sheet {
+    width: 100%; max-width: 480px; max-height: 85vh;
+    background: var(--paper); border: 1px solid var(--line); border-radius: 11px;
+    padding: 12px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .modal-list {
+    flex: 1; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px;
+    padding: 6px; background: #faf9f5; display: flex; flex-direction: column; gap: 6px;
+  }
+  .pdf-day-row {
+    display: flex; align-items: flex-start; gap: 8px;
+    background: var(--paper); border: 1px solid var(--line); border-radius: 7px;
+    padding: 8px; cursor: pointer;
+  }
+  .pdf-day-row input[type="checkbox"] {
+    width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0;
+  }
+
   /* スケジュール（0時〜23時の1時間ごと時間ブロック） */
   .sched-list {
     display: flex; flex-direction: column; gap: 5px;
@@ -247,61 +194,10 @@ document.addEventListener('click',function(event){
   .sched-placeholder {
     flex: 1; font-size: 11px; color: #999;
   }
-
-  /* 編集ツールバー */
-  .editor-toolbar {
-    display: flex; align-items: center; gap: 5px; padding: 5px 8px;
-    background: var(--paper); border-bottom: 1px solid var(--line);
-    overflow-x: auto; flex-shrink: 0;
-  }
-  .tool-chip {
-    border: 1px solid var(--line); background: var(--bg); color: var(--ink);
-    border-radius: 7px; padding: 5px 8px; font-size: 12px; font-weight: 700;
-    cursor: pointer; white-space: nowrap;
-  }
-  .tool-chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-
-  /* 上部文字スタイルバー（サイズ・太文字・アンダーライン） */
-  .top-sub-bar {
-    display: none; align-items: center; gap: 6px; flex-wrap: wrap;
-    padding: 6px 8px; background: #faf9f5; border-bottom: 1px solid var(--line);
-    font-size: 12px; flex-shrink: 0;
-  }
-  .top-sub-bar.active { display: flex; }
-
-  /* 紙面（フリーボードOFF時はスクロール不可／ON時は手スクロール可・ロックON時は固定） */
-  .paper-scroll {
-    flex: 1; overflow: hidden; padding: 8px; background: var(--bg);
-    display: flex; justify-content: center; align-items: stretch;
-  }
-  .paper-scroll.freeboard {
-    overflow: auto; display: block; padding: 14px;
-    -webkit-overflow-scrolling: touch;
-  }
-  .paper-scroll.freeboard.locked {
-    overflow: hidden;
-  }
-  .paper-sheet {
-    width: 100%; max-width: 720px; height: 100%; min-height: 360px;
-    background: var(--paper); border: 1px solid var(--line); border-radius: 9px;
-    padding: 8px; display: flex; flex-direction: column;
-  }
-  .paper-scroll.freeboard .paper-sheet {
-    max-width: none; width: 1800px; height: auto; min-height: 1400px; display: block;
-  }
-  .capture-area {
-    position: relative; width: 100%; flex: 1; min-height: 340px; overflow: hidden;
-  }
-  .paper-scroll.freeboard .capture-area { min-height: 1360px; }
-
-  /* 紙面上の直接メモ入力（枠なし・キーボード自動表示・Enter改行） */
-  #direct-memo-input {
-    position: absolute; z-index: 8; display: none;
-    min-width: 160px; max-width: calc(100% - 16px); min-height: 38px;
-    background: transparent; border: none; outline: none;
-    padding: 2px 4px; margin: 0; resize: both;
-    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
-    line-height: 1.3; color: var(--ink);
+  .sched-inline-input {
+    flex: 1; border: 1px solid #1976d2; border-radius: 5px;
+    padding: 4px 7px; font-size: 13px; font-weight: 700;
+    background: #fff; color: var(--ink); outline: none;
     user-select: text; -webkit-user-select: text;
   }
   #direct-memo-input.active { display: block; }
@@ -440,49 +336,42 @@ document.addEventListener('click',function(event){
     <div class="topbar-left">
       <button class="btn" id="btn-back" style="display:none;">＜ もどる</button>
       <input type="text" id="note-title" placeholder="タイトル" style="display:none;">
-      <span class="topbar-title" id="topbar-title" style="display: inline-block;">ノート</span>
+      <span class="topbar-title" id="topbar-title">ノート</span>
       <button class="btn" id="btn-freeboard" style="display:none;">フリーボード</button>
       <button class="btn" id="btn-fb-lock" style="display:none;">ロック</button>
       <button class="btn" id="btn-hospital-pdf" style="display:none;">PDF出力</button>
     </div>
     <div class="topbar-right">
-      <button class="btn" id="btn-copy-code">コピー完了</button>
-      <button class="btn" id="btn-new" style="display: inline-block;">＋新規</button>
+      <button class="btn" id="btn-copy-code">コードコピー</button>
+      <button class="btn" id="btn-new">＋新規</button>
     </div>
   </header>
 
   <main class="main">
-    <section id="view-notes" class="view">
-      <div id="notes-list">
-      <div class="swipe-row" data-id="p-1796812130909-4xkk">
-        <button type="button" class="swipe-delete-bg" data-del-id="p-1796812130909-4xkk">削除</button>
-        <div class="note-card" data-id="p-1796812130909-4xkk">
-          <div class="note-card-title">メモ 1</div>
-          <div class="note-card-meta">パーツ: 0 / 2026-12-09</div>
-        </div>
-      </div>
-    </div>
+    <section id="view-notes" class="view active">
+      <div id="notes-list"></div>
     </section>
 
-    <section id="view-calendar" class="view active">
+    <section id="view-calendar" class="view">
       <div class="row-flex" style="margin-bottom:8px;">
         <button class="btn" id="cal-prev">＜</button>
-        <strong id="cal-month-label">2026年12月</strong>
+        <strong id="cal-month-label"></strong>
         <button class="btn" id="cal-next">＞</button>
       </div>
-      <div class="cal-grid" id="cal-grid"><div></div><div></div><div class="cal-cell">1</div><div class="cal-cell">2</div><div class="cal-cell">3</div><div class="cal-cell">4</div><div class="cal-cell">5</div><div class="cal-cell">6</div><div class="cal-cell">7</div><div class="cal-cell">8</div><div class="cal-cell">9</div><div class="cal-cell">10</div><div class="cal-cell">11</div><div class="cal-cell">12</div><div class="cal-cell">13</div><div class="cal-cell">14</div><div class="cal-cell">15</div><div class="cal-cell">16</div><div class="cal-cell">17</div><div class="cal-cell">18</div><div class="cal-cell">19</div><div class="cal-cell">20</div><div class="cal-cell">21</div><div class="cal-cell">22</div><div class="cal-cell">23</div><div class="cal-cell">24</div><div class="cal-cell">25</div><div class="cal-cell selected">26</div><div class="cal-cell">27</div><div class="cal-cell">28</div><div class="cal-cell">29</div><div class="cal-cell">30</div><div class="cal-cell">31</div></div>
+      <div class="cal-grid" id="cal-grid"></div>
       <div class="row-flex" style="margin-bottom:8px;">
-        <span id="cal-selected-label" style="font-size:12px;font-weight:700;">2026-12-26</span>
+        <span id="cal-selected-label" style="font-size:12px;font-weight:700;"></span>
         <div style="display:flex;gap:5px;flex-wrap:wrap;">
           <button class="btn" id="cal-add-diary">＋ 日記</button>
           <button class="btn" id="cal-add-hospital">＋ 病院日記</button>
           <button class="btn" id="cal-open-schedule">＋ スケジュール</button>
+          <button class="btn" id="cal-hospital-pdf">まとめてPDF</button>
         </div>
       </div>
-      <div id="diary-list"><div class="card"><div class="card-sub">この日の日記・病院日記・スケジュールはありません</div></div></div>
+      <div id="diary-list"></div>
     </section>
 
-    <!-- 病院日記専用ビュー（薬のこと＋主治医に見せる日記＋PDF出力） -->
+    <!-- 病院日記専用ビュー（薬のこと＋主治医に見せる日記＋まとめてPDF出力） -->
     <section id="view-hospital" class="view">
       <div class="hospital-box">
         <div class="hospital-label">
@@ -494,11 +383,34 @@ document.addEventListener('click',function(event){
       <div class="hospital-box">
         <div class="hospital-label">
           <span>主治医に見せる日記</span>
-          <button class="btn" id="btn-hospital-pdf-inner">PDF出力</button>
+          <button class="btn" id="btn-hospital-pdf-inner">印刷日を選んでPDF出力</button>
         </div>
         <textarea id="hospital-diary-input" class="hospital-textarea doctor-diary" placeholder="診察時に先生へ伝えたい経過・症状・質問などを記入してください"></textarea>
       </div>
     </section>
+
+    <!-- 病院日記 印刷日選択モーダル（省ページまとめてPDF出力） -->
+    <div class="modal-backdrop" id="hospital-pdf-modal">
+      <div class="modal-sheet">
+        <div class="row-flex">
+          <strong style="font-size:14px;">病院日記 まとめてPDF出力（印刷日選択）</strong>
+          <button class="btn" id="btn-close-pdf-modal">閉じる</button>
+        </div>
+        <div class="card-sub">選んだ日付をA4用紙へ隙間なく連続配置して、枚数を抑えてPDF出力します。</div>
+        <div class="row-flex">
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button class="btn" id="btn-pdf-select-all">すべて選択</button>
+            <button class="btn" id="btn-pdf-select-month">今月のみ</button>
+            <button class="btn" id="btn-pdf-clear-all">解除</button>
+          </div>
+          <span id="pdf-selected-count" style="font-size:12px;font-weight:700;">0件選択</span>
+        </div>
+        <div class="modal-list" id="hospital-pdf-list"></div>
+        <div class="row-flex" style="justify-content:flex-end;">
+          <button class="btn active" id="btn-run-hospital-pdf">選んだ日をまとめてPDF出力</button>
+        </div>
+      </div>
+    </div>
 
     <!-- スケジュール専用ビュー（0時〜23時の1時間ごと時間ブロック） -->
     <section id="view-schedule" class="view">
@@ -514,14 +426,14 @@ document.addEventListener('click',function(event){
         <input type="search" id="wiki-search" class="search-input" style="flex:1;" placeholder="検索">
         <button class="btn" id="btn-new-wiki">＋ 項目</button>
       </div>
-      <div id="wiki-list"><div class="card"><div class="card-sub">項目なし</div></div></div>
+      <div id="wiki-list"></div>
     </section>
 
     <section id="view-memory" class="view">
       <div class="card">
         <div class="card-title">記憶カセット（メモ単位）</div>
         <div class="row-flex" style="margin-bottom:8px;">
-          <select id="memory-memo-select" class="select-input" style="flex:1;"><option value="p-1796812130909-4xkk">メモ 1</option></select>
+          <select id="memory-memo-select" class="select-input" style="flex:1;"></select>
         </div>
         <div class="row-flex" style="margin-bottom:6px;">
           <button class="btn" id="btn-export-tm">タイムマシン保存</button>
@@ -535,7 +447,7 @@ document.addEventListener('click',function(event){
         </div>
       </div>
       <div class="card">
-        <div class="card-sub" id="memory-status-text">TM: 0 / コマ撮り: 0</div>
+        <div class="card-sub" id="memory-status-text"></div>
       </div>
     </section>
 
@@ -665,8 +577,8 @@ document.addEventListener('click',function(event){
   </main>
 
   <nav class="tabbar">
-    <button class="tab-btn" data-tab="notes">ノート</button>
-    <button class="tab-btn active" data-tab="calendar">カレンダー</button>
+    <button class="tab-btn active" data-tab="notes">ノート</button>
+    <button class="tab-btn" data-tab="calendar">カレンダー</button>
     <button class="tab-btn" data-tab="wiki">辞典</button>
     <button class="tab-btn" data-tab="memory">記憶</button>
   </nav>
@@ -677,2024 +589,8 @@ document.addEventListener('click',function(event){
   'use strict';
 
   // =========================================================================
-  // 1. 状態管理・永続化
-  // =========================================================================
-  const STORAGE_KEY = 'note_studio_parts_v15';
-  const FONT_FAMILY = '-apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif';
-
-  const todayStr = () => {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  };
-
-  const makeId = prefix => `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-
-  function createEmptyPage(type = 'note', title = 'メモ 1', date = todayStr()) {
-    return {
-      id: makeId(type === 'diary' ? 'd' : (type === 'hospital' ? 'h' : 'p')),
-      type,
-      date,
-      title,
-      medsText: '',
-      doctorDiaryText: '',
-      underData: '',
-      parts: [],
-      pins: [],
-      timeMachine: [],
-      tmIndex: -1,
-      stopMotion: []
-    };
-  }
-
-  function createDefaultState() {
-    return {
-      pages: [createEmptyPage('note', 'メモ 1')],
-      schedules: {}, // { 'YYYY-MM-DD': { '0': '予定', ... '23': '予定' } }
-      wiki: [],
-      activePageId: null,
-      activeTab: 'notes',
-      calYear: new Date().getFullYear(),
-      calMonth: new Date().getMonth(),
-      selectedDate: todayStr()
-    };
-  }
-
-  function loadState() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return createDefaultState();
-      const parsed = Object.assign(createDefaultState(), JSON.parse(raw));
-      if (!Array.isArray(parsed.pages)) parsed.pages = [];
-      if (!parsed.schedules || typeof parsed.schedules !== 'object') parsed.schedules = {};
-      if (!Array.isArray(parsed.wiki)) parsed.wiki = [];
-      return parsed;
-    } catch {
-      return createDefaultState();
-    }
-  }
-
-  const state = loadState();
-
-  function saveState() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (e) {
-      console.warn('保存エラー:', e);
-    }
-  }
-
-  function getCurrentPage() {
-    if (state.pages.length === 0) return null;
-    return state.pages.find(p => p.id === state.activePageId) || state.pages[0];
-  }
-
-  // =========================================================================
-  // 2. DOM・キャンバス・編集ステート
-  // =========================================================================
-  const $ = id => document.getElementById(id);
-
-  const views = {
-    notes: $('view-notes'),
-    calendar: $('view-calendar'),
-    hospital: $('view-hospital'),
-    schedule: $('view-schedule'),
-    wiki: $('view-wiki'),
-    memory: $('view-memory'),
-    editor: $('view-editor')
-  };
-
-  const paperScroll = $('paper-scroll');
-  const captureArea = $('capture-area');
-  const noteTitle = $('note-title');
-  const pinLayer = $('pin-layer');
-  const mediaOverlayLayer = $('media-overlay-layer');
-  const directMemoInput = $('direct-memo-input');
-
-  const layerUnder = $('layer-under');
-  const layerParts = $('layer-parts');
-  const layerOnion = $('layer-onion');
-  const layerUi = $('layer-ui');
-
-  const ctxUnder = layerUnder.getContext('2d', { willReadFrequently: true });
-  const ctxParts = layerParts.getContext('2d');
-  const ctxOnion = layerOnion.getContext('2d');
-  const ctxUi = layerUi.getContext('2d');
-
-  // ピクセル単位の当たり判定用オフスクリーンキャンバス（1x1px）
-  const hitCanvas = document.createElement('canvas');
-  hitCanvas.width = 1;
-  hitCanvas.height = 1;
-  const hitCtx = hitCanvas.getContext('2d', { willReadFrequently: true });
-
-  // バケツ塗り用合成オフスクリーンキャンバス
-  const bucketCanvas = document.createElement('canvas');
-  const bucketCtx = bucketCanvas.getContext('2d', { willReadFrequently: true });
-
-  const measureCtx = document.createElement('canvas').getContext('2d');
-
-  let freeboardEnabled = false;
-  let freeboardLocked = false;
-  let topMode = 'draw';     // 'text' | 'draw' | 'img' | 'movie' | 'wiki' | 'tm' | 'stopmo'
-  let movieFrameMode = false;
-  let toolMode = 'draw';    // 'draw' | 'shape' | 'pin'
-  let fillActive = false;
-  let nextLayerIsTop = true;
-  let backTargetView = 'notes';
-
-  // コマ撮り紙面再生・スライド・修正ステート
-  let smPlaying = false;
-  let smTimer = null;
-  let smSlideIndex = -1;
-  let smEditingIndex = -1;
-  let savedPartsBeforeSmView = null;
-  let savedPinsBeforeSmView = null;
-
-  // 上部「文字」（通常メモ）のスタイル設定
-  const memoTextStyle = {
-    fontSize: 20,
-    bold: false,
-    underline: false
-  };
-
-  let cursor = { x: 160, y: 160 };
-  let selectedPartIds = [];
-  let selectedPinId = null;
-  let activeDraftPart = null;
-  let shapeVerts = [];
-  let isBDrawingStroke = false;
-
-  // 写真・ムービーの要素参照マップ（1コマ送り・指ドラッグ／ピンチ／角ハンドル用）
-  const videoElementsByPartId = new Map();
-
-  // =========================================================================
-  // 3. ユーティリティ・画像キャッシュ
-  // =========================================================================
-  const imageCache = new Map();
-
-  function esc(str) {
-    return String(str).replace(/[&<>"']/g, s => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[s]));
-  }
-
-  function getCachedImage(src, onLoad) {
-    if (!src) return null;
-    if (imageCache.has(src)) {
-      const im = imageCache.get(src);
-      return im.complete ? im : null;
-    }
-    const im = new Image();
-    im.onload = () => { if (onLoad) onLoad(); };
-    im.src = src;
-    imageCache.set(src, im);
-    return null;
-  }
-
-  function loadImageToCtx(dataUrl, ctx, w, h) {
-    if (!dataUrl || !ctx || w <= 0 || h <= 0) return Promise.resolve();
-    return new Promise(resolve => {
-      const im = new Image();
-      im.onload = () => {
-        ctx.clearRect(0, 0, w, h);
-        ctx.drawImage(im, 0, 0, w, h);
-        resolve();
-      };
-      im.onerror = () => resolve();
-      im.src = dataUrl;
-    });
-  }
-
-  const getStrokeColor = () => $('color-input').value || '#181818';
-  const getStrokeSize = () => Math.max(1, Number($('size-range').value) || 2);
-  const getPadSensitivity = () => {
-    const v = Number($('sensitivity-range').value);
-    return Number.isFinite(v) && v > 0 ? v : 0.35;
-  };
-  const getShapeTextSize = () => Math.max(12, Number($('shape-text-size').value) || 28);
-
-  function measureTextBlock(part) {
-    const s = part.fontSize || 20;
-    const lineH = s * 1.3;
-    const lines = String(part.text || '').split('\n');
-    measureCtx.font = `${part.bold ? '700' : '400'} ${s}px ${FONT_FAMILY}`;
-    let maxW = s;
-    lines.forEach(line => {
-      const w = measureCtx.measureText(line).width;
-      if (w > maxW) maxW = w;
-    });
-    return { lines, lineH, w: maxW, h: Math.max(lineH, lines.length * lineH) };
-  }
-
-  // =========================================================================
-  // 4. パーツ幾何計算・ピクセル当たり判定・描画（合成・ぬり・写真・ムービー）・指操作
-  // =========================================================================
-  function getPartLocalPoints(part) {
-    if (part.kind === 'stroke' || part.kind === 'shape') return part.points || [];
-    if (part.kind === 'char') {
-      const s = part.fontSize || 24;
-      return [
-        { x: -s * 0.55, y: -s * 0.6 },
-        { x: s * 0.55, y: -s * 0.6 },
-        { x: s * 0.55, y: s * 0.6 },
-        { x: -s * 0.55, y: s * 0.6 }
-      ];
-    }
-    if (part.kind === 'text') {
-      const { w, h } = measureTextBlock(part);
-      return [
-        { x: -w / 2, y: -h / 2 }, { x: w / 2, y: -h / 2 },
-        { x: w / 2, y: h / 2 }, { x: -w / 2, y: h / 2 }
-      ];
-    }
-    if (part.kind === 'image' || part.kind === 'video' || part.kind === 'fill' || part.kind === 'merged') {
-      const hw = (part.w || 160) / 2;
-      const hh = (part.h || 110) / 2;
-      return [
-        { x: -hw, y: -hh }, { x: hw, y: -hh },
-        { x: hw, y: hh }, { x: -hw, y: hh }
-      ];
-    }
-    return [{ x: 0, y: 0 }];
-  }
-
-  function localToWorld(part, lx, ly) {
-    const rad = ((part.angle || 0) * Math.PI) / 180;
-    const cos = Math.cos(rad);
-    const sin = Math.sin(rad);
-    return {
-      x: part.x + lx * cos - ly * sin,
-      y: part.y + lx * sin + ly * cos
-    };
-  }
-
-  function worldToLocal(part, wx, wy) {
-    const dx = wx - part.x;
-    const dy = wy - part.y;
-    const rad = -((part.angle || 0) * Math.PI) / 180;
-    const cos = Math.cos(rad);
-    const sin = Math.sin(rad);
-    return {
-      x: dx * cos - dy * sin,
-      y: dx * sin + dy * cos
-    };
-  }
-
-  function getPartWorldBounds(part) {
-    const pts = getPartLocalPoints(part).map(pt => localToWorld(part, pt.x, pt.y));
-    const pad = (part.size || 2) / 2 + 6;
-    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-    pts.forEach(p => {
-      if (p.x < minX) minX = p.x;
-      if (p.y < minY) minY = p.y;
-      if (p.x > maxX) maxX = p.x;
-      if (p.y > maxY) maxY = p.y;
-    });
-    return { minX: minX - pad, minY: minY - pad, maxX: maxX + pad, maxY: maxY + pad };
-  }
-
-  // 角（四隅）のどれかにカーソルが乗っているか判定（Aボタンで摘んで拡大・縮小用）
-  function hitTestCornerAtCursor(part, tol = 18) {
-    if (!part || (part.kind !== 'image' && part.kind !== 'video')) return null;
-    const hw = (part.w || 160) / 2;
-    const hh = (part.h || 110) / 2;
-    const corners = [
-      { key: 'tl', x: -hw, y: -hh },
-      { key: 'tr', x: hw, y: -hh },
-      { key: 'br', x: hw, y: hh },
-      { key: 'bl', x: -hw, y: hh }
-    ];
-    for (const c of corners) {
-      const wp = localToWorld(part, c.x, c.y);
-      if (Math.hypot(cursor.x - wp.x, cursor.y - wp.y) <= tol) {
-        return { part, corner: c.key };
-      }
-    }
-    return null;
-  }
-
-  function distToSegment(px, py, ax, ay, bx, by) {
-    const vx = bx - ax;
-    const vy = by - ay;
-    const lenSq = vx * vx + vy * vy;
-    const t = lenSq > 0 ? Math.max(0, Math.min(1, ((px - ax) * vx + (py - ay) * vy) / lenSq)) : 0;
-    return Math.hypot(px - (ax + t * vx), py - (ay + t * vy));
-  }
-
-  function resizeMediaPart(part, newW) {
-    const aspect = (part.h || 110) / Math.max(1, part.w || 160);
-    const clampedW = Math.max(36, Math.min(900, newW));
-    part.w = clampedW;
-    part.h = Math.max(28, clampedW * aspect);
-  }
-
-  function syncMediaOverlay(page) {
-    mediaOverlayLayer.innerHTML = '';
-    videoElementsByPartId.clear();
-    if (!page || smSlideIndex >= 0 || smPlaying) return;
-
-    (page.parts || []).forEach(part => {
-      if (part.kind !== 'image' && part.kind !== 'video') return;
-      const w = part.w || (part.kind === 'video' ? 180 : 150);
-      const h = part.h || (part.kind === 'video' ? 120 : 112);
-
-      const box = document.createElement('div');
-      box.className = `paper-media-box ${part.kind === 'video' ? 'video-box' : 'image-box'}`;
-      if (selectedPartIds.includes(part.id)) box.classList.add('selected');
-      box.style.width = w + 'px';
-      box.style.height = h + 'px';
-      box.style.left = (part.x - w / 2) + 'px';
-      box.style.top = (part.y - h / 2) + 'px';
-      box.style.transform = `rotate(${part.angle || 0}deg)`;
-
-      if (part.kind === 'video' && part.src) {
-        const vid = document.createElement('video');
-        vid.src = part.src;
-        vid.playsInline = true;
-        vid.loop = true;
-        vid.muted = true;
-        if (typeof part.currentTime === 'number') {
-          vid.addEventListener('loadedmetadata', () => {
-            try { vid.currentTime = part.currentTime; } catch {}
-          }, { once: true });
-        }
-        box.appendChild(vid);
-        videoElementsByPartId.set(part.id, vid);
-      }
-
-      const handle = document.createElement('div');
-      handle.className = 'media-resize-handle';
-      box.appendChild(handle);
-
-      // 指（1本指ドラッグ移動・2本指ピンチ拡大縮小）＋角ハンドル拡大縮小
-      const activePointers = new Map();
-      let mode = null; // 'drag' | 'pinch' | 'resize'
-      let startDist = 0;
-      let startW = w;
-      let lastCenter = null;
-      let startClientX = 0;
-
-      handle.addEventListener('pointerdown', ev => {
-        ev.preventDefault();
-        ev.stopPropagation();
-        selectedPartIds = [part.id];
-        mode = 'resize';
-        startClientX = ev.clientX;
-        startW = part.w || w;
-        handle.setPointerCapture(ev.pointerId);
-        renderPartsLayer();
-        updateABCLabels();
-      });
-
-      handle.addEventListener('pointermove', ev => {
-        if (mode !== 'resize') return;
-        const delta = (ev.clientX - startClientX) * 1.4;
-        resizeMediaPart(part, startW + delta);
-        renderPartsLayer();
-      });
-
-      const endResize = () => {
-        if (mode === 'resize') {
-          mode = null;
-          snapshotPageToTM(page);
-        }
-      };
-      handle.addEventListener('pointerup', endResize);
-      handle.addEventListener('pointercancel', endResize);
-
-      box.addEventListener('pointerdown', ev => {
-        if (ev.target === handle) return;
-        ev.preventDefault();
-        ev.stopPropagation();
-        if (!selectedPartIds.includes(part.id)) {
-          selectedPartIds = [part.id];
-        }
-        activePointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
-        box.setPointerCapture(ev.pointerId);
-
-        if (activePointers.size >= 2) {
-          const pts = Array.from(activePointers.values());
-          startDist = Math.max(10, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
-          startW = part.w || w;
-          mode = 'pinch';
-          lastCenter = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
-        } else {
-          mode = 'drag';
-          lastCenter = { x: ev.clientX, y: ev.clientY };
-        }
-        renderPartsLayer();
-        updateABCLabels();
-        updateMovieFrameBar();
-      });
-
-      box.addEventListener('pointermove', ev => {
-        if (!activePointers.has(ev.pointerId)) return;
-        activePointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
-
-        if (activePointers.size >= 2) {
-          const pts = Array.from(activePointers.values());
-          const d = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
-          if (startDist > 0) {
-            resizeMediaPart(part, startW * (d / startDist));
-          }
-          const cx = (pts[0].x + pts[1].x) / 2;
-          const cy = (pts[0].y + pts[1].y) / 2;
-          if (lastCenter) {
-            const dx = cx - lastCenter.x;
-            const dy = cy - lastCenter.y;
-            part.x += dx;
-            part.y += dy;
-          }
-          lastCenter = { x: cx, y: cy };
-          mode = 'pinch';
-          renderPartsLayer();
-          return;
-        }
-
-        if (mode === 'drag' && lastCenter) {
-          const dx = ev.clientX - lastCenter.x;
-          const dy = ev.clientY - lastCenter.y;
-          lastCenter = { x: ev.clientX, y: ev.clientY };
-          part.x += dx;
-          part.y += dy;
-          getPinsAttachedToPart(page, part).forEach(pin => {
-            pin.x += dx;
-            pin.y += dy;
-          });
-          renderPartsLayer();
-          renderPins(page);
-        }
-      });
-
-      const endBoxPointer = ev => {
-        if (!activePointers.has(ev.pointerId)) return;
-        activePointers.delete(ev.pointerId);
-        if (activePointers.size === 0) {
-          if (mode === 'drag' || mode === 'pinch') {
-            snapshotPageToTM(page);
-          }
-          mode = null;
-          lastCenter = null;
-        }
-      };
-      box.addEventListener('pointerup', endBoxPointer);
-      box.addEventListener('pointercancel', endBoxPointer);
-
-      mediaOverlayLayer.appendChild(box);
-    });
-  }
-
-  function drawSinglePartToCtx(ctx, part) {
-    ctx.save();
-    ctx.translate(part.x, part.y);
-    ctx.rotate(((part.angle || 0) * Math.PI) / 180);
-
-    if (part.kind === 'fill' || part.kind === 'merged') {
-      const w = part.w || 100;
-      const h = part.h || 100;
-      const im = getCachedImage(part.src, () => renderPartsLayer());
-      if (im) ctx.drawImage(im, -w / 2, -h / 2, w, h);
-    } else if (part.kind === 'stroke') {
-      const pts = part.points || [];
-      const size = Math.max(1, part.size || 2);
-      ctx.strokeStyle = part.color || '#181818';
-      ctx.fillStyle = part.color || '#181818';
-      ctx.lineWidth = size;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      if (pts.length === 1) {
-        ctx.beginPath();
-        ctx.arc(pts[0].x, pts[0].y, Math.max(1, size / 2), 0, Math.PI * 2);
-        ctx.fill();
-      } else if (pts.length >= 2) {
-        ctx.beginPath();
-        ctx.moveTo(pts[0].x, pts[0].y);
-        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
-        ctx.stroke();
-      }
-    } else if (part.kind === 'shape') {
-      const pts = part.points || [];
-      ctx.strokeStyle = part.color || '#181818';
-      ctx.lineWidth = Math.max(1, part.size || 2);
-      ctx.lineJoin = 'round';
-      if (pts.length >= 2) {
-        ctx.beginPath();
-        ctx.moveTo(pts[0].x, pts[0].y);
-        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
-        ctx.closePath();
-        if (part.fillColor) {
-          ctx.fillStyle = part.fillColor;
-          ctx.fill();
-        }
-        ctx.stroke();
-      }
-    } else if (part.kind === 'char') {
-      const s = part.fontSize || 24;
-      const weight = part.bold === false ? '400' : '700';
-      ctx.fillStyle = part.color || '#181818';
-      ctx.strokeStyle = part.color || '#181818';
-      ctx.font = `${weight} ${s}px ${FONT_FAMILY}`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(part.char || '', 0, 0);
-      if (part.underline) {
-        const w = ctx.measureText(part.char || '').width;
-        ctx.lineWidth = Math.max(1.5, s * 0.08);
-        ctx.beginPath();
-        ctx.moveTo(-w / 2, s * 0.48);
-        ctx.lineTo(w / 2, s * 0.48);
-        ctx.stroke();
-      }
-    } else if (part.kind === 'text') {
-      const s = part.fontSize || 20;
-      const { lines, lineH, w, h } = measureTextBlock(part);
-      ctx.fillStyle = part.color || '#181818';
-      ctx.strokeStyle = part.color || '#181818';
-      ctx.font = `${part.bold ? '700' : '400'} ${s}px ${FONT_FAMILY}`;
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'middle';
-      const startX = -w / 2;
-      const startY = -h / 2 + lineH / 2;
-      lines.forEach((line, idx) => {
-        const ly = startY + idx * lineH;
-        ctx.fillText(line, startX, ly);
-        if (part.underline && line.length > 0) {
-          const lw = ctx.measureText(line).width;
-          ctx.lineWidth = Math.max(1.5, s * 0.08);
-          ctx.beginPath();
-          ctx.moveTo(startX, ly + s * 0.48);
-          ctx.lineTo(startX + lw, ly + s * 0.48);
-          ctx.stroke();
-        }
-      });
-    } else if (part.kind === 'image') {
-      const w = part.w || 140;
-      const h = part.h || 105;
-      const im = getCachedImage(part.src, () => renderPartsLayer());
-      if (im) {
-        ctx.drawImage(im, -w / 2, -h / 2, w, h);
-      } else {
-        ctx.strokeStyle = '#999';
-        ctx.strokeRect(-w / 2, -h / 2, w, h);
-      }
-    } else if (part.kind === 'video') {
-      const w = part.w || 180;
-      const h = part.h || 120;
-      if (part.poster) {
-        const im = getCachedImage(part.poster, () => renderPartsLayer());
-        if (im) ctx.drawImage(im, -w / 2, -h / 2, w, h);
-      } else {
-        ctx.fillStyle = 'rgba(24, 24, 24, 0.08)';
-        ctx.fillRect(-w / 2, -h / 2, w, h);
-      }
-    }
-    ctx.restore();
-  }
-
-  function isPixelHitPart(part, wx, wy) {
-    if (part.kind === 'image' || part.kind === 'video' || part.kind === 'fill' || part.kind === 'merged') {
-      const lp = worldToLocal(part, wx, wy);
-      return Math.abs(lp.x) <= (part.w || 150) / 2 + 6 && Math.abs(lp.y) <= (part.h || 110) / 2 + 6;
-    }
-    try {
-      hitCtx.clearRect(0, 0, 1, 1);
-      hitCtx.save();
-      hitCtx.translate(-wx + 0.5, -wy + 0.5);
-      drawSinglePartToCtx(hitCtx, part);
-      hitCtx.restore();
-      return hitCtx.getImageData(0, 0, 1, 1).data[3] > 0;
-    } catch {
-      return isPointNearPart(part, wx, wy, 6);
-    }
-  }
-
-  function isPointNearPart(part, wx, wy, extraTol = 12) {
-    if (isPixelHitPart(part, wx, wy)) return true;
-    const lp = worldToLocal(part, wx, wy);
-    if (part.kind === 'stroke' || part.kind === 'shape') {
-      const pts = part.points || [];
-      const tol = Math.max(extraTol, (part.size || 2) / 2 + 6);
-      if (pts.length === 1) return Math.hypot(lp.x - pts[0].x, lp.y - pts[0].y) <= tol;
-      for (let i = 0; i < pts.length - 1; i++) {
-        if (distToSegment(lp.x, lp.y, pts[i].x, pts[i].y, pts[i + 1].x, pts[i + 1].y) <= tol) return true;
-      }
-      if (part.kind === 'shape' && pts.length >= 3) {
-        if (distToSegment(lp.x, lp.y, pts[pts.length - 1].x, pts[pts.length - 1].y, pts[0].x, pts[0].y) <= tol) {
-          return true;
-        }
-      }
-      return false;
-    }
-    if (part.kind === 'char') {
-      const s = part.fontSize || 24;
-      return Math.abs(lp.x) <= s * 0.6 && Math.abs(lp.y) <= s * 0.65;
-    }
-    if (part.kind === 'text') {
-      const { w, h } = measureTextBlock(part);
-      return Math.abs(lp.x) <= w / 2 + 8 && Math.abs(lp.y) <= h / 2 + 8;
-    }
-    if (part.kind === 'image' || part.kind === 'video' || part.kind === 'fill' || part.kind === 'merged') {
-      return Math.abs(lp.x) <= (part.w || 160) / 2 + 6 && Math.abs(lp.y) <= (part.h || 110) / 2 + 6;
-    }
-    return false;
-  }
-
-  function renderPartsLayer() {
-    if (!ctxParts || layerParts.width === 0) return;
-    const page = getCurrentPage();
-    ctxParts.clearRect(0, 0, layerParts.width, layerParts.height);
-    if (!page) return;
-    (page.parts || []).forEach(part => drawSinglePartToCtx(ctxParts, part));
-    if (activeDraftPart) drawSinglePartToCtx(ctxParts, activeDraftPart);
-    syncMediaOverlay(page);
-    drawCursorAndSelection();
-  }
-
-  // コマ撮り再生・スライド中は鋲とカーソルを非表示
-  function drawCursorAndSelection() {
-    if (!ctxUi || layerUi.width === 0) return;
-    const page = getCurrentPage();
-    ctxUi.clearRect(0, 0, layerUi.width, layerUi.height);
-
-    const hideOverlayForSm = smSlideIndex >= 0 || smPlaying;
-    pinLayer.classList.toggle('hidden-in-sm', hideOverlayForSm);
-    if (hideOverlayForSm) return;
-
-    if (page && selectedPartIds.length > 0) {
-      ctxUi.save();
-      ctxUi.strokeStyle = '#1976d2';
-      ctxUi.lineWidth = 1.5;
-      ctxUi.setLineDash([4, 3]);
-      selectedPartIds.forEach(id => {
-        const part = (page.parts || []).find(p => p.id === id);
-        if (!part) return;
-        const b = getPartWorldBounds(part);
-        ctxUi.strokeRect(b.minX, b.minY, b.maxX - b.minX, b.maxY - b.minY);
-      });
-      ctxUi.restore();
-    }
-
-    if (toolMode === 'shape' && shapeVerts.length > 0) {
-      const color = getStrokeColor();
-      ctxUi.save();
-      ctxUi.strokeStyle = color;
-      ctxUi.fillStyle = color;
-      ctxUi.lineWidth = getStrokeSize();
-      ctxUi.beginPath();
-      ctxUi.moveTo(shapeVerts[0].x, shapeVerts[0].y);
-      for (let i = 1; i < shapeVerts.length; i++) ctxUi.lineTo(shapeVerts[i].x, shapeVerts[i].y);
-      ctxUi.lineTo(cursor.x, cursor.y);
-      ctxUi.stroke();
-      shapeVerts.forEach(v => {
-        ctxUi.beginPath();
-        ctxUi.arc(v.x, v.y, 3.5, 0, Math.PI * 2);
-        ctxUi.fill();
-      });
-      ctxUi.restore();
-    }
-
-    // 小さめの十字（＋）カーソル
-    const arm = 6;
-    ctxUi.save();
-    ctxUi.strokeStyle = '#181818';
-    ctxUi.lineWidth = 1.6;
-    ctxUi.beginPath();
-    ctxUi.moveTo(cursor.x - arm, cursor.y);
-    ctxUi.lineTo(cursor.x + arm, cursor.y);
-    ctxUi.moveTo(cursor.x, cursor.y - arm);
-    ctxUi.lineTo(cursor.x, cursor.y + arm);
-    ctxUi.stroke();
-    ctxUi.restore();
-  }
-
-  function applyCanvasDimensions(newW, newH) {
-    if (layerParts.width === newW && layerParts.height === newH) return false;
-    const uSnap = layerUnder.width > 0 ? layerUnder.toDataURL() : '';
-    const nSnap = layerOnion.width > 0 ? layerOnion.toDataURL() : '';
-    const prevUW = layerUnder.width || newW;
-    const prevUH = layerUnder.height || newH;
-    const prevNW = layerOnion.width || newW;
-    const prevNH = layerOnion.height || newH;
-
-    [layerUnder, layerParts, layerOnion, layerUi].forEach(c => {
-      c.width = newW;
-      c.height = newH;
-    });
-
-    if (uSnap) {
-      const im = new Image();
-      im.onload = () => {
-        ctxUnder.clearRect(0, 0, newW, newH);
-        ctxUnder.drawImage(im, 0, 0, prevUW, prevUH, 0, 0, prevUW, prevUH);
-      };
-      im.src = uSnap;
-    }
-    if (nSnap) {
-      const im = new Image();
-      im.onload = () => {
-        ctxOnion.clearRect(0, 0, newW, newH);
-        ctxOnion.drawImage(im, 0, 0, prevNW, prevNH, 0, 0, prevNW, prevNH);
-      };
-      im.src = nSnap;
-    }
-    return true;
-  }
-
-  function resizeCanvases() {
-    const rect = captureArea.getBoundingClientRect();
-    const w = freeboardEnabled
-      ? Math.max(1800, Math.floor(rect.width))
-      : Math.max(280, Math.floor(rect.width));
-    const h = freeboardEnabled
-      ? Math.max(1360, Math.floor(rect.height))
-      : Math.max(300, Math.floor(rect.height));
-
-    applyCanvasDimensions(w, h);
-    renderPartsLayer();
-  }
-
-  // フリーボードON・ロックOFF時：カーソルが画面端へ近づくと紙面が自動スクロールし、キャンバス端も拡張
-  function autoScrollFreeboardWithCursor(dx, dy) {
-    if (!freeboardEnabled || freeboardLocked) return;
-    const edgeMargin = 40;
-    const viewLeft = paperScroll.scrollLeft;
-    const viewTop = paperScroll.scrollTop;
-    const viewRight = viewLeft + paperScroll.clientWidth;
-    const viewBottom = viewTop + paperScroll.clientHeight;
-
-    let scrollDx = 0;
-    let scrollDy = 0;
-
-    if (cursor.x >= viewRight - edgeMargin) {
-      scrollDx = Math.max(8, dx + 8);
-    } else if (cursor.x <= viewLeft + edgeMargin) {
-      scrollDx = Math.min(-8, dx - 8);
-    }
-
-    if (cursor.y >= viewBottom - edgeMargin) {
-      scrollDy = Math.max(8, dy + 8);
-    } else if (cursor.y <= viewTop + edgeMargin) {
-      scrollDy = Math.min(-8, dy - 8);
-    }
-
-    let nextW = layerParts.width;
-    let nextH = layerParts.height;
-    let expanded = false;
-
-    if (cursor.x >= nextW - 120) {
-      nextW = Math.max(nextW + 600, Math.ceil(cursor.x + 600));
-      expanded = true;
-    }
-    if (cursor.y >= nextH - 120) {
-      nextH = Math.max(nextH + 600, Math.ceil(cursor.y + 600));
-      expanded = true;
-    }
-
-    if (expanded) {
-      const sheet = paperScroll.querySelector('.paper-sheet');
-      if (sheet) {
-        sheet.style.width = (nextW + 40) + 'px';
-        sheet.style.minHeight = (nextH + 60) + 'px';
-      }
-      captureArea.style.minHeight = nextH + 'px';
-      applyCanvasDimensions(nextW, nextH);
-    }
-
-    if (scrollDx !== 0) paperScroll.scrollLeft += scrollDx;
-    if (scrollDy !== 0) paperScroll.scrollTop += scrollDy;
-  }
-
-  function syncFreeboardUi() {
-    paperScroll.classList.toggle('freeboard', freeboardEnabled);
-    paperScroll.classList.toggle('locked', freeboardEnabled && freeboardLocked);
-    $('btn-freeboard').classList.toggle('active', freeboardEnabled);
-    $('btn-fb-lock').style.display = freeboardEnabled ? 'inline-block' : 'none';
-    $('btn-fb-lock').classList.toggle('active', freeboardEnabled && freeboardLocked);
-    $('btn-fb-lock').textContent = (freeboardEnabled && freeboardLocked) ? 'ロック中' : 'ロック';
-  }
-
-  function setFreeboardLocked(nextLocked) {
-    if (!freeboardEnabled) {
-      freeboardLocked = false;
-      syncFreeboardUi();
-      return;
-    }
-    freeboardLocked = Boolean(nextLocked);
-    syncFreeboardUi();
-  }
-
-  function setFreeboardEnabled(nextEnabled) {
-    freeboardEnabled = Boolean(nextEnabled);
-    if (!freeboardEnabled) {
-      freeboardLocked = false;
-      const sheet = paperScroll.querySelector('.paper-sheet');
-      if (sheet) {
-        sheet.style.width = '';
-        sheet.style.minHeight = '';
-      }
-      captureArea.style.minHeight = '';
-      paperScroll.scrollTop = 0;
-      paperScroll.scrollLeft = 0;
-    }
-    syncFreeboardUi();
-    requestAnimationFrame(() => resizeCanvases());
-  }
-
-  // =========================================================================
-  // 5. タイムマシン（スナップショット・もどる／すすむ）
-  // =========================================================================
-  function snapshotPageToTM(page) {
-    if (!page || smSlideIndex >= 0 || smPlaying) return;
-    if (!Array.isArray(page.timeMachine)) page.timeMachine = [];
-    const snap = {
-      title: page.title || '',
-      underData: layerUnder.width > 0 ? layerUnder.toDataURL() : (page.underData || ''),
-      parts: JSON.parse(JSON.stringify(page.parts || [])),
-      pins: JSON.parse(JSON.stringify(page.pins || [])),
-      at: Date.now()
-    };
-    if (typeof page.tmIndex === 'number' && page.tmIndex >= 0 && page.tmIndex < page.timeMachine.length - 1) {
-      page.timeMachine = page.timeMachine.slice(0, page.tmIndex + 1);
-    }
-    page.timeMachine.push(snap);
-    if (page.timeMachine.length > 60) page.timeMachine.shift();
-    page.tmIndex = page.timeMachine.length - 1;
-    page.underData = snap.underData;
-    syncTmUi();
-    saveState();
-  }
-
-  function applySnapshot(page, snap) {
-    if (!page || !snap) return;
-    page.title = snap.title || '';
-    page.underData = snap.underData || '';
-    page.parts = JSON.parse(JSON.stringify(snap.parts || []));
-    page.pins = JSON.parse(JSON.stringify(snap.pins || []));
-    selectedPartIds = [];
-    selectedPinId = null;
-    activeDraftPart = null;
-    shapeVerts = [];
-    renderEditorFromPage(page, false);
-    saveState();
-  }
-
-  function syncTmUi() {
-    const page = getCurrentPage();
-    const list = (page && page.timeMachine) || [];
-    const slider = $('tm-slider');
-    const idx = page && typeof page.tmIndex === 'number' && page.tmIndex >= 0
-      ? Math.min(page.tmIndex, Math.max(0, list.length - 1))
-      : Math.max(0, list.length - 1);
-    slider.max = Math.max(0, list.length - 1);
-    slider.value = list.length > 0 ? idx : 0;
-    $('tm-status').textContent = list.length > 0 ? `${idx + 1}/${list.length}` : '0/0';
-  }
-
-  function stepTimeMachine(delta) {
-    const page = getCurrentPage();
-    if (!page || !Array.isArray(page.timeMachine) || page.timeMachine.length <= 1) return;
-    const cur = typeof page.tmIndex === 'number' && page.tmIndex >= 0 ? page.tmIndex : page.timeMachine.length - 1;
-    const next = cur + delta;
-    if (next < 0 || next >= page.timeMachine.length) return;
-    page.tmIndex = next;
-    applySnapshot(page, page.timeMachine[next]);
-    syncTmUi();
-  }
-
-  // =========================================================================
-  // 6. 鋲（ピン）・合成・重なり順（Cボタン）・選択・角リサイズ＆回転/移動
-  // =========================================================================
-  function getPinsAttachedToPart(page, part) {
-    if (!page || !part) return [];
-    return (page.pins || []).filter(pin =>
-      Array.isArray(pin.targetPartIds) && pin.targetPartIds.includes(part.id)
-    );
-  }
-
-  function renderPins(page) {
-    pinLayer.innerHTML = '';
-    if (!page) return;
-    (page.pins || []).forEach(pin => {
-      const el = document.createElement('div');
-      el.className = 'pin-marker';
-      if (pin.fixed) el.classList.add('fixed');
-      if (pin.id === selectedPinId) el.classList.add('selected');
-      el.style.left = pin.x + 'px';
-      el.style.top = pin.y + 'px';
-      el.addEventListener('click', ev => {
-        ev.stopPropagation();
-        selectedPinId = pin.id;
-        pin.fixed = !pin.fixed;
-        renderPins(page);
-        updateABCLabels();
-        saveState();
-      });
-      pinLayer.appendChild(el);
-    });
-    drawCursorAndSelection();
-  }
-
-  function mergeSelectedParts() {
-    const page = getCurrentPage();
-    if (!page || !Array.isArray(page.parts) || selectedPartIds.length < 2) return;
-
-    const targetSet = new Set(selectedPartIds);
-    const targets = page.parts.filter(p => targetSet.has(p.id));
-    if (targets.length < 2) return;
-
-    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-    targets.forEach(p => {
-      const b = getPartWorldBounds(p);
-      if (b.minX < minX) minX = b.minX;
-      if (b.minY < minY) minY = b.minY;
-      if (b.maxX > maxX) maxX = b.maxX;
-      if (b.maxY > maxY) maxY = b.maxY;
-    });
-
-    const w = Math.max(24, Math.ceil(maxX - minX));
-    const h = Math.max(24, Math.ceil(maxY - minY));
-    const mergeCanvas = document.createElement('canvas');
-    mergeCanvas.width = w;
-    mergeCanvas.height = h;
-    const mCtx = mergeCanvas.getContext('2d');
-    mCtx.save();
-    mCtx.translate(-minX, -minY);
-    targets.forEach(p => drawSinglePartToCtx(mCtx, p));
-    mCtx.restore();
-
-    const mergedPart = {
-      id: makeId('part'),
-      kind: 'merged',
-      src: mergeCanvas.toDataURL('image/png'),
-      x: minX + w / 2,
-      y: minY + h / 2,
-      w,
-      h,
-      angle: 0
-    };
-
-    const insertIdx = page.parts.findIndex(p => targetSet.has(p.id));
-    page.parts = page.parts.filter(p => !targetSet.has(p.id));
-    page.parts.splice(Math.max(0, insertIdx), 0, mergedPart);
-
-    (page.pins || []).forEach(pin => {
-      if (Array.isArray(pin.targetPartIds) && pin.targetPartIds.some(id => targetSet.has(id))) {
-        pin.targetPartIds = Array.from(new Set([
-          ...pin.targetPartIds.filter(id => !targetSet.has(id)),
-          mergedPart.id
-        ]));
-      }
-    });
-
-    selectedPartIds = [mergedPart.id];
-    renderPartsLayer();
-    renderPins(page);
-    updateABCLabels();
-    snapshotPageToTM(page);
-  }
-
-  function updateMovieFrameBar() {
-    const page = getCurrentPage();
-    const targetId = selectedPartIds.find(id => {
-      const p = page && (page.parts || []).find(item => item.id === id);
-      return p && p.kind === 'video';
-    });
-    const vid = targetId ? videoElementsByPartId.get(targetId) : null;
-    const t = vid ? vid.currentTime : 0;
-    $('mf-time-label').textContent = `${Number(t || 0).toFixed(2)}s`;
-  }
-
-  function stepSelectedMovieFrame(deltaFrames) {
-    const page = getCurrentPage();
-    if (!page) return;
-    const part = (page.parts || []).find(p => p.kind === 'video' && selectedPartIds.includes(p.id))
-      || (page.parts || []).find(p => p.kind === 'video');
-    if (!part) return;
-    selectedPartIds = [part.id];
-    const vid = videoElementsByPartId.get(part.id);
-    const stepSec = deltaFrames / 15;
-    const nextT = Math.max(0, (typeof part.currentTime === 'number' ? part.currentTime : (vid ? vid.currentTime : 0)) + stepSec);
-    part.currentTime = nextT;
-    if (vid) {
-      try {
-        vid.pause();
-        vid.currentTime = nextT;
-        vid.addEventListener('seeked', () => {
-          try {
-            const sc = document.createElement('canvas');
-            sc.width = 180;
-            sc.height = 120;
-            sc.getContext('2d').drawImage(vid, 0, 0, 180, 120);
-            part.poster = sc.toDataURL('image/png');
-            renderPartsLayer();
-          } catch {}
-        }, { once: true });
-      } catch {}
-    }
-    updateMovieFrameBar();
-    renderPartsLayer();
-  }
-
-  function updateABCLabels() {
-    const page = getCurrentPage();
-    $('btn-shape').classList.toggle('active', toolMode === 'shape');
-    $('btn-pin').classList.toggle('active', toolMode === 'pin');
-    $('btn-fill').classList.toggle('active', fillActive);
-    $('btn-merge').disabled = selectedPartIds.length < 2;
-
-    if (toolMode === 'shape') {
-      $('a-sub').textContent = shapeVerts.length >= 3 ? '頂点・閉じる' : '頂点を打つ';
-    } else if (selectedPartIds.length > 1) {
-      $('a-sub').textContent = 'まとめて移動';
-    } else if (selectedPartIds.length === 1 && page) {
-      const part = (page.parts || []).find(p => p.id === selectedPartIds[0]);
-      if (part && hitTestCornerAtCursor(part, 18)) {
-        $('a-sub').textContent = '角サイズ';
-      } else if (part && getPinsAttachedToPart(page, part).length > 0) {
-        $('a-sub').textContent = '回す';
-      } else {
-        $('a-sub').textContent = '移動';
-      }
-    } else {
-      $('a-sub').textContent = 'つかむ';
-    }
-
-    $('b-sub').textContent = toolMode === 'pin' ? '鋲を打つ' : (fillActive ? 'ぬる' : '描く');
-    $('c-sub').textContent = nextLayerIsTop ? '上に置く' : '下に置く';
-
-    drawCursorAndSelection();
-  }
-
-  function moveCursorBy(dx, dy) {
-    cursor = {
-      x: Math.max(0, Math.min(layerUi.width - 1, cursor.x + dx)),
-      y: Math.max(0, Math.min(layerUi.height - 1, cursor.y + dy))
-    };
-  }
-
-  function hitTestPartAtCursor() {
-    const page = getCurrentPage();
-    if (!page) return null;
-    for (let i = (page.parts || []).length - 1; i >= 0; i--) {
-      if (isPointNearPart(page.parts[i], cursor.x, cursor.y, 12)) {
-        return page.parts[i];
-      }
-    }
-    return null;
-  }
-
-  function hitTestPinAtCursor() {
-    const page = getCurrentPage();
-    if (!page) return null;
-    return (page.pins || []).find(pin => Math.hypot(pin.x - cursor.x, pin.y - cursor.y) <= 12) || null;
-  }
-
-  function handleATap() {
-    const page = getCurrentPage();
-    if (!page) return;
-
-    if (toolMode === 'shape') {
-      if (shapeVerts.length >= 3 && Math.hypot(cursor.x - shapeVerts[0].x, cursor.y - shapeVerts[0].y) <= 18) {
-        finalizeShapePart(page);
-        return;
-      }
-      shapeVerts.push({ x: cursor.x, y: cursor.y });
-      updateABCLabels();
-      return;
-    }
-
-    const pin = hitTestPinAtCursor();
-    if (pin) {
-      selectedPinId = (selectedPinId === pin.id) ? null : pin.id;
-      renderPins(page);
-      updateABCLabels();
-      return;
-    }
-
-    const hitPart = hitTestPartAtCursor();
-    if (!hitPart) {
-      selectedPartIds = [];
-      selectedPinId = null;
-      renderPins(page);
-      updateABCLabels();
-      updateMovieFrameBar();
-      return;
-    }
-
-    const idx = selectedPartIds.indexOf(hitPart.id);
-    if (idx >= 0) {
-      selectedPartIds.splice(idx, 1);
-    } else {
-      selectedPartIds.push(hitPart.id);
-    }
-    updateABCLabels();
-    updateMovieFrameBar();
-  }
-
-  function rotatePartAroundPoint(part, pivotX, pivotY, deg) {
-    const rad = (deg * Math.PI) / 180;
-    const cos = Math.cos(rad);
-    const sin = Math.sin(rad);
-    const dx = part.x - pivotX;
-    const dy = part.y - pivotY;
-    part.x = pivotX + dx * cos - dy * sin;
-    part.y = pivotY + dx * sin + dy * cos;
-    part.angle = ((part.angle || 0) + deg) % 360;
-  }
-
-  function applyGrabMoveOrRotate(dx, dy) {
-    const page = getCurrentPage();
-    if (!page) return;
-
-    const prevX = cursor.x;
-    const prevY = cursor.y;
-    moveCursorBy(dx, dy);
-    autoScrollFreeboardWithCursor(dx, dy);
-
-    let targetIds = selectedPartIds.slice();
-    if (targetIds.length === 0) {
-      const hit = hitTestPartAtCursor();
-      if (hit) {
-        targetIds = [hit.id];
-        selectedPartIds = [hit.id];
-      }
-    }
-
-    if (targetIds.length > 0) {
-      const targets = (page.parts || []).filter(p => targetIds.includes(p.id));
-
-      if (targets.length === 1) {
-        const onlyPart = targets[0];
-        if ((onlyPart.kind === 'image' || onlyPart.kind === 'video') && hitTestCornerAtCursor(onlyPart, 22)) {
-          const pivotX = onlyPart.x - (onlyPart.w || 150) / 2;
-          const pivotY = onlyPart.y - (onlyPart.h || 110) / 2;
-          const prevDist = Math.max(10, Math.hypot(prevX - pivotX, prevY - pivotY));
-          const nextDist = Math.max(10, Math.hypot(cursor.x - pivotX, cursor.y - pivotY));
-          resizeMediaPart(onlyPart, (onlyPart.w || 150) * (nextDist / prevDist));
-          renderPartsLayer();
-          return;
-        }
-      }
-
-      if (targets.length === 1) {
-        const part = targets[0];
-        const attachedPins = getPinsAttachedToPart(page, part);
-        if (attachedPins.length > 0) {
-          const pivotPin = attachedPins[attachedPins.length - 1];
-          const distBefore = Math.hypot(prevX - pivotPin.x, prevY - pivotPin.y);
-          const distAfter = Math.hypot(cursor.x - pivotPin.x, cursor.y - pivotPin.y);
-          let deg = 0;
-          if (distBefore > 8 && distAfter > 8) {
-            const a1 = Math.atan2(prevY - pivotPin.y, prevX - pivotPin.x);
-            const a2 = Math.atan2(cursor.y - pivotPin.y, cursor.x - pivotPin.x);
-            let diff = a2 - a1;
-            if (diff > Math.PI) diff -= Math.PI * 2;
-            if (diff < -Math.PI) diff += Math.PI * 2;
-            deg = diff * (180 / Math.PI);
-          } else {
-            deg = (dx + dy) * 0.9;
-          }
-          rotatePartAroundPoint(part, pivotPin.x, pivotPin.y, deg);
-          renderPartsLayer();
-          return;
-        }
-      }
-
-      const movingPinMap = new Map();
-      targets.forEach(part => {
-        part.x += dx;
-        part.y += dy;
-        getPinsAttachedToPart(page, part).forEach(pin => movingPinMap.set(pin.id, pin));
-      });
-      movingPinMap.forEach(pin => {
-        pin.x += dx;
-        pin.y += dy;
-      });
-
-      renderPartsLayer();
-      if (movingPinMap.size > 0) renderPins(page);
-      return;
-    }
-
-    if (selectedPinId) {
-      const pin = (page.pins || []).find(p => p.id === selectedPinId);
-      if (pin) {
-        pin.x += dx;
-        pin.y += dy;
-        renderPins(page);
-      }
-    }
-    drawCursorAndSelection();
-  }
-
-  function deleteSelectedCanvasItem() {
-    const page = getCurrentPage();
-    if (!page) return;
-
-    if (selectedPinId) {
-      page.pins = (page.pins || []).filter(p => p.id !== selectedPinId);
-      selectedPinId = null;
-      renderPins(page);
-      updateABCLabels();
-      snapshotPageToTM(page);
-      return;
-    }
-
-    if (selectedPartIds.length > 0) {
-      const deletedSet = new Set(selectedPartIds);
-      page.parts = (page.parts || []).filter(p => !deletedSet.has(p.id));
-      (page.pins || []).forEach(pin => {
-        if (Array.isArray(pin.targetPartIds)) {
-          pin.targetPartIds = pin.targetPartIds.filter(id => !deletedSet.has(id));
-        }
-      });
-      selectedPartIds = [];
-      renderPartsLayer();
-      updateABCLabels();
-      updateMovieFrameBar();
-      snapshotPageToTM(page);
-    }
-  }
-
-  function triggerCAction() {
-    const page = getCurrentPage();
-    if (!page) return;
-    nextLayerIsTop = !nextLayerIsTop;
-
-    let targetIds = selectedPartIds.slice();
-    if (targetIds.length === 0) {
-      const hit = hitTestPartAtCursor();
-      if (hit) targetIds = [hit.id];
-    }
-
-    if (targetIds.length > 0 && Array.isArray(page.parts)) {
-      const moving = page.parts.filter(p => targetIds.includes(p.id));
-      const others = page.parts.filter(p => !targetIds.includes(p.id));
-      page.parts = nextLayerIsTop ? [...others, ...moving] : [...moving, ...others];
-      renderPartsLayer();
-      snapshotPageToTM(page);
-    }
-    updateABCLabels();
-  }
-
-  // =========================================================================
-  // 7. 描画・図形・バケツ塗り（ぬりパーツ化）・1文字分割メモ＆図形文字
-  // =========================================================================
-  function pushPartWithLayerOrder(page, part) {
-    if (!Array.isArray(page.parts)) page.parts = [];
-    if (nextLayerIsTop) page.parts.push(part);
-    else page.parts.unshift(part);
-  }
-
-  function finalizeShapePart(page) {
-    if (shapeVerts.length < 3) return;
-    let cx = 0, cy = 0;
-    shapeVerts.forEach(v => { cx += v.x; cy += v.y; });
-    cx /= shapeVerts.length;
-    cy /= shapeVerts.length;
-    pushPartWithLayerOrder(page, {
-      id: makeId('part'),
-      kind: 'shape',
-      x: cx,
-      y: cy,
-      angle: 0,
-      color: getStrokeColor(),
-      size: getStrokeSize(),
-      points: shapeVerts.map(v => ({ x: v.x - cx, y: v.y - cy }))
-    });
-    shapeVerts = [];
-    renderPartsLayer();
-    updateABCLabels();
-    snapshotPageToTM(page);
-  }
-
-  function bucketFillAsPart(page, startX, startY, hexColor) {
-    const w = layerParts.width;
-    const h = layerParts.height;
-    const sx = Math.floor(startX);
-    const sy = Math.floor(startY);
-    if (w <= 0 || h <= 0 || sx < 0 || sy < 0 || sx >= w || sy >= h) return;
-
-    bucketCanvas.width = w;
-    bucketCanvas.height = h;
-    bucketCtx.clearRect(0, 0, w, h);
-    bucketCtx.fillStyle = '#ffffff';
-    bucketCtx.fillRect(0, 0, w, h);
-    if (layerUnder.width > 0) bucketCtx.drawImage(layerUnder, 0, 0, w, h);
-    (page.parts || []).forEach(part => {
-      if (part.kind === 'stroke' || part.kind === 'shape') {
-        drawSinglePartToCtx(bucketCtx, part);
-      }
-    });
-
-    const refData = bucketCtx.getImageData(0, 0, w, h).data;
-    const fr = parseInt(hexColor.slice(1, 3), 16);
-    const fg = parseInt(hexColor.slice(3, 5), 16);
-    const fb = parseInt(hexColor.slice(5, 7), 16);
-
-    const isBoundaryWall = pos => {
-      const idx = pos * 4;
-      return refData[idx] < 225 || refData[idx + 1] < 225 || refData[idx + 2] < 225;
-    };
-
-    const startPos = sy * w + sx;
-    if (isBoundaryWall(startPos)) return;
-
-    const visited = new Uint8Array(w * h);
-    const mask = new Uint8Array(w * h);
-    const stack = [sx, sy];
-
-    let minX = w, minY = h, maxX = -1, maxY = -1;
-    let totalCount = 0;
-    const maxFillPixels = Math.floor(w * h * 0.75);
-
-    while (stack.length > 0) {
-      const y = stack.pop();
-      const x = stack.pop();
-      if (x < 0 || y < 0 || x >= w || y >= h) continue;
-
-      let left = x;
-      while (left >= 0 && !visited[y * w + left] && !isBoundaryWall(y * w + left)) {
-        left--;
-      }
-      left++;
-
-      let right = x;
-      while (right < w && !visited[y * w + right] && !isBoundaryWall(y * w + right)) {
-        right++;
-      }
-      right--;
-
-      let aboveSpan = false;
-      let belowSpan = false;
-
-      for (let cx = left; cx <= right; cx++) {
-        const pos = y * w + cx;
-        visited[pos] = 1;
-        mask[pos] = 1;
-        totalCount++;
-        if (totalCount > maxFillPixels) return;
-
-        if (cx < minX) minX = cx;
-        if (cx > maxX) maxX = cx;
-        if (y < minY) minY = y;
-        if (y > maxY) maxY = y;
-
-        if (y > 0) {
-          const upPos = (y - 1) * w + cx;
-          const upOpen = !visited[upPos] && !isBoundaryWall(upPos);
-          if (!aboveSpan && upOpen) {
-            stack.push(cx, y - 1);
-            aboveSpan = true;
-          } else if (aboveSpan && !upOpen) {
-            aboveSpan = false;
-          }
-        }
-
-        if (y < h - 1) {
-          const dnPos = (y + 1) * w + cx;
-          const dnOpen = !visited[dnPos] && !isBoundaryWall(dnPos);
-          if (!belowSpan && dnOpen) {
-            stack.push(cx, y + 1);
-            belowSpan = true;
-          } else if (belowSpan && !dnOpen) {
-            belowSpan = false;
-          }
-        }
-      }
-    }
-
-    if (maxX < minX || maxY < minY) return;
-
-    const bw = maxX - minX + 1;
-    const bh = maxY - minY + 1;
-    const patchCanvas = document.createElement('canvas');
-    patchCanvas.width = bw;
-    patchCanvas.height = bh;
-    const pCtx = patchCanvas.getContext('2d');
-    const pImg = pCtx.createImageData(bw, bh);
-    const pd = pImg.data;
-
-    for (let py = 0; py < bh; py++) {
-      const wy = minY + py;
-      for (let px = 0; px < bw; px++) {
-        const wx = minX + px;
-        if (mask[wy * w + wx]) {
-          const o4 = (py * bw + px) * 4;
-          pd[o4] = fr;
-          pd[o4 + 1] = fg;
-          pd[o4 + 2] = fb;
-          pd[o4 + 3] = 255;
-        }
-      }
-    }
-    pCtx.putImageData(pImg, 0, 0);
-
-    const fillPartId = makeId('part');
-    const fillPart = {
-      id: fillPartId,
-      kind: 'fill',
-      src: patchCanvas.toDataURL('image/png'),
-      x: minX + bw / 2,
-      y: minY + bh / 2,
-      w: bw,
-      h: bh,
-      angle: 0
-    };
-
-    if (!Array.isArray(page.parts)) page.parts = [];
-    page.parts.unshift(fillPart);
-
-    const surroundingIds = (page.parts || [])
-      .filter(pt => (pt.kind === 'stroke' || pt.kind === 'shape') && isPointNearPart(pt, startX, startY, 18))
-      .map(pt => pt.id);
-    selectedPartIds = Array.from(new Set([...surroundingIds, fillPartId]));
-  }
-
-  function triggerBAction() {
-    const page = getCurrentPage();
-    if (!page) return;
-    const color = getStrokeColor();
-    const size = getStrokeSize();
-
-    if (fillActive) {
-      const hitPart = hitTestPartAtCursor();
-      if (hitPart && hitPart.kind === 'shape') {
-        hitPart.fillColor = color;
-        fillActive = false;
-        selectedPartIds = [hitPart.id];
-        renderPartsLayer();
-        updateABCLabels();
-        snapshotPageToTM(page);
-        return;
-      }
-      bucketFillAsPart(page, cursor.x, cursor.y, color);
-      fillActive = false;
-      renderPartsLayer();
-      updateABCLabels();
-      snapshotPageToTM(page);
-      return;
-    }
-
-    if (toolMode === 'pin') {
-      if (!Array.isArray(page.pins)) page.pins = [];
-      const hitParts = (page.parts || []).filter(p => isPixelHitPart(p, cursor.x, cursor.y));
-      const newPin = {
-        id: makeId('pin'),
-        x: cursor.x,
-        y: cursor.y,
-        fixed: false,
-        targetPartIds: hitParts.map(p => p.id)
-      };
-      page.pins.push(newPin);
-      selectedPinId = newPin.id;
-      renderPins(page);
-      updateABCLabels();
-      snapshotPageToTM(page);
-      return;
-    }
-
-    isBDrawingStroke = true;
-    activeDraftPart = {
-      id: makeId('part'),
-      kind: 'stroke',
-      x: cursor.x,
-      y: cursor.y,
-      angle: 0,
-      color,
-      size,
-      points: [{ x: 0, y: 0 }]
-    };
-    renderPartsLayer();
-  }
-
-  function finishDraftStroke() {
-    const page = getCurrentPage();
-    if (!isBDrawingStroke || !activeDraftPart) return;
-    isBDrawingStroke = false;
-    if (page) {
-      pushPartWithLayerOrder(page, activeDraftPart);
-      activeDraftPart = null;
-      renderPartsLayer();
-      updateABCLabels();
-      snapshotPageToTM(page);
-    } else {
-      activeDraftPart = null;
-    }
-  }
-
-  function appendSeparatedCharParts(page, rawText, startX, startY, fontSize, color, bold, underline) {
-    if (!page || !rawText) return 0;
-    const stepX = fontSize * 1.05;
-    const lineH = fontSize * 1.3;
-    let row = 0, col = 0, added = 0;
-
-    Array.from(rawText).forEach(ch => {
-      if (ch === '\n') { row++; col = 0; return; }
-      if (ch === ' ' || ch === '　') { col++; return; }
-      pushPartWithLayerOrder(page, {
-        id: makeId('part'),
-        kind: 'char',
-        char: ch,
-        x: startX + col * stepX + fontSize * 0.5,
-        y: startY + row * lineH + lineH * 0.5,
-        angle: 0,
-        color,
-        fontSize,
-        bold,
-        underline
-      });
-      col++;
-      added++;
-    });
-    return added;
-  }
-
-  function syncDirectMemoStyle() {
-    directMemoInput.style.fontSize = memoTextStyle.fontSize + 'px';
-    directMemoInput.style.fontWeight = memoTextStyle.bold ? '700' : '400';
-    directMemoInput.style.textDecoration = memoTextStyle.underline ? 'underline' : 'none';
-    directMemoInput.style.color = getStrokeColor();
-  }
-
-  function openDirectMemoAtTopLeft() {
-    const startLeft = freeboardEnabled ? Math.max(8, paperScroll.scrollLeft + 8) : 8;
-    const startTop = freeboardEnabled ? Math.max(8, paperScroll.scrollTop + 8) : 8;
-    directMemoInput.value = '';
-    directMemoInput.style.left = startLeft + 'px';
-    directMemoInput.style.top = startTop + 'px';
-    syncDirectMemoStyle();
-    directMemoInput.classList.add('active');
-    setTimeout(() => {
-      directMemoInput.focus();
-      directMemoInput.setSelectionRange(0, 0);
-    }, 10);
-  }
-
-  function commitDirectMemoInput() {
-    if (!directMemoInput.classList.contains('active')) return;
-    const raw = directMemoInput.value;
-    const left = parseFloat(directMemoInput.style.left);
-    const top = parseFloat(directMemoInput.style.top);
-    const baseLeft = Number.isFinite(left) ? left : 8;
-    const baseTop = Number.isFinite(top) ? top : 8;
-    directMemoInput.classList.remove('active');
-    directMemoInput.value = '';
-
-    const trimmed = String(raw || '').replace(/\s+$/, '');
-    const page = getCurrentPage();
-    if (!page || !trimmed) return;
-
-    const added = appendSeparatedCharParts(
-      page,
-      trimmed,
-      baseLeft + 4,
-      baseTop + 2,
-      memoTextStyle.fontSize,
-      getStrokeColor(),
-      memoTextStyle.bold,
-      memoTextStyle.underline
-    );
-    if (added > 0) {
-      renderPartsLayer();
-      updateABCLabels();
-      snapshotPageToTM(page);
-    }
-  }
-
-  function addShapeCharsAsParts(text, fontSize) {
-    const page = getCurrentPage();
-    if (!page || !text) return;
-    const added = appendSeparatedCharParts(
-      page,
-      text,
-      cursor.x - fontSize * 0.5,
-      cursor.y - fontSize * 0.65,
-      fontSize,
-      getStrokeColor(),
-      true,
-      false
-    );
-    if (added > 0) {
-      renderPartsLayer();
-      updateABCLabels();
-      snapshotPageToTM(page);
-    }
-  }
-
-  function applyStyleToSelectedTextParts(patch, commitSnapshot = false) {
-    const page = getCurrentPage();
-    if (!page || selectedPartIds.length === 0) return;
-    let changed = false;
-    (page.parts || []).forEach(part => {
-      if (!selectedPartIds.includes(part.id)) return;
-      if (part.kind !== 'text' && part.kind !== 'char') return;
-      Object.assign(part, patch);
-      changed = true;
-    });
-    if (changed) {
-      renderPartsLayer();
-      if (commitSnapshot) snapshotPageToTM(page);
-    }
-  }
-
-  function setTopMode(nextMode) {
-    if (directMemoInput.classList.contains('active')) {
-      commitDirectMemoInput();
-    }
-
-    if (nextMode === 'text' && topMode === 'text') {
-      $('text-style-bar').classList.toggle('active');
-      directMemoInput.classList.add('active');
-      syncDirectMemoStyle();
-      directMemoInput.focus();
-      return;
-    }
-
-    if (topMode === 'stopmo' && nextMode !== 'stopmo') {
-      exitStopmoPaperView(false);
-    }
-
-    topMode = nextMode;
-    document.querySelectorAll('.editor-toolbar .tool-chip').forEach(el => {
-      if (el.id !== 'top-movie-frame') el.classList.remove('active');
-    });
-    const activeChip = $({
-      text: 'top-text', draw: 'top-draw', img: 'top-img',
-      movie: 'top-movie', wiki: 'top-wiki', tm: 'top-tm', stopmo: 'top-stopmo'
-    }[nextMode]);
-    if (activeChip) activeChip.classList.add('active');
-
-    $('tm-bar').classList.toggle('active', nextMode === 'tm');
-    $('stopmo-bar').classList.toggle('active', nextMode === 'stopmo');
-    if (nextMode !== 'text') $('text-style-bar').classList.remove('active');
-
-    if (nextMode === 'text') {
-      openDirectMemoAtTopLeft();
-    } else if (nextMode === 'img') {
-      $('img-input').click();
-    } else if (nextMode === 'movie') {
-      $('movie-input').click();
-    } else if (nextMode === 'wiki') {
-      const terms = state.wiki.map(w => w.term);
-      const val = terms.length > 0
-        ? prompt(`辞典項目を入力（例: ${terms.join(' / ')}）`, terms[0])
-        : prompt('辞典項目を入力');
-      if (val) {
-        appendSeparatedCharParts(
-          getCurrentPage(),
-          val,
-          cursor.x,
-          cursor.y,
-          memoTextStyle.fontSize,
-          getStrokeColor(),
-          memoTextStyle.bold,
-          memoTextStyle.underline
-        );
-        renderPartsLayer();
-        snapshotPageToTM(getCurrentPage());
-      }
-      setTopMode('draw');
-    } else if (nextMode === 'tm') {
-      syncTmUi();
-    } else if (nextMode === 'stopmo') {
-      updateOnionSkin();
-      updateStopmoUi();
-    }
-  }
-
-  document.addEventListener('contextmenu', e => {
-    if (e.target && e.target.closest('input, textarea')) return;
-    e.preventDefault();
-  });
-
-  const btnA = $('btn-a');
-  const btnB = $('btn-b');
-  const btnC = $('btn-c');
-  const btnPad = $('btn-pad');
-
-  let aHoldTimer = null;
-  let aIsHolding = false;
-  let aDidHoldMove = false;
-
-  btnA.addEventListener('pointerdown', e => {
-    e.preventDefault();
-    btnA.classList.add('active');
-    aIsHolding = false;
-    aDidHoldMove = false;
-    aHoldTimer = setTimeout(() => {
-      if (toolMode !== 'shape') {
-        aIsHolding = true;
-        updateABCLabels();
-      }
-    }, 200);
-  });
-
-  function endA(triggerTap) {
-    btnA.classList.remove('active');
-    if (aHoldTimer) { clearTimeout(aHoldTimer); aHoldTimer = null; }
-    if (triggerTap && !aIsHolding && !aDidHoldMove) handleATap();
-    aIsHolding = false;
-    updateABCLabels();
-  }
-  btnA.addEventListener('pointerup', () => endA(true));
-  btnA.addEventListener('pointercancel', () => endA(false));
-
-  btnB.addEventListener('pointerdown', e => {
-    e.preventDefault();
-    btnB.classList.add('active');
-    triggerBAction();
-  });
-  btnB.addEventListener('pointerup', () => { btnB.classList.remove('active'); finishDraftStroke(); });
-  btnB.addEventListener('pointercancel', () => { btnB.classList.remove('active'); finishDraftStroke(); });
-
-  btnC.addEventListener('pointerdown', e => {
-    e.preventDefault();
-    btnC.classList.add('active');
-    triggerCAction();
-  });
-  btnC.addEventListener('pointerup', () => btnC.classList.remove('active'));
-  btnC.addEventListener('pointercancel', () => btnC.classList.remove('active'));
-
-  let padLastPt = null;
-  btnPad.addEventListener('pointerdown', e => {
-    e.preventDefault();
-    btnPad.classList.add('active');
-    padLastPt = { x: e.clientX, y: e.clientY };
-  });
-
-  btnPad.addEventListener('pointermove', e => {
-    if (!padLastPt) return;
-    const sens = getPadSensitivity();
-    const dx = (e.clientX - padLastPt.x) * sens;
-    const dy = (e.clientY - padLastPt.y) * sens;
-    padLastPt = { x: e.clientX, y: e.clientY };
-
-    if (aIsHolding) {
-      aDidHoldMove = true;
-      applyGrabMoveOrRotate(dx, dy);
-      return;
-    }
-
-    moveCursorBy(dx, dy);
-    autoScrollFreeboardWithCursor(dx, dy);
-
-    if (isBDrawingStroke && activeDraftPart) {
-      activeDraftPart.points.push({ x: cursor.x - activeDraftPart.x, y: cursor.y - activeDraftPart.y });
-      renderPartsLayer();
-    }
-    drawCursorAndSelection();
-  });
-
-  function endPadMove() {
-    if (!padLastPt) return;
-    padLastPt = null;
-    btnPad.classList.remove('active');
-    if (aDidHoldMove) {
-      aDidHoldMove = false;
-      snapshotPageToTM(getCurrentPage());
-    }
-  }
-  btnPad.addEventListener('pointerup', endPadMove);
-  btnPad.addEventListener('pointercancel', endPadMove);
-
-  // =========================================================================
-  // 8. コマ撮り（紙面再生・1コマずつスライド・その場での修正）・GIF出力
-  // =========================================================================
-  function buildFrameDataUrl() {
-    const w = Math.max(280, layerParts.width || 360);
-    const h = Math.max(340, layerParts.height || 440);
-    const out = document.createElement('canvas');
-    out.width = w;
-    out.height = h;
-    const g = out.getContext('2d');
-    g.fillStyle = '#ffffff';
-    g.fillRect(0, 0, w, h);
-    if (layerUnder.width > 0) g.drawImage(layerUnder, 0, 0, w, h);
-    if (layerParts.width > 0) g.drawImage(layerParts, 0, 0, w, h);
-    return out.toDataURL('image/png');
-  }
-
-  function stopSmPlaybackOnly() {
-    smPlaying = false;
-    if (smTimer) { clearInterval(smTimer); smTimer = null; }
-    $('btn-sm-play').textContent = '再生';
-  }
-
-  function exitStopmoPaperView(keepCurrentAsPage = false) {
-    stopSmPlaybackOnly();
-    const page = getCurrentPage();
-    if (!keepCurrentAsPage && page && savedPartsBeforeSmView !== null) {
-      page.parts = savedPartsBeforeSmView;
-      page.pins = savedPinsBeforeSmView || [];
-      savedPartsBeforeSmView = null;
-      savedPinsBeforeSmView = null;
-    }
-    smSlideIndex = -1;
-    smEditingIndex = -1;
-    $('btn-sm-save-frame').style.display = 'none';
-    if (page) {
-      renderPartsLayer();
-      renderPins(page);
-    }
-    updateStopmoUi();
-  }
-
-  function showFrameOnPaper(index) {
-    const page = getCurrentPage();
-    const frames = (page && page.stopMotion) || [];
-    if (!page || frames.length === 0) return;
-
-    if (savedPartsBeforeSmView === null) {
-      savedPartsBeforeSmView = JSON.parse(JSON.stringify(page.parts || []));
-      savedPinsBeforeSmView = JSON.parse(JSON.stringify(page.pins || []));
-    }
-
-    const clamped = Math.max(0, Math.min(frames.length - 1, index));
-    smSlideIndex = clamped;
-    smEditingIndex = -1;
-    $('btn-sm-save-frame').style.display = 'none';
-
-    page.parts = [{
-      id: 'sm-slide-view',
-      kind: 'image',
-      src: frames[clamped],
-      x: layerParts.width / 2,
-      y: layerParts.height / 2,
-      w: layerParts.width,
-      h: layerParts.height,
-      angle: 0
-    }];
-    renderPartsLayer();
-    updateStopmoUi();
-  }
-
-  function editCurrentSmFrameOnPaper() {
-    const page = getCurrentPage();
-    const frames = (page && page.stopMotion) || [];
-    if (!page || frames.length === 0) return;
-    stopSmPlaybackOnly();
-    const idx = smSlideIndex >= 0 ? smSlideIndex : frames.length - 1;
-    smEditingIndex = idx;
-    smSlideIndex = -1;
-
-    if (savedPartsBeforeSmView === null) {
-      savedPartsBeforeSmView = JSON.parse(JSON.stringify(page.parts || []));
-      savedPinsBeforeSmView = JSON.parse(JSON.stringify(page.pins || []));
-    }
-
-    page.parts = [{
-      id: makeId('part'),
-      kind: 'image',
-      src: frames[idx],
-      x: layerParts.width / 2,
-      y: layerParts.height / 2,
-      w: layerParts.width,
-      h: layerParts.height,
-      angle: 0
-    }];
-    $('btn-sm-save-frame').style.display = 'inline-block';
-    renderPartsLayer();
-    renderPins(page);
-    updateStopmoUi();
-  }
-
-  function saveEditedSmFrame() {
-    const page = getCurrentPage();
-    if (!page || !Array.isArray(page.stopMotion) || smEditingIndex < 0) return;
-    page.stopMotion[smEditingIndex] = buildFrameDataUrl();
-    const savedIdx = smEditingIndex;
-    smEditingIndex = -1;
-    $('btn-sm-save-frame').style.display = 'none';
-    updateOnionSkin();
-    saveState();
-    showFrameOnPaper(savedIdx);
-  }
-
-  function updateOnionSkin() {
-    const p = getCurrentPage();
-    const frames = (p && p.stopMotion) || [];
-    ctxOnion.clearRect(0, 0, layerOnion.width, layerOnion.height);
-    if (frames.length > 0 && smSlideIndex < 0) {
-      loadImageToCtx(frames[frames.length - 1], ctxOnion, layerOnion.width, layerOnion.height);
-    }
-  }
-
-  function updateStopmoUi() {
-    const p = getCurrentPage();
-    const frames = (p && p.stopMotion) || [];
-    const curLabel = smSlideIndex >= 0 ? smSlideIndex + 1 : (smEditingIndex >= 0 ? smEditingIndex + 1 : 0);
-    $('sm-pos').textContent = `${curLabel}/${frames.length}`;
-  }
-
-  let paperSwipeStartX = null;
-  captureArea.addEventListener('pointerdown', e => {
-    if (topMode === 'stopmo' && smSlideIndex >= 0 && !smPlaying) {
-      paperSwipeStartX = e.clientX;
-    }
-  });
-  captureArea.addEventListener('pointerup', e => {
-    if (paperSwipeStartX === null) return;
-    const dx = e.clientX - paperSwipeStartX;
-    paperSwipeStartX = null;
-    if (Math.abs(dx) > 35) {
-      showFrameOnPaper(smSlideIndex + (dx < 0 ? 1 : -1));
-    }
-  });
-
-  function encodeGif(canvases, delayMs) {
-    const width = canvases[0].width;
-    const height = canvases[0].height;
-    const out = [];
-    const wb = b => out.push(b & 0xff);
-    const wba = arr => arr.forEach(wb);
-    const ww = v => { wb(v & 0xff); wb((v >> 8) & 0xff); };
-    const ws = s => { for (let i = 0; i < s.length; i++) wb(s.charCodeAt(i)); };
-
-    const palette = [];
-    for (let r = 0; r < 6; r++) {
-      for (let g = 0; g < 6; g++) {
-        for (let b = 0; b < 6; b++) {
-          palette.push([Math.round(r * 51), Math.round(g * 51), Math.round(b * 51)]);
-        }
-      }
-    }
-    while (palette.length < 256) palette.push([255, 255, 255]);
-
-    const nearest = (r, g, b) =>
-      Math.min(5, Math.round(r / 51)) * 36 +
-      Math.min(5, Math.round(g / 51)) * 6 +
-      Math.min(5, Math.round(b / 51));
-
-    function lzw(indices, minCodeSize) {
-      const clearCode = 1 << minCodeSize;
-      const eoiCode = clearCode + 1;
-      let codeSize = minCodeSize + 1;
-      let dict = new Map();
-      let nextCode = eoiCode + 1;
-      const bytes = [];
-      let bitBuf = 0, bitCount = 0;
-
-      const emit = code => {
-        bitBuf |= (code << bitCount);
-        bitCount += codeSize;
-        while (bitCount >= 8) { bytes.push(bitBuf & 0xff); bitBuf >>= 8; bitCount -= 8; }
-      };
-
-      emit(clearCode);
-      let cur = String(indices[0] || 0);
-      for (let i = 1; i < indices.length; i++) {
-        const k = indices[i];
-        const nk = cur + ',' + k;
-        if (dict.has(nk)) {
-          cur = nk;
-        } else {
-          emit(cur.indexOf(',') === -1 ? Number(cur) : dict.get(cur));
-          if (nextCode < 4096) {
-            dict.set(nk, nextCode++);
-            if (nextCode > (1 << codeSize) && codeSize < 12) codeSize++;
-          } else {
-            emit(clearCode);
-            dict = new Map();
-            codeSize = minCodeSize + 1;
-            nextCode = eoiCode + 1;
-          }
-          cur = String(k);
-        }
-      }
-      emit(cur.indexOf(',') === -1 ? Number(cur) : dict.get(cur));
-      emit(eoiCode);
-      if (bitCount > 0) bytes.push(bitBuf & 0xff);
-
-      const blocks = [];
-      for (let p = 0; p < bytes.length; p += 255) {
-        const chunk = bytes.slice(p, p + 255);
-        blocks.push(chunk.length, ...chunk);
-      }
-      blocks.push(0);
-      return blocks;
-    }
-
-    ws('GIF89a'); ww(width); ww(height); wb(0xf7); wb(0); wb(0);
-    for (let i = 0; i < 256; i++) wba(palette[i]);
-    wba([0x21, 0xff, 0x0b]); ws('NETSCAPE2.0'); wba([0x03, 0x01, 0x00, 0x00, 0x00]);
-
-    const delayCs = Math.max(2, Math.round(delayMs / 10));
-    canvases.forEach(c => {
-      wba([0x21, 0xf9, 0x04, 0x00]); ww(delayCs); wba([0x00, 0x00]);
-      wb(0x2c); ww(0); ww(0); ww(width); ww(height); wb(0x00);
-      const rgba = c.getContext('2d').getImageData(0, 0, width, height).data;
-      const idx = new Uint8Array(width * height);
-      for (let p = 0, i = 0; p < width * height; p++, i += 4) {
-        idx[p] = nearest(rgba[i], rgba[i + 1], rgba[i + 2]);
-      }
-      wb(8); wba(lzw(idx, 8));
-    });
-    wb(0x3b);
-    return new Blob([new Uint8Array(out)], { type: 'image/gif' });
-  }
-
-  // =========================================================================
-  // 9. 病院日記（薬のこと＋主治医に見せる日記＋PDF出力）・スケジュール（0〜23時）
+  // 9. 病院日記（薬のこと＋主治医に見せる日記＋印刷日選択まとめて省ページPDF出力）
+  //    ・スケジュール（0〜23時インライン直接入力）
   // =========================================================================
   function openHospitalDiary(pageId, fromView = 'calendar') {
     if (pageId) state.activePageId = pageId;
@@ -2709,52 +605,299 @@ document.addEventListener('click',function(event){
     saveState();
   }
 
-  function exportHospitalPdf() {
-    const page = getCurrentPage();
-    if (!page) return;
-    const title = esc(page.title || `${page.date} 病院日記`);
-    const dateStr = esc(page.date || '');
-    const medsHtml = esc(page.medsText || '（未記入）').replace(/\n/g, '<br>');
-    const diaryHtml = esc(page.doctorDiaryText || '（未記入）').replace(/\n/g, '<br>');
+  function getSortedHospitalPages() {
+    return state.pages
+      .filter(p => p.type === 'hospital')
+      .slice()
+      .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+  }
 
-    const win = window.open('', '_blank');
-    if (!win) {
-      window.print();
+  function updatePdfSelectedCount() {
+    const checked = $('hospital-pdf-list').querySelectorAll('input[type="checkbox"]:checked').length;
+    $('pdf-selected-count').textContent = `${checked}件選択`;
+  }
+
+  function openHospitalPdfModal(defaultSelectId = null) {
+    const list = getSortedHospitalPages();
+    const listEl = $('hospital-pdf-list');
+    if (list.length === 0) {
+      listEl.innerHTML = '<div class="card-sub" style="padding:8px;">病院日記がまだありません。カレンダーの「＋ 病院日記」から作成してください。</div>';
+      $('pdf-selected-count').textContent = '0件選択';
+      $('hospital-pdf-modal').classList.add('active');
       return;
     }
-    win.document.write(`<!DOCTYPE html>
-<html lang="ja">
-<head>
-<meta charset="UTF-8">
-<title>${title}</title>
-<style>
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
-    color: #181818; margin: 24px; line-height: 1.6;
+
+    const activeMonthPrefix = `${state.calYear}-${String(state.calMonth + 1).padStart(2, '0')}`;
+    listEl.innerHTML = list.map(p => {
+      const checked = defaultSelectId
+        ? p.id === defaultSelectId
+        : String(p.date || '').startsWith(activeMonthPrefix);
+      const preview = (p.doctorDiaryText || p.medsText || '（未記入）').replace(/\s+/g, ' ').slice(0, 36);
+      return `
+        <label class="pdf-day-row" data-date="${esc(p.date || '')}">
+          <input type="checkbox" value="${esc(p.id)}" ${checked ? 'checked' : ''}>
+          <div style="min-width:0;flex:1;">
+            <div style="font-size:13px;font-weight:700;">${esc(p.date || '')}　${esc(p.title || '病院日記')}</div>
+            <div class="card-sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(preview)}</div>
+          </div>
+        </label>
+      `;
+    }).join('');
+
+    if (listEl.querySelectorAll('input[type="checkbox"]:checked').length === 0) {
+      const firstCb = listEl.querySelector('input[type="checkbox"]');
+      if (firstCb) firstCb.checked = true;
+    }
+
+    listEl.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+      cb.addEventListener('change', updatePdfSelectedCount);
+    });
+    updatePdfSelectedCount();
+    $('hospital-pdf-modal').classList.add('active');
   }
-  h1 { font-size: 18px; border-bottom: 2px solid #181818; padding-bottom: 6px; margin-bottom: 6px; }
-  .date { font-size: 12px; color: #555; margin-bottom: 16px; }
-  .sec { border: 1px solid #888; border-radius: 6px; padding: 12px; margin-bottom: 14px; }
-  .sec-title { font-size: 13px; font-weight: 700; margin-bottom: 6px; border-bottom: 1px solid #ccc; padding-bottom: 4px; }
-  .sec-body { font-size: 13px; min-height: 64px; }
-  .sec-body.doctor { min-height: 180px; }
-</style>
-</head>
-<body>
-  <h1>${title}</h1>
-  <div class="date">日付: ${dateStr}</div>
-  <div class="sec">
-    <div class="sec-title">薬のこと（服薬・時間・体調メモ）</div>
-    <div class="sec-body">${medsHtml}</div>
-  </div>
-  <div class="sec">
-    <div class="sec-title">主治医に見せる日記</div>
-    <div class="sec-body doctor">${diaryHtml}</div>
-  </div>
-  <script>window.onload = function(){ window.print(); };<\/script>
-</body>
-</html>`);
-    win.document.close();
+
+  // 日本語テキスト折り返しヘルパー（A4省ページPDF画像生成用）
+  function wrapTextLines(ctx, text, maxWidth) {
+    const rawLines = String(text || '（未記入）').split('\n');
+    const out = [];
+    rawLines.forEach(line => {
+      if (!line) { out.push(''); return; }
+      let cur = '';
+      for (const ch of Array.from(line)) {
+        if (ctx.measureText(cur + ch).width > maxWidth && cur.length > 0) {
+          out.push(cur);
+          cur = ch;
+        } else {
+          cur += ch;
+        }
+      }
+      if (cur) out.push(cur);
+    });
+    return out;
+  }
+
+  // 複数A4キャンバス画像を1つのマルチページPDF（Blob）へ変換
+  function buildMultiPagePdfBlob(canvases) {
+    const encoder = new TextEncoder();
+    const chunks = [];
+    let offset = 0;
+    const xref = [0];
+
+    const pushStr = s => {
+      const b = encoder.encode(s);
+      chunks.push(b);
+      offset += b.length;
+    };
+    const pushBytes = b => {
+      chunks.push(b);
+      offset += b.length;
+    };
+    const beginObj = id => {
+      xref[id] = offset;
+      pushStr(`${id} 0 obj\n`);
+    };
+
+    pushStr('%PDF-1.4\n');
+    // 1: Catalog, 2: Pages
+    beginObj(1);
+    pushStr('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+
+    const pageCount = canvases.length;
+    const pageObjIds = [];
+    for (let i = 0; i < pageCount; i++) {
+      pageObjIds.push(3 + i * 3);
+    }
+
+    beginObj(2);
+    pushStr(`<< /Type /Pages /Kids [${pageObjIds.map(id => `${id} 0 R`).join(' ')}] /Count ${pageCount} >>\nendobj\n`);
+
+    // A4サイズ (595 x 842 pt)
+    const ptW = 595;
+    const ptH = 842;
+
+    canvases.forEach((cv, idx) => {
+      const pageId = 3 + idx * 3;
+      const contentId = pageId + 1;
+      const imgId = pageId + 2;
+
+      const dataUrl = cv.toDataURL('image/jpeg', 0.88);
+      const binStr = atob(dataUrl.split(',')[1]);
+      const jpgBytes = new Uint8Array(binStr.length);
+      for (let j = 0; j < binStr.length; j++) jpgBytes[j] = binStr.charCodeAt(j);
+
+      const contentStream = `q\n${ptW} 0 0 ${ptH} 0 0 cm\n/Im${idx} Do\nQ\n`;
+      const contentBytes = encoder.encode(contentStream);
+
+      beginObj(pageId);
+      pushStr(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${ptW} ${ptH}] /Resources << /XObject << /Im${idx} ${imgId} 0 R >> >> /Contents ${contentId} 0 R >>\nendobj\n`);
+
+      beginObj(contentId);
+      pushStr(`<< /Length ${contentBytes.length} >>\nstream\n`);
+      pushBytes(contentBytes);
+      pushStr('\nendstream\nendobj\n');
+
+      beginObj(imgId);
+      pushStr(`<< /Type /XObject /Subtype /Image /Width ${cv.width} /Height ${cv.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpgBytes.length} >>\nstream\n`);
+      pushBytes(jpgBytes);
+      pushStr('\nendstream\nendobj\n');
+    });
+
+    const xrefStart = offset;
+    const totalObjs = 3 + pageCount * 3;
+    pushStr(`xref\n0 ${totalObjs}\n`);
+    pushStr('0000000000 65535 f \n');
+    for (let id = 1; id < totalObjs; id++) {
+      pushStr(`${String(xref[id]).padStart(10, '0')} 00000 n \n`);
+    }
+    pushStr(`trailer\n<< /Size ${totalObjs} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
+    return new Blob(chunks, { type: 'application/pdf' });
+  }
+
+  // 選んだ複数日の病院日記を隙間なく詰めて省ページPDFとして生成・保存
+  function generateCompactHospitalPdf(selectedPages) {
+    if (!selectedPages || selectedPages.length === 0) return;
+
+    // A4縦 (約150dpi相当: 1240 x 1754px) で文字がくっきり読めつつ省ページ配置
+    const W = 1240;
+    const H = 1754;
+    const marginX = 56;
+    const marginTop = 54;
+    const marginBottom = 54;
+    const innerW = W - marginX * 2;
+
+    const pagesCanvases = [];
+    let cv = null;
+    let g = null;
+    let y = marginTop;
+
+    const startNewPdfPage = isFirst => {
+      cv = document.createElement('canvas');
+      cv.width = W;
+      cv.height = H;
+      g = cv.getContext('2d');
+      g.fillStyle = '#ffffff';
+      g.fillRect(0, 0, W, H);
+      pagesCanvases.push(cv);
+      y = marginTop;
+
+      if (isFirst) {
+        g.fillStyle = '#181818';
+        g.font = `700 28px ${FONT_FAMILY}`;
+        g.fillText('病院日記まとめ（診察・服薬記録）', marginX, y + 24);
+        g.font = `400 18px ${FONT_FAMILY}`;
+        g.fillStyle = '#555555';
+        const rangeLabel = selectedPages.length === 1
+          ? `${selectedPages[0].date}`
+          : `${selectedPages[0].date} 〜 ${selectedPages[selectedPages.length - 1].date}（計${selectedPages.length}日分）`;
+        g.fillText(rangeLabel, marginX, y + 52);
+        g.strokeStyle = '#181818';
+        g.lineWidth = 2;
+        g.beginPath();
+        g.moveTo(marginX, y + 64);
+        g.lineTo(W - marginX, y + 64);
+        g.stroke();
+        y += 80;
+      }
+    };
+
+    startNewPdfPage(true);
+
+    const lineH = 27;
+    const textInnerW = innerW - 28;
+
+    selectedPages.forEach(entry => {
+      g.font = `400 20px ${FONT_FAMILY}`;
+      const medsLines = wrapTextLines(g, entry.medsText || '（未記入）', textInnerW);
+      const diaryLines = wrapTextLines(g, entry.doctorDiaryText || '（未記入）', textInnerW);
+
+      const headerH = 38;
+      const medsBlockH = 26 + medsLines.length * lineH + 10;
+      const diaryBlockH = 26 + diaryLines.length * lineH + 12;
+      const totalCardH = headerH + medsBlockH + diaryBlockH;
+
+      // 残り高さに入らない場合のみ改ページ（1ページに複数日を詰めて印刷代節約）
+      if (y + totalCardH > H - marginBottom && y > marginTop + 90) {
+        startNewPdfPage(false);
+      }
+
+      // 外枠
+      g.strokeStyle = '#666666';
+      g.lineWidth = 1.5;
+      g.strokeRect(marginX, y, innerW, totalCardH);
+
+      // 日付・タイトル帯
+      g.fillStyle = '#f0efe9';
+      g.fillRect(marginX + 1, y + 1, innerW - 2, headerH - 1);
+      g.fillStyle = '#181818';
+      g.font = `700 21px ${FONT_FAMILY}`;
+      g.fillText(`${entry.date || ''}　${entry.title || '病院日記'}`, marginX + 14, y + 26);
+
+      let cy = y + headerH;
+
+      // 薬のこと欄
+      g.strokeStyle = '#bbbbbb';
+      g.lineWidth = 1;
+      g.beginPath();
+      g.moveTo(marginX, cy);
+      g.lineTo(marginX + innerW, cy);
+      g.stroke();
+
+      g.fillStyle = '#12467c';
+      g.font = `700 18px ${FONT_FAMILY}`;
+      g.fillText('【薬のこと】', marginX + 12, cy + 21);
+      cy += 28;
+
+      g.fillStyle = '#181818';
+      g.font = `400 20px ${FONT_FAMILY}`;
+      medsLines.forEach(ln => {
+        g.fillText(ln, marginX + 16, cy + 18);
+        cy += lineH;
+      });
+      cy += 8;
+
+      // 主治医に見せる日記欄
+      g.strokeStyle = '#cccccc';
+      g.beginPath();
+      g.moveTo(marginX, cy);
+      g.lineTo(marginX + innerW, cy);
+      g.stroke();
+
+      g.fillStyle = '#181818';
+      g.font = `700 18px ${FONT_FAMILY}`;
+      g.fillText('【主治医に見せる日記】', marginX + 12, cy + 21);
+      cy += 28;
+
+      g.font = `400 20px ${FONT_FAMILY}`;
+      diaryLines.forEach(ln => {
+        g.fillText(ln, marginX + 16, cy + 18);
+        cy += lineH;
+      });
+
+      y += totalCardH + 14;
+    });
+
+    // ページ番号フッター（2ページ以上になった場合）
+    if (pagesCanvases.length > 1) {
+      pagesCanvases.forEach((c, idx) => {
+        const pg = c.getContext('2d');
+        pg.fillStyle = '#666666';
+        pg.font = `400 16px ${FONT_FAMILY}`;
+        pg.textAlign = 'right';
+        pg.fillText(`${idx + 1} / ${pagesCanvases.length} ページ`, W - marginX, H - 22);
+      });
+    }
+
+    const pdfBlob = buildMultiPagePdfBlob(pagesCanvases);
+    const url = URL.createObjectURL(pdfBlob);
+    const fileName = selectedPages.length === 1
+      ? `hospital-${selectedPages[0].date}.pdf`
+      : `hospital-${selectedPages[0].date}_to_${selectedPages[selectedPages.length - 1].date}.pdf`;
+
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
   }
 
   function renderScheduleView(dateStr) {
@@ -2777,24 +920,49 @@ document.addEventListener('click',function(event){
     }
     container.innerHTML = html;
 
+    // 時間ブロックをタップするとその場で直接入力欄が開き、確定・フォーカス外れで保存
     container.querySelectorAll('.sched-block').forEach(block => {
       block.addEventListener('click', () => {
+        if (block.querySelector('input')) return;
         const h = block.dataset.hour;
         const cur = (state.schedules[ds] && state.schedules[ds][h]) || '';
-        const input = prompt(`${String(h).padStart(2, '0')}:00 に何をするか入力（空欄で削除）`, cur);
-        if (input === null) return;
-        if (!state.schedules[ds]) state.schedules[ds] = {};
-        const trimmed = input.trim();
-        if (trimmed) {
-          state.schedules[ds][h] = trimmed;
-        } else {
-          delete state.schedules[ds][h];
-          if (Object.keys(state.schedules[ds]).length === 0) {
-            delete state.schedules[ds];
+        const textEl = block.querySelector('.sched-task, .sched-placeholder');
+        if (!textEl) return;
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'sched-inline-input';
+        input.value = cur;
+        input.placeholder = `${String(h).padStart(2, '0')}:00 に何をするか入力`;
+        textEl.replaceWith(input);
+        input.focus();
+        input.select();
+
+        let committed = false;
+        const commit = () => {
+          if (committed) return;
+          committed = true;
+          if (!state.schedules[ds]) state.schedules[ds] = {};
+          const trimmed = input.value.trim();
+          if (trimmed) {
+            state.schedules[ds][h] = trimmed;
+          } else {
+            delete state.schedules[ds][h];
+            if (Object.keys(state.schedules[ds]).length === 0) {
+              delete state.schedules[ds];
+            }
           }
-        }
-        saveState();
-        renderScheduleView(ds);
+          saveState();
+          renderScheduleView(ds);
+        };
+
+        input.addEventListener('keydown', ev => {
+          if (ev.key === 'Enter') {
+            ev.preventDefault();
+            commit();
+          }
+        });
+        input.addEventListener('blur', commit);
       });
     });
   }
@@ -3395,6 +1563,10 @@ document.addEventListener('click',function(event){
     openScheduleForDate(state.selectedDate);
   });
 
+  $('cal-hospital-pdf').addEventListener('click', () => {
+    openHospitalPdfModal(null);
+  });
+
   $('hospital-meds-input').addEventListener('input', () => {
     const p = getCurrentPage();
     if (p && p.type === 'hospital') {
@@ -3409,8 +1581,49 @@ document.addEventListener('click',function(event){
       saveState();
     }
   });
-  $('btn-hospital-pdf').addEventListener('click', exportHospitalPdf);
-  $('btn-hospital-pdf-inner').addEventListener('click', exportHospitalPdf);
+  $('btn-hospital-pdf').addEventListener('click', () => {
+    const p = getCurrentPage();
+    openHospitalPdfModal(p && p.type === 'hospital' ? p.id : null);
+  });
+  $('btn-hospital-pdf-inner').addEventListener('click', () => {
+    const p = getCurrentPage();
+    openHospitalPdfModal(p && p.type === 'hospital' ? p.id : null);
+  });
+
+  // 病院日記 印刷日選択モーダルのボタンイベント
+  $('btn-close-pdf-modal').addEventListener('click', () => {
+    $('hospital-pdf-modal').classList.remove('active');
+  });
+  $('hospital-pdf-modal').addEventListener('click', e => {
+    if (e.target === $('hospital-pdf-modal')) {
+      $('hospital-pdf-modal').classList.remove('active');
+    }
+  });
+  $('btn-pdf-select-all').addEventListener('click', () => {
+    $('hospital-pdf-list').querySelectorAll('input[type="checkbox"]').forEach(cb => { cb.checked = true; });
+    updatePdfSelectedCount();
+  });
+  $('btn-pdf-clear-all').addEventListener('click', () => {
+    $('hospital-pdf-list').querySelectorAll('input[type="checkbox"]').forEach(cb => { cb.checked = false; });
+    updatePdfSelectedCount();
+  });
+  $('btn-pdf-select-month').addEventListener('click', () => {
+    const prefix = `${state.calYear}-${String(state.calMonth + 1).padStart(2, '0')}`;
+    $('hospital-pdf-list').querySelectorAll('.pdf-day-row').forEach(row => {
+      const cb = row.querySelector('input[type="checkbox"]');
+      if (cb) cb.checked = String(row.dataset.date || '').startsWith(prefix);
+    });
+    updatePdfSelectedCount();
+  });
+  $('btn-run-hospital-pdf').addEventListener('click', () => {
+    const checkedIds = new Set(
+      Array.from($('hospital-pdf-list').querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value)
+    );
+    const targets = getSortedHospitalPages().filter(p => checkedIds.has(p.id));
+    if (targets.length === 0) return;
+    $('hospital-pdf-modal').classList.remove('active');
+    generateCompactHospitalPdf(targets);
+  });
 
   // 辞典・記憶カセット
   $('wiki-search').addEventListener('input', renderWikiList);
@@ -3498,5 +1711,5 @@ document.addEventListener('click',function(event){
   switchView(initialView);
 })();
 </script>
-
-</body></html>
+</body>
+</html>
