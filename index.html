@@ -6,17 +6,18 @@
 <title>ノートスタジオ</title>
 <style>
   :root {
-    --bg: #e8e8e8;
+    --bg: #d8d8d8;
     --paper: #ffffff;
-    --ink: #111111;
-    --muted: #666666;
-    --line: #c8c8c8;
-    --accent: #111111;
-    --soft: #dcdcdc;
-    --surface: #f4f4f4;
-    --surface-2: #ededed;
-    --danger: #222222;
-    --pin-fixed: #777777;
+    --ink: #000000;
+    --muted: #787878;
+    --line: #bdbdbd;
+    --accent: #000000;
+    --soft: #ebebeb;
+    --surface: #f3f3f3;
+    --mid-gray: #969696;
+    --dark-gray: #4a4a4a;
+    --danger: #4a4a4a;
+    --pin-fixed: #787878;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -56,12 +57,13 @@
     user-select: text; -webkit-user-select: text;
   }
   .btn {
-    border: 1px solid var(--line); background: var(--paper); color: var(--ink);
+    border: 1px solid var(--mid-gray); background: var(--paper); color: var(--dark-gray);
     border-radius: 7px; padding: 6px 9px; font-size: 12px; font-weight: 700;
     cursor: pointer; white-space: nowrap; flex-shrink: 0;
   }
-  .btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-  .btn-danger { color: var(--danger); border-color: #999999; background: var(--surface); }
+  .btn.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+  #btn-new { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+  .btn-danger { color: var(--muted); border-color: var(--line); background: var(--soft); }
 
   /* メイン領域 */
   .main { flex: 1; position: relative; overflow: hidden; }
@@ -72,39 +74,39 @@
   /* ノート一覧（1タップで開く＋左スライドで削除ボタン表示） */
   .swipe-row {
     position: relative; overflow: hidden; border-radius: 9px; margin-bottom: 8px;
-    background: var(--danger);
+    background: var(--dark-gray);
   }
   .swipe-delete-bg {
     position: absolute; top: 0; right: 0; bottom: 0; width: 78px;
-    background: var(--danger); color: #fff; border: none;
+    background: var(--dark-gray); color: #ffffff; border: none;
     font-size: 12px; font-weight: 700; cursor: pointer;
     display: flex; align-items: center; justify-content: center;
   }
   .note-card {
     position: relative; z-index: 2;
-    background: var(--paper); border: 1px solid var(--line); border-radius: 9px;
+    background: var(--paper); border: 1px solid var(--ink); border-radius: 9px;
     padding: 11px 12px; cursor: pointer;
     transition: transform 0.16s ease; user-select: none; -webkit-user-select: none;
     -webkit-touch-callout: none; touch-action: pan-y;
   }
   .note-card.swiped { transform: translateX(-78px); }
-  .note-card-title { font-size: 14px; font-weight: 700; }
+  .note-card-title { font-size: 14px; font-weight: 700; color: var(--ink); }
   .note-card-meta { font-size: 11px; color: var(--muted); margin-top: 3px; }
 
   .card {
     background: var(--paper); border: 1px solid var(--line); border-radius: 9px;
     padding: 11px; margin-bottom: 8px;
   }
-  .card-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
-  .card-sub { font-size: 12px; color: var(--muted); }
+  .card-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; color: var(--ink); }
+  .card-sub { font-size: 12px; color: var(--muted); white-space: pre-wrap; word-break: break-word; }
   .badge {
     display: inline-block; font-size: 10px; font-weight: 700;
     padding: 2px 6px; border-radius: 5px;
-    background: var(--soft); color: var(--ink); border: 1px solid var(--line);
+    background: var(--soft); color: var(--dark-gray); border: 1px solid var(--line);
     margin-right: 5px;
   }
-  .badge-hospital { background: #ffffff; border-color: #333333; color: #111111; }
-  .badge-schedule { background: #333333; border-color: #111111; color: #ffffff; }
+  .badge-hospital { background: #ffffff; border-color: #000000; color: #000000; }
+  .badge-schedule { background: #000000; border-color: #000000; color: #ffffff; }
 
   .row-flex { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
   .search-input, .select-input, .num-input {
@@ -112,6 +114,43 @@
     font-size: 12px; background: var(--paper); color: var(--ink);
   }
   .num-input { width: 64px; text-align: center; }
+
+  /* 辞書索引（あいうえお / かきくけこ / ABC / その他） */
+  .dict-index-box {
+    background: var(--paper); border: 1px solid var(--line); border-radius: 9px;
+    padding: 8px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .dict-index-row {
+    display: flex; flex-wrap: wrap; gap: 5px; align-items: center;
+  }
+  .dict-key-btn {
+    min-width: 30px; height: 28px; padding: 0 7px;
+    border: 1px solid var(--line); border-radius: 6px;
+    background: var(--surface); color: var(--dark-gray);
+    font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .dict-key-btn.active {
+    background: var(--accent); color: #ffffff; border-color: var(--accent);
+  }
+  .dict-key-btn.has-items {
+    border-color: var(--ink); color: var(--ink); background: var(--paper);
+  }
+  .dict-key-btn.active.has-items {
+    background: var(--accent); color: #ffffff;
+  }
+  .wiki-link-token {
+    display: inline; padding: 0 2px; margin: 0 1px;
+    border-bottom: 1.5px solid var(--ink); background: var(--soft);
+    color: var(--ink); font-weight: 700; border-radius: 3px; cursor: pointer;
+  }
+  .wiki-breadcrumb {
+    display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+    font-size: 11px; color: var(--muted);
+  }
+  .wiki-crumb-chip {
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+    border-radius: 5px; padding: 2px 6px; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
 
   /* カレンダー */
   .cal-grid {
@@ -123,10 +162,11 @@
     aspect-ratio: 1 / 1; display: flex; flex-direction: column;
     align-items: center; justify-content: center; gap: 3px;
     border-radius: 6px; font-size: 12px; cursor: pointer;
+    color: var(--muted);
     user-select: none; -webkit-user-select: none;
   }
-  .cal-cell.selected { background: var(--soft); font-weight: 700; border: 1px solid #333333; }
-  .cal-cell.has-entry { font-weight: 700; }
+  .cal-cell.has-entry { font-weight: 700; color: var(--ink); }
+  .cal-cell.selected { background: var(--accent); color: #ffffff; font-weight: 700; border: 1px solid var(--accent); }
   .cal-day-num { line-height: 1; }
   .cal-marks {
     display: flex; align-items: center; justify-content: center; gap: 3px;
@@ -146,6 +186,9 @@
     border-right: 3px solid transparent;
     border-bottom: 5.5px solid var(--ink);
   }
+  .cal-cell.selected .cal-mark-diary { background: #ffffff; }
+  .cal-cell.selected .cal-mark-hospital { background: var(--accent); border-color: #ffffff; }
+  .cal-cell.selected .cal-mark-sched { border-bottom-color: #ffffff; }
 
   /* 病院日記専用パネル */
   .hospital-box {
@@ -168,7 +211,7 @@
   /* 病院日記まとめてPDF印刷日選択モーダル */
   .modal-backdrop {
     position: fixed; inset: 0; z-index: 40;
-    background: rgba(0, 0, 0, 0.42);
+    background: rgba(0, 0, 0, 0.45);
     display: none; align-items: center; justify-content: center; padding: 12px;
   }
   .modal-backdrop.active { display: flex; }
@@ -188,6 +231,7 @@
   }
   .pdf-day-row input[type="checkbox"] {
     width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0;
+    accent-color: #111111;
   }
 
   /* スケジュール（0時〜23時の1時間ごと時間ブロック） */
@@ -203,10 +247,10 @@
     background: var(--surface); cursor: pointer;
   }
   .sched-block.filled {
-    background: var(--soft); border-color: #777777;
+    background: var(--paper); border-color: var(--ink);
   }
   .sched-hour {
-    font-size: 12px; font-weight: 700; min-width: 46px; color: var(--muted);
+    font-size: 12px; font-weight: 700; min-width: 46px; color: var(--mid-gray);
   }
   .sched-block.filled .sched-hour { color: var(--ink); }
   .sched-task {
@@ -214,10 +258,10 @@
     word-break: break-word;
   }
   .sched-placeholder {
-    flex: 1; font-size: 11px; color: #999999;
+    flex: 1; font-size: 11px; color: var(--mid-gray);
   }
   .sched-inline-input {
-    flex: 1; border: 1px solid #333333; border-radius: 5px;
+    flex: 1; border: 1px solid var(--dark-gray); border-radius: 5px;
     padding: 4px 7px; font-size: 13px; font-weight: 700;
     background: #ffffff; color: var(--ink); outline: none;
     user-select: text; -webkit-user-select: text;
@@ -230,11 +274,11 @@
     overflow-x: auto; flex-shrink: 0;
   }
   .tool-chip {
-    border: 1px solid var(--line); background: var(--surface-2); color: var(--ink);
+    border: 1px solid var(--line); background: var(--soft); color: var(--muted);
     border-radius: 7px; padding: 5px 8px; font-size: 12px; font-weight: 700;
     cursor: pointer; white-space: nowrap;
   }
-  .tool-chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .tool-chip.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
 
   /* 上部文字スタイルバー（サイズ・太文字・アンダーライン） */
   .top-sub-bar {
@@ -258,7 +302,7 @@
   }
   .paper-sheet {
     width: 100%; max-width: 720px; height: 100%; min-height: 360px;
-    background: var(--paper); border: 1px solid var(--line); border-radius: 9px;
+    background: var(--paper); border: 1px solid var(--ink); border-radius: 9px;
     padding: 8px; display: flex; flex-direction: column;
   }
   .paper-scroll.freeboard .paper-sheet {
@@ -283,35 +327,51 @@
 
   /* 紙面上の写真・ムービー指操作オーバーレイ（コマ撮り再生・スライド観覧時は非表示） */
   #media-overlay-layer {
-    position: absolute; inset: 0; z-index: 4; pointer-events: none;
+    position: absolute; inset: 0; z-index: 2; pointer-events: none;
   }
   .paper-media-box {
     position: absolute; touch-action: none; pointer-events: auto;
     user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   }
+  .paper-media-box.bg-locked {
+    pointer-events: none;
+  }
   .paper-media-box.video-box {
-    border: 1px solid rgba(24, 24, 24, 0.35);
-    background: #000; overflow: hidden;
+    border: 1px solid rgba(17, 17, 17, 0.35);
+    background: #000000; overflow: hidden;
+  }
+  .paper-media-box.video-box.hidden-movie {
+    display: none;
   }
   .paper-media-box.image-box {
     background: transparent;
   }
   .paper-media-box.selected {
-    outline: 1.5px dashed #333333;
+    outline: 1.5px dashed #444444;
   }
   .paper-media-box video {
     display: block; width: 100%; height: 100%; object-fit: cover;
     pointer-events: none;
   }
   .media-resize-handle {
-    position: absolute; right: -7px; bottom: -7px;
-    width: 16px; height: 16px; border-radius: 50%;
-    background: #333333; border: 2px solid #fff;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
-    touch-action: none; cursor: nwse-resize; display: none;
+    position: absolute; right: -10px; bottom: -10px;
+    width: 24px; height: 24px;
+    display: none; align-items: center; justify-content: center;
+    touch-action: none; cursor: nwse-resize;
+  }
+  .media-resize-handle::before {
+    content: "";
+    width: 0; height: 0;
+    border-left: 7px solid transparent;
+    border-right: 7px solid transparent;
+    border-bottom: 12px solid #000000;
+    filter: drop-shadow(0 0 1px #ffffff);
   }
   .paper-media-box.selected .media-resize-handle {
-    display: block;
+    display: flex;
+  }
+  .paper-media-box.bg-locked .media-resize-handle {
+    display: none !important;
   }
 
   /* キャンバスレイヤー */
@@ -328,8 +388,9 @@
   .pin-marker {
     position: absolute; width: 6px; height: 6px; margin-left: -3px; margin-top: -3px;
     border-radius: 50%; background: var(--accent);
-    border: 1px solid #fff; box-shadow: 0 0 2px rgba(0, 0, 0, 0.55);
+    border: 1px solid #ffffff; box-shadow: 0 0 2px rgba(0, 0, 0, 0.55);
     pointer-events: auto; cursor: pointer; touch-action: none;
+  }
   .pin-marker.fixed { background: var(--pin-fixed); border-color: #111111; }
   .pin-marker.selected { box-shadow: 0 0 0 2px #555555, 0 0 2px rgba(0, 0, 0, 0.55); }
   .hidden-in-sm { display: none !important; }
@@ -341,13 +402,16 @@
     font-size: 12px; flex-shrink: 0;
   }
   .sub-bar.active { display: flex; }
-
-  /* 下部操作ドック（手描きモード時のみ表示） */
-  .bottom-dock {
-    background: var(--paper); border-top: 1px solid var(--line);
-    padding: 6px 8px; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0;
+  #movie-frame-bar {
+    flex-wrap: nowrap; overflow-x: auto;
   }
-  .bottom-dock.hidden { display: none; }
+  #mf-time-label {
+    font-weight: 700; font-variant-numeric: tabular-nums;
+    min-width: 48px; text-align: right; white-space: nowrap; flex-shrink: 0;
+  }
+  .bottom-dock.hidden {
+    display: none;
+  }
   .tool-strip { display: flex; align-items: center; gap: 5px; overflow-x: auto; }
   .color-picker-wrap {
     position: relative; display: inline-flex; align-items: center; gap: 4px;
@@ -355,7 +419,7 @@
     background: var(--paper); cursor: pointer; flex-shrink: 0;
   }
   .color-swatch {
-    width: 16px; height: 16px; border-radius: 4px; border: 1px solid #777;
+    width: 16px; height: 16px; border-radius: 4px; border: 1px solid #999999;
     display: inline-block; flex-shrink: 0;
   }
   #color-input {
@@ -385,17 +449,17 @@
     cursor: pointer; touch-action: none; line-height: 1.15;
   }
   .btn-a-cell { grid-column: 1; grid-row: 1; }
-  .btn-b-cell { grid-column: 2; grid-row: 1; }
-  .btn-c-cell { grid-column: 1 / 3; grid-row: 2; }
+  .btn-c-cell { grid-column: 2; grid-row: 1; }
+  .btn-b-cell { grid-column: 1 / 3; grid-row: 2; }
   .pad-slide-cell {
     grid-column: 3; grid-row: 1 / 3;
     height: calc(var(--ab-h) + var(--gap) + var(--c-h));
-    border: 1.5px dashed var(--accent); border-radius: 9px;
-    background: var(--surface); color: var(--ink); font-size: 12px; font-weight: 700;
+    border: 1.5px dashed var(--mid-gray); border-radius: 9px;
+    background: var(--soft); color: var(--muted); font-size: 12px; font-weight: 700;
     cursor: pointer; touch-action: none;
   }
-  .btn-a-cell.active, .btn-b-cell.active, .btn-c-cell.active { background: var(--accent); color: #fff; }
-  .pad-slide-cell.active { background: var(--soft); border-style: solid; }
+  .btn-a-cell.active, .btn-b-cell.active, .btn-c-cell.active { background: var(--accent); color: #ffffff; }
+  .pad-slide-cell.active { background: var(--line); color: var(--ink); border-color: var(--ink); border-style: solid; }
 
   /* タブバー */
   .tabbar {
@@ -406,7 +470,7 @@
     border: none; background: transparent; color: var(--muted);
     font-size: 12px; font-weight: 700; cursor: pointer;
   }
-  .tab-btn.active { color: var(--ink); background: var(--soft); }
+  .tab-btn.active { color: #ffffff; background: var(--accent); }
 </style>
 </head>
 <body>
@@ -471,13 +535,13 @@
     <div class="modal-backdrop" id="hospital-pdf-modal">
       <div class="modal-sheet">
         <div class="row-flex">
-          <strong style="font-size:14px;">PDF出力</strong>
+          <strong style="font-size:14px;">病院日記PDF</strong>
           <button class="btn" id="btn-close-pdf-modal">閉じる</button>
         </div>
         <div class="row-flex">
           <div style="display:flex;gap:5px;flex-wrap:wrap;">
-            <button class="btn" id="btn-pdf-select-all">すべて選択</button>
-            <button class="btn" id="btn-pdf-select-month">今月のみ</button>
+            <button class="btn" id="btn-pdf-select-all">すべて</button>
+            <button class="btn" id="btn-pdf-select-month">今月</button>
             <button class="btn" id="btn-pdf-clear-all">解除</button>
           </div>
           <span id="pdf-selected-count" style="font-size:12px;font-weight:700;">0件</span>
@@ -486,6 +550,45 @@
         <div class="row-flex" style="justify-content:flex-end;">
           <button class="btn active" id="btn-run-hospital-pdf">PDF出力</button>
         </div>
+      </div>
+    </div>
+
+    <!-- 辞典：新規項目追加／編集モーダル -->
+    <div class="modal-backdrop" id="wiki-add-modal">
+      <div class="modal-sheet">
+        <div class="row-flex">
+          <strong id="wiki-add-modal-title" style="font-size:14px;">辞典に追加</strong>
+          <button class="btn" id="btn-close-wiki-add">閉じる</button>
+        </div>
+        <input type="text" id="wiki-add-term" class="search-input" placeholder="項目名">
+        <textarea id="wiki-add-desc" class="hospital-textarea" placeholder="意味・説明（登録済みの言葉名を書くとそこをタップして深掘りできます）" style="min-height:96px;"></textarea>
+        <div class="row-flex" style="justify-content:flex-end;">
+          <button class="btn active" id="btn-save-wiki-add">追加</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- エディタ用：選択した言葉の意味を辞典（Wiki）へ登録・確認・深掘りするモーダル -->
+    <div class="modal-backdrop" id="wiki-picker-modal">
+      <div class="modal-sheet">
+        <div class="row-flex">
+          <strong style="font-size:14px;">辞典</strong>
+          <div style="display:flex;gap:5px;">
+            <button class="btn" id="btn-wiki-picker-back" style="display:none;">＜ 前の言葉</button>
+            <button class="btn" id="btn-close-wiki-picker">閉じる</button>
+          </div>
+        </div>
+        <div class="wiki-breadcrumb" id="wiki-picker-trail"></div>
+        <input type="text" id="wiki-picker-term" class="search-input" placeholder="言葉">
+        <textarea id="wiki-picker-desc" class="hospital-textarea" placeholder="意味" style="min-height:90px;"></textarea>
+        <div class="card" id="wiki-picker-rich-box" style="margin-bottom:0;padding:8px;display:none;">
+          <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">意味の中の言葉をタップして深掘り</div>
+          <div id="wiki-picker-rich-body" class="card-sub"></div>
+        </div>
+        <div class="row-flex" style="justify-content:flex-end;">
+          <button class="btn active" id="btn-wiki-picker-save">登録</button>
+        </div>
+        <div class="modal-list" id="wiki-picker-list" style="max-height:140px;"></div>
       </div>
     </div>
 
@@ -500,8 +603,11 @@
     <section id="view-wiki" class="view">
       <div class="row-flex" style="margin-bottom:8px;">
         <input type="search" id="wiki-search" class="search-input" style="flex:1;" placeholder="検索">
+        <button class="btn" id="btn-wiki-tab-back" style="display:none;">＜ 戻る</button>
         <button class="btn" id="btn-new-wiki">＋ 項目</button>
       </div>
+      <div class="dict-index-box" id="wiki-index-box"></div>
+      <div class="wiki-breadcrumb" id="wiki-trail" style="margin-bottom:8px;"></div>
       <div id="wiki-list"></div>
     </section>
 
@@ -552,10 +658,12 @@
 
       <!-- 「ムービーコマ」ON時のみ表示されるコマ送り・戻しバー -->
       <div class="sub-bar" id="movie-frame-bar">
-        <strong>ムービーコマ</strong>
-        <button class="btn" id="btn-mf-prev">＜ 1コマ</button>
-        <button class="btn" id="btn-mf-next">1コマ ＞</button>
-        <span id="mf-time-label" style="font-weight:700;">0.00s</span>
+        <button class="btn" id="btn-mf-prev">＜</button>
+        <input type="number" id="mf-step-sec" class="num-input" min="0.01" max="60" step="0.05" value="0.1" style="width:54px;padding:4px;">
+        <span style="white-space:nowrap;">秒</span>
+        <button class="btn" id="btn-mf-next">＞</button>
+        <button class="btn" id="btn-mf-hide">隠す</button>
+        <span id="mf-time-label">0.00s</span>
       </div>
 
       <div class="paper-scroll" id="paper-scroll">
@@ -589,6 +697,7 @@
         <button class="btn" id="btn-sm-prev">＜</button>
         <button class="btn" id="btn-sm-next">＞</button>
         <span id="sm-pos" style="font-weight:700;">0/0</span>
+        <button class="btn active" id="btn-sm-guide">ガイドON</button>
         <input type="number" id="btn-sm-fps" class="num-input" min="1" max="30" value="6">
         <span>fps</span>
         <button class="btn" id="btn-sm-edit-frame">このコマを修正</button>
@@ -597,12 +706,12 @@
         <button class="btn btn-danger" id="btn-sm-clear">クリア</button>
       </div>
 
-      <div class="bottom-dock">
+      <div class="bottom-dock" id="bottom-dock">
         <div class="tool-strip">
           <label class="color-picker-wrap" id="btn-color">
-            <span class="color-swatch" id="color-swatch" style="background:#181818;"></span>
+            <span class="color-swatch" id="color-swatch" style="background:#111111;"></span>
             <span style="font-size:12px;font-weight:700;">色</span>
-            <input type="color" id="color-input" value="#181818">
+            <input type="color" id="color-input" value="#111111">
           </label>
           <button class="btn" id="btn-size">太さ</button>
           <span id="size-label" style="font-size:12px;font-weight:700;min-width:30px;">2px</span>
@@ -633,7 +742,7 @@
 
         <!-- 下部「文字」（図形パーツとして1文字ずつ置くバー） -->
         <div class="size-bar" id="shape-text-bar">
-          <input type="text" id="shape-text-input" class="search-input" style="flex:1;min-width:110px;" placeholder="文字">
+          <input type="text" id="shape-text-input" class="search-input" style="flex:1;min-width:110px;">
           <button class="btn active" id="btn-shape-text-place">置く</button>
           <div style="display:flex;align-items:center;gap:6px;width:100%;">
             <span>大きさ</span>
@@ -644,8 +753,8 @@
 
         <div class="abc-pad-grid">
           <button class="btn-a-cell" id="btn-a">A <span id="a-sub" style="font-size:11px;">つかむ</span></button>
+          <button class="btn-c-cell" id="btn-c">C <span id="c-sub" style="font-size:11px;">上下位置</span></button>
           <button class="btn-b-cell" id="btn-b">B <span id="b-sub" style="font-size:11px;">描く</span></button>
-          <button class="btn-c-cell" id="btn-c">C <span id="c-sub" style="font-size:11px;">上に置く</span></button>
           <button class="pad-slide-cell" id="btn-pad">スライドタップ</button>
         </div>
       </div>
@@ -667,7 +776,7 @@
   // =========================================================================
   // 1. 状態管理・永続化
   // =========================================================================
-  const STORAGE_KEY = 'note_studio_parts_v15';
+  const STORAGE_KEY = 'note_studio_parts_v16';
   const FONT_FAMILY = '-apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif';
 
   const todayStr = () => {
@@ -690,7 +799,8 @@
       pins: [],
       timeMachine: [],
       tmIndex: -1,
-      stopMotion: []
+      stopMotion: [],
+      stopMotionGuides: []
     };
   }
 
@@ -758,7 +868,7 @@
   const pinLayer = $('pin-layer');
   const mediaOverlayLayer = $('media-overlay-layer');
   const directMemoInput = $('direct-memo-input');
-  const bottomDock = document.querySelector('.bottom-dock');
+  const bottomDock = $('bottom-dock');
 
   const layerUnder = $('layer-under');
   const layerParts = $('layer-parts');
@@ -782,7 +892,10 @@
   let freeboardEnabled = false;
   let freeboardLocked = false;
   let topMode = 'draw';
+  let drawDockOpen = true;
   let movieFrameMode = false;
+  let hideMovies = false;
+  let smGuideEnabled = true;
   let toolMode = 'draw';
   let fillActive = false;
   let nextLayerIsTop = true;
@@ -806,8 +919,14 @@
   let activeDraftPart = null;
   let shapeVerts = [];
   let isBDrawingStroke = false;
+  let lastSelectedMemoText = '';
+  let editingWikiId = null;
+  let selectedDictKey = 'ALL';
+  let wikiTabHistory = [];
+  let wikiPickerHistory = [];
 
   const videoElementsByPartId = new Map();
+  const mediaBoxesByPartId = new Map();
 
   // =========================================================================
   // 3. ユーティリティ・画像キャッシュ
@@ -818,6 +937,15 @@
     return String(str).replace(/[&<>"']/g, s => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     }[s]));
+  }
+
+  function hexToRgba(hex) {
+    const clean = String(hex || '#111111').replace('#', '');
+    const full = clean.length === 3
+      ? clean.split('').map(c => c + c).join('')
+      : clean.padEnd(6, '0').slice(0, 6);
+    const num = parseInt(full, 16);
+    return [(num >> 16) & 255, (num >> 8) & 255, num & 255, 255];
   }
 
   function getCachedImage(src, onLoad) {
@@ -847,7 +975,7 @@
     });
   }
 
-  const getStrokeColor = () => $('color-input').value || '#181818';
+  const getStrokeColor = () => $('color-input').value || '#111111';
   const getStrokeSize = () => Math.max(1, Number($('size-range').value) || 2);
   const getPadSensitivity = () => {
     const v = Number($('sensitivity-range').value);
@@ -969,160 +1097,288 @@
     part.h = Math.max(28, clampedW * aspect);
   }
 
-  function syncMediaOverlay(page) {
-    mediaOverlayLayer.innerHTML = '';
-    videoElementsByPartId.clear();
-    if (!page || smSlideIndex >= 0 || smPlaying) return;
+  function findPartById(page, partId) {
+    if (!page || !Array.isArray(page.parts)) return null;
+    return page.parts.find(p => p.id === partId) || null;
+  }
 
+  function createMediaBoxElement(partId, kind) {
+    const box = document.createElement('div');
+    box.className = `paper-media-box ${kind === 'video' ? 'video-box' : 'image-box'}`;
+    box.dataset.partId = partId;
+
+    if (kind === 'video') {
+      const vid = document.createElement('video');
+      vid.playsInline = true;
+      vid.loop = true;
+      vid.muted = true;
+      vid.preload = 'auto';
+      vid.setAttribute('playsinline', '');
+      vid.setAttribute('webkit-playsinline', '');
+      vid.addEventListener('loadedmetadata', () => {
+        const page = getCurrentPage();
+        const curPart = findPartById(page, partId);
+        if (!curPart) return;
+        if (vid.videoWidth > 0 && vid.videoHeight > 0 && !curPart.aspectInitialized) {
+          const baseW = curPart.w || 180;
+          curPart.h = Math.max(40, Math.round(baseW * (vid.videoHeight / vid.videoWidth)));
+          curPart.aspectInitialized = true;
+        }
+        try {
+          vid.currentTime = typeof curPart.currentTime === 'number' ? curPart.currentTime : 0.01;
+        } catch {}
+        renderPartsLayer();
+        updateMovieFrameBar();
+      });
+      vid.addEventListener('seeked', () => {
+        const page = getCurrentPage();
+        const curPart = findPartById(page, partId);
+        if (!curPart || vid.readyState < 2) return;
+        try {
+          const sc = document.createElement('canvas');
+          sc.width = Math.max(60, Math.round(curPart.w || 180));
+          sc.height = Math.max(45, Math.round(curPart.h || 120));
+          sc.getContext('2d').drawImage(vid, 0, 0, sc.width, sc.height);
+          curPart.poster = sc.toDataURL('image/png');
+        } catch {}
+        updateMovieFrameBar();
+      });
+      box.appendChild(vid);
+      videoElementsByPartId.set(partId, vid);
+    }
+
+    const handle = document.createElement('div');
+    handle.className = 'media-resize-handle';
+    box.appendChild(handle);
+
+    const activePointers = new Map();
+    let mode = null;
+    let startDist = 0;
+    let startPinchAngle = 0;
+    let startPartAngle = 0;
+    let startW = 150;
+    let lastCenter = null;
+
+    // 右下▲ハンドル操作：斜め動かしで大きさ変更、上下動かしで回転
+    let handleCenter = null;
+    let handleStartDist = 0;
+    let handleStartAngle = 0;
+    let handleStartPartAngle = 0;
+    let handleStartW = 150;
+
+    handle.addEventListener('pointerdown', ev => {
+      const page = getCurrentPage();
+      const curPart = findPartById(page, partId);
+      if (!curPart || curPart.bgLocked) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      selectedPartIds = [curPart.id];
+      mode = 'handle';
+      const areaRect = captureArea.getBoundingClientRect();
+      handleCenter = {
+        x: areaRect.left + curPart.x,
+        y: areaRect.top + curPart.y
+      };
+      const vx = ev.clientX - handleCenter.x;
+      const vy = ev.clientY - handleCenter.y;
+      handleStartDist = Math.max(12, Math.hypot(vx, vy));
+      handleStartAngle = Math.atan2(vy, vx);
+      handleStartPartAngle = curPart.angle || 0;
+      handleStartW = curPart.w || 150;
+      handle.setPointerCapture(ev.pointerId);
+      renderPartsLayer();
+      updateABCLabels();
+    });
+
+    handle.addEventListener('pointermove', ev => {
+      if (mode !== 'handle' || !handleCenter) return;
+      const page = getCurrentPage();
+      const curPart = findPartById(page, partId);
+      if (!curPart || curPart.bgLocked) return;
+
+      const vx = ev.clientX - handleCenter.x;
+      const vy = ev.clientY - handleCenter.y;
+      const curDist = Math.max(12, Math.hypot(vx, vy));
+      const curAngle = Math.atan2(vy, vx);
+
+      // 斜め方向（中心からの距離変化）で大きさ変更
+      const scaleRatio = curDist / handleStartDist;
+      resizeMediaPart(curPart, handleStartW * scaleRatio);
+
+      // 上下方向（中心からの角度変化）で回転（小さな傾きは誤回転防止）
+      let diffRad = curAngle - handleStartAngle;
+      if (diffRad > Math.PI) diffRad -= Math.PI * 2;
+      if (diffRad < -Math.PI) diffRad += Math.PI * 2;
+      const diffDeg = diffRad * (180 / Math.PI);
+      if (Math.abs(diffDeg) >= 6) {
+        let nextDeg = (handleStartPartAngle + diffDeg) % 360;
+        if (Math.abs(nextDeg) < 4 || Math.abs(Math.abs(nextDeg) - 360) < 4) nextDeg = 0;
+        curPart.angle = nextDeg;
+      }
+
+      renderPartsLayer();
+    });
+
+    const endHandle = () => {
+      if (mode === 'handle') {
+        mode = null;
+        handleCenter = null;
+        snapshotPageToTM(getCurrentPage());
+      }
+    };
+    handle.addEventListener('pointerup', endHandle);
+    handle.addEventListener('pointercancel', endHandle);
+
+    // 本体ドラッグで移動、2本指で拡大縮小＋ひねり回転
+    box.addEventListener('pointerdown', ev => {
+      if (ev.target === handle) return;
+      const page = getCurrentPage();
+      const curPart = findPartById(page, partId);
+      if (!curPart || curPart.bgLocked) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (!selectedPartIds.includes(curPart.id)) {
+        selectedPartIds = [curPart.id];
+      }
+      activePointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+      box.setPointerCapture(ev.pointerId);
+
+      if (activePointers.size >= 2) {
+        const pts = Array.from(activePointers.values());
+        startDist = Math.max(10, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
+        startPinchAngle = Math.atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x);
+        startPartAngle = curPart.angle || 0;
+        startW = curPart.w || 150;
+        mode = 'pinch';
+        lastCenter = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+      } else {
+        mode = 'drag';
+        lastCenter = { x: ev.clientX, y: ev.clientY };
+      }
+      renderPartsLayer();
+      updateABCLabels();
+      updateMovieFrameBar();
+    });
+
+    box.addEventListener('pointermove', ev => {
+      if (!activePointers.has(ev.pointerId)) return;
+      const page = getCurrentPage();
+      const curPart = findPartById(page, partId);
+      if (!curPart || curPart.bgLocked) return;
+      activePointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+
+      if (activePointers.size >= 2) {
+        const pts = Array.from(activePointers.values());
+        const d = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        if (startDist > 0) {
+          resizeMediaPart(curPart, startW * (d / startDist));
+        }
+        const curAng = Math.atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x);
+        let dAng = curAng - startPinchAngle;
+        if (dAng > Math.PI) dAng -= Math.PI * 2;
+        if (dAng < -Math.PI) dAng += Math.PI * 2;
+        curPart.angle = (startPartAngle + dAng * (180 / Math.PI)) % 360;
+
+        const cx = (pts[0].x + pts[1].x) / 2;
+        const cy = (pts[0].y + pts[1].y) / 2;
+        if (lastCenter) {
+          curPart.x += cx - lastCenter.x;
+          curPart.y += cy - lastCenter.y;
+        }
+        lastCenter = { x: cx, y: cy };
+        mode = 'pinch';
+        renderPartsLayer();
+        return;
+      }
+
+      if (mode === 'drag' && lastCenter) {
+        const dx = ev.clientX - lastCenter.x;
+        const dy = ev.clientY - lastCenter.y;
+        lastCenter = { x: ev.clientX, y: ev.clientY };
+        curPart.x += dx;
+        curPart.y += dy;
+        getPinsAttachedToPart(page, curPart).forEach(pin => {
+          pin.x += dx;
+          pin.y += dy;
+        });
+        renderPartsLayer();
+        renderPins(page);
+      }
+    });
+
+    const endBoxPointer = ev => {
+      if (!activePointers.has(ev.pointerId)) return;
+      activePointers.delete(ev.pointerId);
+      if (activePointers.size === 0) {
+        if (mode === 'drag' || mode === 'pinch') {
+          snapshotPageToTM(getCurrentPage());
+        }
+        mode = null;
+        lastCenter = null;
+      }
+    };
+    box.addEventListener('pointerup', endBoxPointer);
+    box.addEventListener('pointercancel', endBoxPointer);
+
+    mediaOverlayLayer.appendChild(box);
+    mediaBoxesByPartId.set(partId, box);
+    return box;
+  }
+
+  function syncMediaOverlay(page) {
+    if (!page || smSlideIndex >= 0 || smPlaying) {
+      mediaOverlayLayer.style.display = 'none';
+      return;
+    }
+    mediaOverlayLayer.style.display = 'block';
+
+    const aliveIds = new Set();
     (page.parts || []).forEach(part => {
       if (part.kind !== 'image' && part.kind !== 'video') return;
+      aliveIds.add(part.id);
+
+      let box = mediaBoxesByPartId.get(part.id);
+      if (!box) {
+        box = createMediaBoxElement(part.id, part.kind);
+      }
+
       const w = part.w || (part.kind === 'video' ? 180 : 150);
       const h = part.h || (part.kind === 'video' ? 120 : 112);
 
-      const box = document.createElement('div');
-      box.className = `paper-media-box ${part.kind === 'video' ? 'video-box' : 'image-box'}`;
-      if (selectedPartIds.includes(part.id)) box.classList.add('selected');
+      box.classList.toggle('selected', !part.bgLocked && selectedPartIds.includes(part.id));
+      box.classList.toggle('bg-locked', Boolean(part.bgLocked));
+      if (part.kind === 'video') {
+        box.classList.toggle('hidden-movie', hideMovies);
+        const vid = videoElementsByPartId.get(part.id);
+        if (vid && part.src && vid.dataset.src !== part.src) {
+          vid.dataset.src = part.src;
+          vid.src = part.src;
+          vid.load();
+        }
+      }
+
       box.style.width = w + 'px';
       box.style.height = h + 'px';
       box.style.left = (part.x - w / 2) + 'px';
       box.style.top = (part.y - h / 2) + 'px';
       box.style.transform = `rotate(${part.angle || 0}deg)`;
-
-      if (part.kind === 'video' && part.src) {
-        const vid = document.createElement('video');
-        vid.src = part.src;
-        vid.playsInline = true;
-        vid.loop = true;
-        vid.muted = true;
-        if (typeof part.currentTime === 'number') {
-          vid.addEventListener('loadedmetadata', () => {
-            try { vid.currentTime = part.currentTime; } catch {}
-          }, { once: true });
-        }
-        box.appendChild(vid);
-        videoElementsByPartId.set(part.id, vid);
-      }
-
-      const handle = document.createElement('div');
-      handle.className = 'media-resize-handle';
-      box.appendChild(handle);
-
-      const activePointers = new Map();
-      let mode = null;
-      let startDist = 0;
-      let startW = w;
-      let lastCenter = null;
-      let startClientX = 0;
-
-      handle.addEventListener('pointerdown', ev => {
-        ev.preventDefault();
-        ev.stopPropagation();
-        selectedPartIds = [part.id];
-        mode = 'resize';
-        startClientX = ev.clientX;
-        startW = part.w || w;
-        handle.setPointerCapture(ev.pointerId);
-        renderPartsLayer();
-        updateABCLabels();
-      });
-
-      handle.addEventListener('pointermove', ev => {
-        if (mode !== 'resize') return;
-        const delta = (ev.clientX - startClientX) * 1.4;
-        resizeMediaPart(part, startW + delta);
-        renderPartsLayer();
-      });
-
-      const endResize = () => {
-        if (mode === 'resize') {
-          mode = null;
-          snapshotPageToTM(page);
-        }
-      };
-      handle.addEventListener('pointerup', endResize);
-      handle.addEventListener('pointercancel', endResize);
-
-      box.addEventListener('pointerdown', ev => {
-        if (ev.target === handle) return;
-        ev.preventDefault();
-        ev.stopPropagation();
-        if (!selectedPartIds.includes(part.id)) {
-          selectedPartIds = [part.id];
-        }
-        activePointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
-        box.setPointerCapture(ev.pointerId);
-
-        if (activePointers.size >= 2) {
-          const pts = Array.from(activePointers.values());
-          startDist = Math.max(10, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
-          startW = part.w || w;
-          mode = 'pinch';
-          lastCenter = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
-        } else {
-          mode = 'drag';
-          lastCenter = { x: ev.clientX, y: ev.clientY };
-        }
-        renderPartsLayer();
-        updateABCLabels();
-        updateMovieFrameBar();
-      });
-
-      box.addEventListener('pointermove', ev => {
-        if (!activePointers.has(ev.pointerId)) return;
-        activePointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
-
-        if (activePointers.size >= 2) {
-          const pts = Array.from(activePointers.values());
-          const d = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
-          if (startDist > 0) {
-            resizeMediaPart(part, startW * (d / startDist));
-          }
-          const cx = (pts[0].x + pts[1].x) / 2;
-          const cy = (pts[0].y + pts[1].y) / 2;
-          if (lastCenter) {
-            part.x += cx - lastCenter.x;
-            part.y += cy - lastCenter.y;
-          }
-          lastCenter = { x: cx, y: cy };
-          mode = 'pinch';
-          renderPartsLayer();
-          return;
-        }
-
-        if (mode === 'drag' && lastCenter) {
-          const dx = ev.clientX - lastCenter.x;
-          const dy = ev.clientY - lastCenter.y;
-          lastCenter = { x: ev.clientX, y: ev.clientY };
-          part.x += dx;
-          part.y += dy;
-          getPinsAttachedToPart(page, part).forEach(pin => {
-            pin.x += dx;
-            pin.y += dy;
-          });
-          renderPartsLayer();
-          renderPins(page);
-        }
-      });
-
-      const endBoxPointer = ev => {
-        if (!activePointers.has(ev.pointerId)) return;
-        activePointers.delete(ev.pointerId);
-        if (activePointers.size === 0) {
-          if (mode === 'drag' || mode === 'pinch') {
-            snapshotPageToTM(page);
-          }
-          mode = null;
-          lastCenter = null;
-        }
-      };
-      box.addEventListener('pointerup', endBoxPointer);
-      box.addEventListener('pointercancel', endBoxPointer);
-
-      mediaOverlayLayer.appendChild(box);
     });
+
+    for (const [id, box] of mediaBoxesByPartId.entries()) {
+      if (!aliveIds.has(id)) {
+        box.remove();
+        mediaBoxesByPartId.delete(id);
+        videoElementsByPartId.delete(id);
+      }
+    }
   }
 
-  function drawSinglePartToCtx(ctx, part) {
+  function drawSinglePartToCtx(ctx, part, options = {}) {
+    if (part.kind === 'video') {
+      if (options.excludeVideos) return;
+      if (hideMovies && !options.forceShowVideo) return;
+      if (!options.drawVideoToCanvas) return;
+    }
     ctx.save();
     ctx.translate(part.x, part.y);
     ctx.rotate(((part.angle || 0) * Math.PI) / 180);
@@ -1135,8 +1391,8 @@
     } else if (part.kind === 'stroke') {
       const pts = part.points || [];
       const size = Math.max(1, part.size || 2);
-      ctx.strokeStyle = part.color || '#181818';
-      ctx.fillStyle = part.color || '#181818';
+      ctx.strokeStyle = part.color || '#111111';
+      ctx.fillStyle = part.color || '#111111';
       ctx.lineWidth = size;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
@@ -1152,7 +1408,7 @@
       }
     } else if (part.kind === 'shape') {
       const pts = part.points || [];
-      ctx.strokeStyle = part.color || '#181818';
+      ctx.strokeStyle = part.color || '#111111';
       ctx.lineWidth = Math.max(1, part.size || 2);
       ctx.lineJoin = 'round';
       if (pts.length >= 2) {
@@ -1169,8 +1425,8 @@
     } else if (part.kind === 'char') {
       const s = part.fontSize || 24;
       const weight = part.bold === false ? '400' : '700';
-      ctx.fillStyle = part.color || '#181818';
-      ctx.strokeStyle = part.color || '#181818';
+      ctx.fillStyle = part.color || '#111111';
+      ctx.strokeStyle = part.color || '#111111';
       ctx.font = `${weight} ${s}px ${FONT_FAMILY}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -1186,8 +1442,8 @@
     } else if (part.kind === 'text') {
       const s = part.fontSize || 20;
       const { lines, lineH, w, h } = measureTextBlock(part);
-      ctx.fillStyle = part.color || '#181818';
-      ctx.strokeStyle = part.color || '#181818';
+      ctx.fillStyle = part.color || '#111111';
+      ctx.strokeStyle = part.color || '#111111';
       ctx.font = `${part.bold ? '700' : '400'} ${s}px ${FONT_FAMILY}`;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
@@ -1212,17 +1468,22 @@
       if (im) {
         ctx.drawImage(im, -w / 2, -h / 2, w, h);
       } else {
-        ctx.strokeStyle = '#999';
+        ctx.strokeStyle = '#999999';
         ctx.strokeRect(-w / 2, -h / 2, w, h);
       }
     } else if (part.kind === 'video') {
       const w = part.w || 180;
       const h = part.h || 120;
-      if (part.poster) {
+      const vid = videoElementsByPartId.get(part.id);
+      if (vid && vid.readyState >= 2) {
+        try {
+          ctx.drawImage(vid, -w / 2, -h / 2, w, h);
+        } catch {}
+      } else if (part.poster) {
         const im = getCachedImage(part.poster, () => renderPartsLayer());
         if (im) ctx.drawImage(im, -w / 2, -h / 2, w, h);
       } else {
-        ctx.fillStyle = 'rgba(24, 24, 24, 0.08)';
+        ctx.fillStyle = 'rgba(17, 17, 17, 0.08)';
         ctx.fillRect(-w / 2, -h / 2, w, h);
       }
     }
@@ -1299,7 +1560,7 @@
 
     if (page && selectedPartIds.length > 0) {
       ctxUi.save();
-      ctxUi.strokeStyle = '#333333';
+      ctxUi.strokeStyle = '#444444';
       ctxUi.lineWidth = 1.5;
       ctxUi.setLineDash([4, 3]);
       selectedPartIds.forEach(id => {
@@ -1330,18 +1591,20 @@
       ctxUi.restore();
     }
 
-    // 小さめの十字（＋）カーソル
-    const arm = 6;
-    ctxUi.save();
-    ctxUi.strokeStyle = '#181818';
-    ctxUi.lineWidth = 1.6;
-    ctxUi.beginPath();
-    ctxUi.moveTo(cursor.x - arm, cursor.y);
-    ctxUi.lineTo(cursor.x + arm, cursor.y);
-    ctxUi.moveTo(cursor.x, cursor.y - arm);
-    ctxUi.lineTo(cursor.x, cursor.y + arm);
-    ctxUi.stroke();
-    ctxUi.restore();
+    // 小さめの十字（＋）カーソル（手描きドックが開いているときのみ表示）
+    if (topMode === 'draw' && drawDockOpen) {
+      const arm = 6;
+      ctxUi.save();
+      ctxUi.strokeStyle = '#111111';
+      ctxUi.lineWidth = 1.6;
+      ctxUi.beginPath();
+      ctxUi.moveTo(cursor.x - arm, cursor.y);
+      ctxUi.lineTo(cursor.x + arm, cursor.y);
+      ctxUi.moveTo(cursor.x, cursor.y - arm);
+      ctxUi.lineTo(cursor.x, cursor.y + arm);
+      ctxUi.stroke();
+      ctxUi.restore();
+    }
   }
 
   function applyCanvasDimensions(newW, newH) {
@@ -1646,25 +1909,19 @@
     const part = (page.parts || []).find(p => p.kind === 'video' && selectedPartIds.includes(p.id))
       || (page.parts || []).find(p => p.kind === 'video');
     if (!part) return;
-    selectedPartIds = [part.id];
+    if (!part.bgLocked) selectedPartIds = [part.id];
     const vid = videoElementsByPartId.get(part.id);
-    const stepSec = deltaFrames / 15;
-    const nextT = Math.max(0, (typeof part.currentTime === 'number' ? part.currentTime : (vid ? vid.currentTime : 0)) + stepSec);
+    const rawStep = Number($('mf-step-sec').value);
+    const stepUnit = Number.isFinite(rawStep) && rawStep > 0 ? rawStep : 0.1;
+    const stepSec = deltaFrames * stepUnit;
+    const baseT = vid && Number.isFinite(vid.currentTime) ? vid.currentTime : (part.currentTime || 0);
+    const maxT = vid && Number.isFinite(vid.duration) && vid.duration > 0 ? vid.duration : 99999;
+    const nextT = Math.max(0, Math.min(maxT, baseT + stepSec));
     part.currentTime = nextT;
     if (vid) {
       try {
         vid.pause();
         vid.currentTime = nextT;
-        vid.addEventListener('seeked', () => {
-          try {
-            const sc = document.createElement('canvas');
-            sc.width = 180;
-            sc.height = 120;
-            sc.getContext('2d').drawImage(vid, 0, 0, 180, 120);
-            part.poster = sc.toDataURL('image/png');
-            renderPartsLayer();
-          } catch {}
-        }, { once: true });
       } catch {}
     }
     updateMovieFrameBar();
@@ -1696,7 +1953,8 @@
     }
 
     $('b-sub').textContent = toolMode === 'pin' ? '鋲を打つ' : (fillActive ? 'ぬる' : '描く');
-    $('c-sub').textContent = nextLayerIsTop ? '上に置く' : '下に置く';
+    const hasLockedBg = Boolean(page && (page.parts || []).some(p => p.bgLocked));
+    $('c-sub').textContent = hasLockedBg ? '上下位置・固定' : '上下位置';
 
     drawCursorAndSelection();
   }
@@ -1712,8 +1970,11 @@
     const page = getCurrentPage();
     if (!page) return null;
     for (let i = (page.parts || []).length - 1; i >= 0; i--) {
-      if (isPointNearPart(page.parts[i], cursor.x, cursor.y, 12)) {
-        return page.parts[i];
+      const p = page.parts[i];
+      if (p.bgLocked) continue;
+      if (p.kind === 'video' && hideMovies) continue;
+      if (isPointNearPart(p, cursor.x, cursor.y, 12)) {
+        return p;
       }
     }
     return null;
@@ -1904,13 +2165,66 @@
     }
 
     if (targetIds.length > 0 && Array.isArray(page.parts)) {
-      const moving = page.parts.filter(p => targetIds.includes(p.id));
-      const others = page.parts.filter(p => !targetIds.includes(p.id));
-      page.parts = nextLayerIsTop ? [...others, ...moving] : [...moving, ...others];
-      renderPartsLayer();
-      snapshotPageToTM(page);
+      const moving = page.parts.filter(p => targetIds.includes(p.id) && !p.bgLocked);
+      if (moving.length > 0) {
+        const movingSet = new Set(moving.map(p => p.id));
+        const lockedBg = page.parts.filter(p => p.bgLocked && !movingSet.has(p.id));
+        const normalOthers = page.parts.filter(p => !p.bgLocked && !movingSet.has(p.id));
+        page.parts = nextLayerIsTop
+          ? [...lockedBg, ...normalOthers, ...moving]
+          : [...lockedBg, ...moving, ...normalOthers];
+        renderPartsLayer();
+        snapshotPageToTM(page);
+      }
     }
     updateABCLabels();
+  }
+
+  function triggerCBgLockToggle() {
+    const page = getCurrentPage();
+    if (!page || !Array.isArray(page.parts)) return;
+
+    let targetIds = selectedPartIds.filter(id => {
+      const p = findPartById(page, id);
+      return p && !p.bgLocked;
+    });
+    if (targetIds.length === 0) {
+      const hit = hitTestPartAtCursor();
+      if (hit && !hit.bgLocked) targetIds = [hit.id];
+    }
+
+    if (targetIds.length > 0) {
+      const lockSet = new Set(targetIds);
+      const newlyLocked = [];
+      const rest = [];
+      page.parts.forEach(p => {
+        if (lockSet.has(p.id)) {
+          p.bgLocked = true;
+          newlyLocked.push(p);
+        } else {
+          rest.push(p);
+        }
+      });
+      page.parts = [...newlyLocked, ...rest];
+      selectedPartIds = selectedPartIds.filter(id => !lockSet.has(id));
+      renderPartsLayer();
+      updateABCLabels();
+      snapshotPageToTM(page);
+      return;
+    }
+
+    let unlockedAny = false;
+    page.parts.forEach(p => {
+      if (p.bgLocked) {
+        p.bgLocked = false;
+        unlockedAny = true;
+      }
+    });
+    if (unlockedAny) {
+      renderPartsLayer();
+      updateABCLabels();
+      snapshotPageToTM(page);
+    }
   }
 
   // =========================================================================
@@ -1918,17 +2232,27 @@
   // =========================================================================
   function pushPartWithLayerOrder(page, part) {
     if (!Array.isArray(page.parts)) page.parts = [];
-    if (nextLayerIsTop) page.parts.push(part);
-    else page.parts.unshift(part);
+    if (nextLayerIsTop) {
+      page.parts.push(part);
+    } else {
+      const firstUnlockedIdx = page.parts.findIndex(p => !p.bgLocked);
+      if (firstUnlockedIdx < 0) page.parts.push(part);
+      else page.parts.splice(firstUnlockedIdx, 0, part);
+    }
   }
 
   function finalizeShapePart(page) {
-    if (shapeVerts.length < 3) return;
-    let cx = 0, cy = 0;
-    shapeVerts.forEach(v => { cx += v.x; cy += v.y; });
-    cx /= shapeVerts.length;
-    cy /= shapeVerts.length;
-    pushPartWithLayerOrder(page, {
+    if (!page || shapeVerts.length < 3) return;
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    shapeVerts.forEach(v => {
+      if (v.x < minX) minX = v.x;
+      if (v.y < minY) minY = v.y;
+      if (v.x > maxX) maxX = v.x;
+      if (v.y > maxY) maxY = v.y;
+    });
+    const cx = (minX + maxX) / 2;
+    const cy = (minY + maxY) / 2;
+    const newPart = {
       id: makeId('part'),
       kind: 'shape',
       x: cx,
@@ -1936,193 +2260,133 @@
       angle: 0,
       color: getStrokeColor(),
       size: getStrokeSize(),
+      fillColor: fillActive ? getStrokeColor() : '',
       points: shapeVerts.map(v => ({ x: v.x - cx, y: v.y - cy }))
-    });
+    };
+    pushPartWithLayerOrder(page, newPart);
     shapeVerts = [];
     renderPartsLayer();
     updateABCLabels();
     snapshotPageToTM(page);
   }
 
-  function bucketFillAsPart(page, startX, startY, hexColor) {
+  function runBucketFillAtCursor(page) {
+    if (!page || layerParts.width <= 0 || layerParts.height <= 0) return;
     const w = layerParts.width;
     const h = layerParts.height;
-    const sx = Math.floor(startX);
-    const sy = Math.floor(startY);
-    if (w <= 0 || h <= 0 || sx < 0 || sy < 0 || sx >= w || sy >= h) return;
+    const sx = Math.max(0, Math.min(w - 1, Math.round(cursor.x)));
+    const sy = Math.max(0, Math.min(h - 1, Math.round(cursor.y)));
 
     bucketCanvas.width = w;
     bucketCanvas.height = h;
-    bucketCtx.clearRect(0, 0, w, h);
     bucketCtx.fillStyle = '#ffffff';
     bucketCtx.fillRect(0, 0, w, h);
     if (layerUnder.width > 0) bucketCtx.drawImage(layerUnder, 0, 0, w, h);
-    (page.parts || []).forEach(part => {
-      if (part.kind === 'stroke' || part.kind === 'shape') {
-        drawSinglePartToCtx(bucketCtx, part);
-      }
-    });
+    (page.parts || []).forEach(p => drawSinglePartToCtx(bucketCtx, p, { excludeVideos: true }));
 
-    const refData = bucketCtx.getImageData(0, 0, w, h).data;
-    const fr = parseInt(hexColor.slice(1, 3), 16);
-    const fg = parseInt(hexColor.slice(3, 5), 16);
-    const fb = parseInt(hexColor.slice(5, 7), 16);
-
-    const isBoundaryWall = pos => {
-      const idx = pos * 4;
-      return refData[idx] < 225 || refData[idx + 1] < 225 || refData[idx + 2] < 225;
-    };
-
-    const startPos = sy * w + sx;
-    if (isBoundaryWall(startPos)) return;
+    const srcData = bucketCtx.getImageData(0, 0, w, h).data;
+    const startIdx = (sy * w + sx) * 4;
+    const tr = srcData[startIdx];
+    const tg = srcData[startIdx + 1];
+    const tb = srcData[startIdx + 2];
+    const [fr, fg, fb, fa] = hexToRgba(getStrokeColor());
+    const tol = 32;
 
     const visited = new Uint8Array(w * h);
-    const mask = new Uint8Array(w * h);
+    const out = new Uint8ClampedArray(w * h * 4);
     const stack = [sx, sy];
-
     let minX = w, minY = h, maxX = -1, maxY = -1;
-    let totalCount = 0;
-    const maxFillPixels = Math.floor(w * h * 0.75);
+    let filledCount = 0;
 
     while (stack.length > 0) {
       const y = stack.pop();
       const x = stack.pop();
-      if (x < 0 || y < 0 || x >= w || y >= h) continue;
+      if (x < 0 || x >= w || y < 0 || y >= h) continue;
+      const pos = y * w + x;
+      if (visited[pos]) continue;
+      const idx = pos * 4;
+      if (
+        Math.abs(srcData[idx] - tr) > tol ||
+        Math.abs(srcData[idx + 1] - tg) > tol ||
+        Math.abs(srcData[idx + 2] - tb) > tol
+      ) continue;
 
-      let left = x;
-      while (left >= 0 && !visited[y * w + left] && !isBoundaryWall(y * w + left)) left--;
-      left++;
+      visited[pos] = 1;
+      out[idx] = fr;
+      out[idx + 1] = fg;
+      out[idx + 2] = fb;
+      out[idx + 3] = fa;
+      filledCount++;
 
-      let right = x;
-      while (right < w && !visited[y * w + right] && !isBoundaryWall(y * w + right)) right++;
-      right--;
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
 
-      let aboveSpan = false;
-      let belowSpan = false;
-
-      for (let cx = left; cx <= right; cx++) {
-        const pos = y * w + cx;
-        visited[pos] = 1;
-        mask[pos] = 1;
-        totalCount++;
-        if (totalCount > maxFillPixels) return;
-
-        if (cx < minX) minX = cx;
-        if (cx > maxX) maxX = cx;
-        if (y < minY) minY = y;
-        if (y > maxY) maxY = y;
-
-        if (y > 0) {
-          const upPos = (y - 1) * w + cx;
-          const upOpen = !visited[upPos] && !isBoundaryWall(upPos);
-          if (!aboveSpan && upOpen) {
-            stack.push(cx, y - 1);
-            aboveSpan = true;
-          } else if (aboveSpan && !upOpen) {
-            aboveSpan = false;
-          }
-        }
-
-        if (y < h - 1) {
-          const dnPos = (y + 1) * w + cx;
-          const dnOpen = !visited[dnPos] && !isBoundaryWall(dnPos);
-          if (!belowSpan && dnOpen) {
-            stack.push(cx, y + 1);
-            belowSpan = true;
-          } else if (belowSpan && !dnOpen) {
-            belowSpan = false;
-          }
-        }
-      }
+      if (x + 1 < w) { stack.push(x + 1, y); }
+      if (x - 1 >= 0) { stack.push(x - 1, y); }
+      if (y + 1 < h) { stack.push(x, y + 1); }
+      if (y - 1 >= 0) { stack.push(x, y - 1); }
     }
 
-    if (maxX < minX || maxY < minY) return;
+    if (filledCount === 0 || maxX < minX || maxY < minY) return;
 
-    const bw = maxX - minX + 1;
-    const bh = maxY - minY + 1;
-    const patchCanvas = document.createElement('canvas');
-    patchCanvas.width = bw;
-    patchCanvas.height = bh;
-    const pCtx = patchCanvas.getContext('2d');
-    const pImg = pCtx.createImageData(bw, bh);
-    const pd = pImg.data;
-
-    for (let py = 0; py < bh; py++) {
-      const wy = minY + py;
-      for (let px = 0; px < bw; px++) {
-        const wx = minX + px;
-        if (mask[wy * w + wx]) {
-          const o4 = (py * bw + px) * 4;
-          pd[o4] = fr;
-          pd[o4 + 1] = fg;
-          pd[o4 + 2] = fb;
-          pd[o4 + 3] = 255;
-        }
-      }
+    const cw = maxX - minX + 1;
+    const ch = maxY - minY + 1;
+    const cropCanvas = document.createElement('canvas');
+    cropCanvas.width = cw;
+    cropCanvas.height = ch;
+    const cropCtx = cropCanvas.getContext('2d');
+    const cropImg = cropCtx.createImageData(cw, ch);
+    for (let row = 0; row < ch; row++) {
+      const srcRowStart = ((minY + row) * w + minX) * 4;
+      const dstRowStart = row * cw * 4;
+      cropImg.data.set(out.subarray(srcRowStart, srcRowStart + cw * 4), dstRowStart);
     }
-    pCtx.putImageData(pImg, 0, 0);
+    cropCtx.putImageData(cropImg, 0, 0);
 
-    const fillPartId = makeId('part');
     const fillPart = {
-      id: fillPartId,
+      id: makeId('part'),
       kind: 'fill',
-      src: patchCanvas.toDataURL('image/png'),
-      x: minX + bw / 2,
-      y: minY + bh / 2,
-      w: bw,
-      h: bh,
+      src: cropCanvas.toDataURL('image/png'),
+      x: minX + cw / 2,
+      y: minY + ch / 2,
+      w: cw,
+      h: ch,
       angle: 0
     };
-
-    if (!Array.isArray(page.parts)) page.parts = [];
-    page.parts.unshift(fillPart);
-
-    const surroundingIds = (page.parts || [])
-      .filter(pt => (pt.kind === 'stroke' || pt.kind === 'shape') && isPointNearPart(pt, startX, startY, 18))
-      .map(pt => pt.id);
-    selectedPartIds = Array.from(new Set([...surroundingIds, fillPartId]));
+    pushPartWithLayerOrder(page, fillPart);
+    renderPartsLayer();
+    updateABCLabels();
+    snapshotPageToTM(page);
   }
 
   function triggerBAction() {
     const page = getCurrentPage();
     if (!page) return;
-    const color = getStrokeColor();
-    const size = getStrokeSize();
-
-    if (fillActive) {
-      const hitPart = hitTestPartAtCursor();
-      if (hitPart && hitPart.kind === 'shape') {
-        hitPart.fillColor = color;
-        fillActive = false;
-        selectedPartIds = [hitPart.id];
-        renderPartsLayer();
-        updateABCLabels();
-        snapshotPageToTM(page);
-        return;
-      }
-      bucketFillAsPart(page, cursor.x, cursor.y, color);
-      fillActive = false;
-      renderPartsLayer();
-      updateABCLabels();
-      snapshotPageToTM(page);
-      return;
-    }
 
     if (toolMode === 'pin') {
       if (!Array.isArray(page.pins)) page.pins = [];
-      const hitParts = (page.parts || []).filter(p => isPixelHitPart(p, cursor.x, cursor.y));
-      const newPin = {
+      const hitParts = (page.parts || []).filter(p =>
+        !p.bgLocked && !(p.kind === 'video' && hideMovies) && isPointNearPart(p, cursor.x, cursor.y, 12)
+      );
+      const pin = {
         id: makeId('pin'),
         x: cursor.x,
         y: cursor.y,
         fixed: false,
         targetPartIds: hitParts.map(p => p.id)
       };
-      page.pins.push(newPin);
-      selectedPinId = newPin.id;
+      page.pins.push(pin);
+      selectedPinId = pin.id;
       renderPins(page);
       updateABCLabels();
       snapshotPageToTM(page);
+      return;
+    }
+
+    if (fillActive) {
+      runBucketFillAtCursor(page);
       return;
     }
 
@@ -2133,18 +2397,33 @@
       x: cursor.x,
       y: cursor.y,
       angle: 0,
-      color,
-      size,
+      color: getStrokeColor(),
+      size: getStrokeSize(),
       points: [{ x: 0, y: 0 }]
     };
     renderPartsLayer();
   }
 
   function finishDraftStroke() {
-    const page = getCurrentPage();
-    if (!isBDrawingStroke || !activeDraftPart) return;
+    if (!isBDrawingStroke) return;
     isBDrawingStroke = false;
-    if (page) {
+    const page = getCurrentPage();
+    if (activeDraftPart && page) {
+      const pts = activeDraftPart.points || [];
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      pts.forEach(pt => {
+        if (pt.x < minX) minX = pt.x;
+        if (pt.y < minY) minY = pt.y;
+        if (pt.x > maxX) maxX = pt.x;
+        if (pt.y > maxY) maxY = pt.y;
+      });
+      if (Number.isFinite(minX)) {
+        const cx = (minX + maxX) / 2;
+        const cy = (minY + maxY) / 2;
+        activeDraftPart.x += cx;
+        activeDraftPart.y += cy;
+        activeDraftPart.points = pts.map(pt => ({ x: pt.x - cx, y: pt.y - cy }));
+      }
       pushPartWithLayerOrder(page, activeDraftPart);
       activeDraftPart = null;
       renderPartsLayer();
@@ -2270,9 +2549,33 @@
     }
   }
 
+  function syncDrawDock() {
+    const show = (topMode === 'draw' && drawDockOpen);
+    bottomDock.classList.toggle('hidden', !show);
+    $('top-draw').classList.toggle('active', show);
+    requestAnimationFrame(() => {
+      if (state.activeTab === 'editor') {
+        resizeCanvases();
+        drawCursorAndSelection();
+      }
+    });
+  }
+
   function setTopMode(nextMode) {
+    let wikiPickedText = '';
+    if (nextMode === 'wiki') {
+      wikiPickedText = captureDirectMemoSelection() || lastSelectedMemoText || getSelectedPartsTextForWiki();
+      lastSelectedMemoText = '';
+    }
+
     if (directMemoInput.classList.contains('active')) {
       commitDirectMemoInput();
+    }
+
+    if (nextMode === 'draw' && topMode === 'draw') {
+      drawDockOpen = !drawDockOpen;
+      syncDrawDock();
+      return;
     }
 
     if (nextMode === 'text' && topMode === 'text') {
@@ -2288,6 +2591,8 @@
     }
 
     topMode = nextMode;
+    drawDockOpen = (nextMode === 'draw');
+
     document.querySelectorAll('.editor-toolbar .tool-chip').forEach(el => {
       if (el.id !== 'top-movie-frame') el.classList.remove('active');
     });
@@ -2295,13 +2600,13 @@
       text: 'top-text', draw: 'top-draw', img: 'top-img',
       movie: 'top-movie', wiki: 'top-wiki', tm: 'top-tm', stopmo: 'top-stopmo'
     }[nextMode]);
-    if (activeChip) activeChip.classList.add('active');
+    if (activeChip && nextMode !== 'draw') activeChip.classList.add('active');
 
     $('tm-bar').classList.toggle('active', nextMode === 'tm');
     $('stopmo-bar').classList.toggle('active', nextMode === 'stopmo');
     if (nextMode !== 'text') $('text-style-bar').classList.remove('active');
-    if (bottomDock) bottomDock.classList.toggle('hidden', nextMode !== 'draw');
-    requestAnimationFrame(() => resizeCanvases());
+
+    syncDrawDock();
 
     if (nextMode === 'text') {
       openDirectMemoAtTopLeft();
@@ -2310,25 +2615,7 @@
     } else if (nextMode === 'movie') {
       $('movie-input').click();
     } else if (nextMode === 'wiki') {
-      const terms = state.wiki.map(w => w.term);
-      const val = terms.length > 0
-        ? prompt(`辞典項目を入力（例: ${terms.join(' / ')}）`, terms[0])
-        : prompt('辞典項目を入力');
-      if (val) {
-        appendSeparatedCharParts(
-          getCurrentPage(),
-          val,
-          cursor.x,
-          cursor.y,
-          memoTextStyle.fontSize,
-          getStrokeColor(),
-          memoTextStyle.bold,
-          memoTextStyle.underline
-        );
-        renderPartsLayer();
-        snapshotPageToTM(getCurrentPage());
-      }
-      setTopMode('draw');
+      openWikiPickerModal(wikiPickedText);
     } else if (nextMode === 'tm') {
       syncTmUi();
     } else if (nextMode === 'stopmo') {
@@ -2382,23 +2669,36 @@
   btnB.addEventListener('pointerup', () => { btnB.classList.remove('active'); finishDraftStroke(); });
   btnB.addEventListener('pointercancel', () => { btnB.classList.remove('active'); finishDraftStroke(); });
 
+  let cHoldTimer = null;
+  let cDidLongPress = false;
   btnC.addEventListener('pointerdown', e => {
     e.preventDefault();
     btnC.classList.add('active');
-    triggerCAction();
+    cDidLongPress = false;
+    cHoldTimer = setTimeout(() => {
+      cDidLongPress = true;
+      triggerCBgLockToggle();
+    }, 420);
   });
-  btnC.addEventListener('pointerup', () => btnC.classList.remove('active'));
-  btnC.addEventListener('pointercancel', () => btnC.classList.remove('active'));
+  function endC(triggerTap) {
+    btnC.classList.remove('active');
+    if (cHoldTimer) { clearTimeout(cHoldTimer); cHoldTimer = null; }
+    if (triggerTap && !cDidLongPress) triggerCAction();
+    cDidLongPress = false;
+  }
+  btnC.addEventListener('pointerup', () => endC(true));
+  btnC.addEventListener('pointercancel', () => endC(false));
 
   let padLastPt = null;
   btnPad.addEventListener('pointerdown', e => {
     e.preventDefault();
     btnPad.classList.add('active');
+    btnPad.setPointerCapture(e.pointerId);
     padLastPt = { x: e.clientX, y: e.clientY };
   });
-
   btnPad.addEventListener('pointermove', e => {
     if (!padLastPt) return;
+    e.preventDefault();
     const sens = getPadSensitivity();
     const dx = (e.clientX - padLastPt.x) * sens;
     const dy = (e.clientY - padLastPt.y) * sens;
@@ -2435,17 +2735,28 @@
   // =========================================================================
   // 8. コマ撮り（紙面再生・1コマずつスライド・その場での修正）・GIF出力
   // =========================================================================
-  function buildFrameDataUrl() {
+  function buildFrameDataUrl(options = {}) {
+    const page = getCurrentPage();
     const w = Math.max(280, layerParts.width || 360);
     const h = Math.max(340, layerParts.height || 440);
     const out = document.createElement('canvas');
     out.width = w;
     out.height = h;
     const g = out.getContext('2d');
-    g.fillStyle = '#ffffff';
-    g.fillRect(0, 0, w, h);
-    if (layerUnder.width > 0) g.drawImage(layerUnder, 0, 0, w, h);
-    if (layerParts.width > 0) g.drawImage(layerParts, 0, 0, w, h);
+    if (!options.transparentBg) {
+      g.fillStyle = '#ffffff';
+      g.fillRect(0, 0, w, h);
+      if (layerUnder.width > 0) g.drawImage(layerUnder, 0, 0, w, h);
+    }
+    if (page && Array.isArray(page.parts)) {
+      page.parts.forEach(part => {
+        drawSinglePartToCtx(g, part, {
+          drawVideoToCanvas: !options.excludeVideos,
+          excludeVideos: Boolean(options.excludeVideos),
+          forceShowVideo: false
+        });
+      });
+    }
     return out.toDataURL('image/png');
   }
 
@@ -2537,6 +2848,8 @@
     const page = getCurrentPage();
     if (!page || !Array.isArray(page.stopMotion) || smEditingIndex < 0) return;
     page.stopMotion[smEditingIndex] = buildFrameDataUrl();
+    if (!Array.isArray(page.stopMotionGuides)) page.stopMotionGuides = [];
+    page.stopMotionGuides[smEditingIndex] = buildFrameDataUrl({ excludeVideos: true, transparentBg: true });
     const savedIdx = smEditingIndex;
     smEditingIndex = -1;
     $('btn-sm-save-frame').style.display = 'none';
@@ -2548,9 +2861,12 @@
   function updateOnionSkin() {
     const p = getCurrentPage();
     const frames = (p && p.stopMotion) || [];
+    const guides = (p && p.stopMotionGuides) || [];
     ctxOnion.clearRect(0, 0, layerOnion.width, layerOnion.height);
-    if (frames.length > 0 && smSlideIndex < 0) {
-      loadImageToCtx(frames[frames.length - 1], ctxOnion, layerOnion.width, layerOnion.height);
+    if (!smGuideEnabled || smSlideIndex >= 0) return;
+    const guideSrc = guides.length > 0 ? guides[guides.length - 1] : (frames.length > 0 ? frames[frames.length - 1] : '');
+    if (guideSrc) {
+      loadImageToCtx(guideSrc, ctxOnion, layerOnion.width, layerOnion.height);
     }
   }
 
@@ -2718,7 +3034,7 @@
           <input type="checkbox" value="${esc(p.id)}" ${checked ? 'checked' : ''}>
           <div style="min-width:0;flex:1;">
             <div style="font-size:13px;font-weight:700;">${esc(p.date || '')}　${esc(p.title || '病院日記')}</div>
-            ${preview ? `<div class="card-sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(preview)}</div>` : ''}
+            <div class="card-sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(preview)}</div>
           </div>
         </label>
       `;
@@ -2737,7 +3053,7 @@
   }
 
   function wrapTextLines(ctx, text, maxWidth) {
-    const rawLines = String(text || '（未記入）').split('\n');
+    const rawLines = String(text || '').split('\n');
     const out = [];
     rawLines.forEach(line => {
       if (!line) { out.push(''); return; }
@@ -2855,16 +3171,16 @@
       y = marginTop;
 
       if (isFirst) {
-        g.fillStyle = '#181818';
+        g.fillStyle = '#111111';
         g.font = `700 28px ${FONT_FAMILY}`;
-        g.fillText('病院日記まとめ（診察・服薬記録）', marginX, y + 24);
+        g.fillText('病院日記', marginX, y + 24);
         g.font = `400 18px ${FONT_FAMILY}`;
         g.fillStyle = '#555555';
         const rangeLabel = selectedPages.length === 1
           ? `${selectedPages[0].date}`
-          : `${selectedPages[0].date} 〜 ${selectedPages[selectedPages.length - 1].date}（計${selectedPages.length}日分）`;
+          : `${selectedPages[0].date} 〜 ${selectedPages[selectedPages.length - 1].date}（${selectedPages.length}日）`;
         g.fillText(rangeLabel, marginX, y + 52);
-        g.strokeStyle = '#181818';
+        g.strokeStyle = '#111111';
         g.lineWidth = 2;
         g.beginPath();
         g.moveTo(marginX, y + 64);
@@ -2881,8 +3197,8 @@
 
     selectedPages.forEach(entry => {
       g.font = `400 20px ${FONT_FAMILY}`;
-      const medsLines = wrapTextLines(g, entry.medsText || '（未記入）', textInnerW);
-      const diaryLines = wrapTextLines(g, entry.doctorDiaryText || '（未記入）', textInnerW);
+      const medsLines = wrapTextLines(g, entry.medsText || '', textInnerW);
+      const diaryLines = wrapTextLines(g, entry.doctorDiaryText || '', textInnerW);
 
       const headerH = 38;
       const medsBlockH = 26 + medsLines.length * lineH + 10;
@@ -2897,7 +3213,7 @@
       g.lineWidth = 1.5;
       g.strokeRect(marginX, y, innerW, totalCardH);
 
-      g.fillStyle = '#ececec';
+      g.fillStyle = '#eeeeee';
       g.fillRect(marginX + 1, y + 1, innerW - 2, headerH - 1);
       g.fillStyle = '#111111';
       g.font = `700 21px ${FONT_FAMILY}`;
@@ -2912,12 +3228,12 @@
       g.lineTo(marginX + innerW, cy);
       g.stroke();
 
-      g.fillStyle = '#333333';
+      g.fillStyle = '#222222';
       g.font = `700 18px ${FONT_FAMILY}`;
       g.fillText('【薬のこと】', marginX + 12, cy + 21);
       cy += 28;
 
-      g.fillStyle = '#181818';
+      g.fillStyle = '#111111';
       g.font = `400 20px ${FONT_FAMILY}`;
       medsLines.forEach(ln => {
         g.fillText(ln, marginX + 16, cy + 18);
@@ -2931,7 +3247,7 @@
       g.lineTo(marginX + innerW, cy);
       g.stroke();
 
-      g.fillStyle = '#181818';
+      g.fillStyle = '#111111';
       g.font = `700 18px ${FONT_FAMILY}`;
       g.fillText('【主治医に見せる日記】', marginX + 12, cy + 21);
       cy += 28;
@@ -2951,7 +3267,7 @@
         pg.fillStyle = '#666666';
         pg.font = `400 16px ${FONT_FAMILY}`;
         pg.textAlign = 'right';
-        pg.fillText(`${idx + 1} / ${pagesCanvases.length} ページ`, W - marginX, H - 22);
+        pg.fillText(`${idx + 1} / ${pagesCanvases.length}`, W - marginX, H - 22);
       });
     }
 
@@ -3040,8 +3356,143 @@
   }
 
   // =========================================================================
-  // 10. ノート一覧（1タップ開く・左スライド削除）・各タブ・イベント登録・初期化
+  // 10. 辞書（50音・ABC・その他索引＋Wikiリンク深掘り）・ノート一覧・各タブ
   // =========================================================================
+  const DICT_ROWS = [
+    ['あ', 'い', 'う', 'え', 'お'],
+    ['か', 'き', 'く', 'け', 'こ'],
+    ['さ', 'し', 'す', 'せ', 'そ'],
+    ['た', 'ち', 'つ', 'て', 'と'],
+    ['な', 'に', 'ぬ', 'ね', 'の'],
+    ['は', 'ひ', 'ふ', 'へ', 'ほ'],
+    ['ま', 'み', 'む', 'め', 'も'],
+    ['や', 'ゆ', 'よ'],
+    ['ら', 'り', 'る', 'れ', 'ろ'],
+    ['わ', 'を', 'ん'],
+    ['A', 'B', 'C', 'D', 'E', 'F'],
+    ['ALL', 'その他']
+  ];
+
+  function toKatakanaChar(ch) {
+    const code = ch.charCodeAt(0);
+    if (code >= 0x3041 && code <= 0x3096) {
+      return String.fromCharCode(code + 0x60);
+    }
+    return ch;
+  }
+
+  function toHiraganaChar(ch) {
+    const code = ch.charCodeAt(0);
+    if (code >= 0x30a1 && code <= 0x30f6) {
+      return String.fromCharCode(code - 0x60);
+    }
+    return ch;
+  }
+
+  const VOICED_TO_BASE = {
+    'が': 'か', 'ぎ': 'き', 'ぐ': 'く', 'げ': 'け', 'ご': 'こ',
+    'ざ': 'さ', 'じ': 'し', 'ず': 'す', 'ぜ': 'せ', 'ぞ': 'そ',
+    'だ': 'た', 'ぢ': 'ち', 'づ': 'つ', 'で': 'て', 'ど': 'と',
+    'ば': 'は', 'び': 'ひ', 'ぶ': 'ふ', 'べ': 'へ', 'ぼ': 'ほ',
+    'ぱ': 'は', 'ぴ': 'ひ', 'ぷ': 'ふ', 'ぺ': 'へ', 'ぽ': 'ほ',
+    'ゔ': 'う'
+  };
+
+  function classifyDictHead(term) {
+    const t = String(term || '').trim();
+    if (!t) return 'その他';
+    const first = t[0];
+    const upper = first.toUpperCase();
+    if (['A', 'B', 'C', 'D', 'E', 'F'].includes(upper)) return upper;
+    let hira = toHiraganaChar(first);
+    if (VOICED_TO_BASE[hira]) hira = VOICED_TO_BASE[hira];
+    const smallToMain = {
+      'ぁ': 'あ', 'ぃ': 'い', 'ぅ': 'う', 'ぇ': 'え', 'ぉ': 'お',
+      'ゃ': 'や', 'ゅ': 'ゆ', 'ょ': 'よ', 'っ': 'つ'
+    };
+    if (smallToMain[hira]) hira = smallToMain[hira];
+    const isKanaKey = DICT_ROWS.some(row => row.includes(hira));
+    return isKanaKey ? hira : 'その他';
+  }
+
+  function renderDictionaryIndexBox(containerEl, activeKey, onSelectKey) {
+    if (!containerEl) return;
+    const counts = new Map();
+    state.wiki.forEach(w => {
+      const k = classifyDictHead(w.term);
+      counts.set(k, (counts.get(k) || 0) + 1);
+    });
+
+    containerEl.innerHTML = DICT_ROWS.map(row => {
+      const buttons = row.map(key => {
+        const label = key === 'ALL' ? 'すべて' : key;
+        const has = key === 'ALL' ? state.wiki.length > 0 : (counts.get(key) || 0) > 0;
+        const isActive = activeKey === key;
+        return `<button type="button" class="dict-key-btn ${isActive ? 'active' : ''} ${has ? 'has-items' : ''}" data-dkey="${esc(key)}">${esc(label)}</button>`;
+      }).join('');
+      return `<div class="dict-index-row">${buttons}</div>`;
+    }).join('');
+
+    containerEl.querySelectorAll('.dict-key-btn').forEach(btn => {
+      btn.addEventListener('click', () => onSelectKey(btn.dataset.dkey));
+    });
+  }
+
+  function buildLinkedDescriptionHtml(descText, currentTerm = '') {
+    const raw = String(descText || '');
+    if (!raw) return '';
+    const curLower = String(currentTerm || '').trim().toLowerCase();
+    const candidates = state.wiki
+      .map(w => String(w.term || '').trim())
+      .filter(t => t.length >= 1 && t.toLowerCase() !== curLower)
+      .sort((a, b) => b.length - a.length);
+
+    if (candidates.length === 0) return esc(raw);
+
+    const escapedTerms = candidates.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    const regex = new RegExp(`(${escapedTerms.join('|')})`, 'gi');
+
+    let out = '';
+    let lastIndex = 0;
+    raw.replace(regex, (match, _p1, offset) => {
+      out += esc(raw.slice(lastIndex, offset));
+      out += `<span class="wiki-link-token" data-wikilink="${esc(match)}">${esc(match)}</span>`;
+      lastIndex = offset + match.length;
+      return match;
+    });
+    out += esc(raw.slice(lastIndex));
+    return out;
+  }
+
+  function renderTrailHtml(trailList, onJumpIndex) {
+    if (!Array.isArray(trailList) || trailList.length <= 1) return '';
+    return trailList.map((term, idx) => {
+      const sep = idx > 0 ? ' ＞ ' : '';
+      const isLast = idx === trailList.length - 1;
+      return `${sep}<button type="button" class="wiki-crumb-chip" data-crumb-idx="${idx}" style="${isLast ? 'background:var(--accent);color:#ffffff;border-color:var(--accent);' : ''}">${esc(term)}</button>`;
+    }).join('');
+  }
+
+  function drillDownWikiInTab(targetTerm) {
+    const q = String(targetTerm || '').trim();
+    if (!q) return;
+    const matched = state.wiki.find(w => w.term.toLowerCase() === q.toLowerCase());
+    if (matched) {
+      wikiTabHistory.push(matched.term);
+      $('wiki-search').value = matched.term;
+      selectedDictKey = 'ALL';
+      renderWikiList();
+    } else {
+      editingWikiId = null;
+      $('wiki-add-modal-title').textContent = '辞典に追加';
+      $('wiki-add-term').value = q;
+      $('wiki-add-desc').value = '';
+      $('btn-save-wiki-add').textContent = '追加';
+      $('wiki-add-modal').classList.add('active');
+      setTimeout(() => $('wiki-add-desc').focus(), 20);
+    }
+  }
+
   function renderEditorFromPage(page, recordInitial = false) {
     if (!page) return;
     noteTitle.value = page.title || '';
@@ -3083,7 +3534,7 @@
         <button type="button" class="swipe-delete-bg" data-del-id="${esc(p.id)}">削除</button>
         <div class="note-card" data-id="${esc(p.id)}">
           <div class="note-card-title">${esc(p.title || '無題')}</div>
-          <div class="note-card-meta">パーツ: ${(p.parts || []).length} / ${esc(p.date || '')}</div>
+          <div class="note-card-meta">${esc(p.date || '')}</div>
         </div>
       </div>
     `).join('');
@@ -3141,8 +3592,10 @@
     smSlideIndex = -1;
     smEditingIndex = -1;
     stopSmPlaybackOnly();
+    topMode = 'draw';
+    drawDockOpen = true;
     switchView('editor');
-    if (bottomDock) bottomDock.classList.toggle('hidden', topMode !== 'draw');
+    syncDrawDock();
     renderEditorFromPage(page, true);
     saveState();
   }
@@ -3247,7 +3700,7 @@
       const summary = schedHours.map(h => `${String(h).padStart(2, '0')}:00 ${esc(daySched[String(h)])}`).join(' / ');
       html += `
         <div class="card sched-summary-item" style="cursor:pointer;">
-          <div class="card-title"><span class="badge badge-schedule">スケジュール</span>${schedHours.length}件の予定</div>
+          <div class="card-title"><span class="badge badge-schedule">スケジュール</span>${schedHours.length}件</div>
           <div class="card-sub">${summary}</div>
         </div>
       `;
@@ -3268,10 +3721,6 @@
       `;
     }).join('');
 
-    if (!html) {
-      html = '';
-    }
-
     dl.innerHTML = html;
     const schedCard = dl.querySelector('.sched-summary-item');
     if (schedCard) {
@@ -3289,26 +3738,88 @@
   }
 
   function renderWikiList() {
+    renderDictionaryIndexBox($('wiki-index-box'), selectedDictKey, nextKey => {
+      selectedDictKey = nextKey;
+      renderWikiList();
+    });
+
+    $('btn-wiki-tab-back').style.display = wikiTabHistory.length > 1 ? 'inline-block' : 'none';
+    const trailEl = $('wiki-trail');
+    trailEl.innerHTML = renderTrailHtml(wikiTabHistory);
+    trailEl.querySelectorAll('.wiki-crumb-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const idx = Number(chip.dataset.crumbIdx);
+        if (!Number.isFinite(idx) || idx < 0 || idx >= wikiTabHistory.length) return;
+        wikiTabHistory = wikiTabHistory.slice(0, idx + 1);
+        $('wiki-search').value = wikiTabHistory[idx];
+        renderWikiList();
+      });
+    });
+
     const q = ($('wiki-search').value || '').trim().toLowerCase();
     const listEl = $('wiki-list');
-    const items = state.wiki.filter(w => !q || w.term.toLowerCase().includes(q) || w.desc.toLowerCase().includes(q));
+    const items = state.wiki
+      .filter(w => {
+        const matchKey = selectedDictKey === 'ALL' || classifyDictHead(w.term) === selectedDictKey;
+        const matchQuery = !q || w.term.toLowerCase().includes(q) || w.desc.toLowerCase().includes(q);
+        return matchKey && matchQuery;
+      })
+      .sort((a, b) => String(a.term || '').localeCompare(String(b.term || ''), 'ja'));
+
     listEl.innerHTML = items.length === 0
       ? ''
       : items.map(w => `
-          <div class="card">
-            <div class="row-flex">
-              <div>
-                <div class="card-title">${esc(w.term)}</div>
-                <div class="card-sub">${esc(w.desc)}</div>
+          <div class="card wiki-card-item" data-id="${esc(w.id)}" style="cursor:pointer;">
+            <div class="row-flex" style="align-items:flex-start;">
+              <div style="flex:1;min-width:0;">
+                <div class="card-title"><span class="badge">${esc(classifyDictHead(w.term))}</span>${esc(w.term)}</div>
+                <div class="card-sub">${buildLinkedDescriptionHtml(w.desc, w.term)}</div>
               </div>
-              <button class="btn btn-danger wiki-del" data-id="${esc(w.id)}">削除</button>
+              <button type="button" class="btn wiki-edit" data-id="${esc(w.id)}">編集</button>
+              <button type="button" class="btn btn-danger wiki-del" data-id="${esc(w.id)}">削除</button>
             </div>
           </div>
         `).join('');
+
+    listEl.querySelectorAll('.wiki-link-token').forEach(tok => {
+      tok.addEventListener('click', e => {
+        e.stopPropagation();
+        drillDownWikiInTab(tok.dataset.wikilink);
+      });
+    });
+
     listEl.querySelectorAll('.wiki-del').forEach(b => {
-      b.addEventListener('click', () => {
+      b.addEventListener('click', e => {
+        e.stopPropagation();
         state.wiki = state.wiki.filter(w => w.id !== b.dataset.id);
         saveState();
+        renderWikiList();
+      });
+    });
+
+    listEl.querySelectorAll('.wiki-edit').forEach(b => {
+      b.addEventListener('click', e => {
+        e.stopPropagation();
+        const entry = state.wiki.find(w => w.id === b.dataset.id);
+        if (!entry) return;
+        editingWikiId = entry.id;
+        $('wiki-add-modal-title').textContent = '辞典を編集';
+        $('wiki-add-term').value = entry.term || '';
+        $('wiki-add-desc').value = entry.desc || '';
+        $('btn-save-wiki-add').textContent = '更新';
+        $('wiki-add-modal').classList.add('active');
+      });
+    });
+
+    listEl.querySelectorAll('.wiki-card-item').forEach(card => {
+      card.addEventListener('click', () => {
+        const entry = state.wiki.find(w => w.id === card.dataset.id);
+        if (!entry) return;
+        if (wikiTabHistory[wikiTabHistory.length - 1] !== entry.term) {
+          wikiTabHistory.push(entry.term);
+        }
+        $('wiki-search').value = entry.term || '';
+        selectedDictKey = 'ALL';
         renderWikiList();
       });
     });
@@ -3317,7 +3828,7 @@
   function renderMemoryMemoSelect() {
     const sel = $('memory-memo-select');
     sel.innerHTML = state.pages.length === 0
-      ? '<option value="">メモなし</option>'
+      ? '<option value=""></option>'
       : state.pages.map(p => `<option value="${esc(p.id)}" ${p.id === state.activePageId ? 'selected' : ''}>${esc(p.title || '無題')}</option>`).join('');
     updateMemoryStatus();
   }
@@ -3375,7 +3886,11 @@
     applyStyleToSelectedTextParts({ underline: memoTextStyle.underline }, true);
   });
 
+  directMemoInput.addEventListener('select', captureDirectMemoSelection);
+  directMemoInput.addEventListener('pointerup', captureDirectMemoSelection);
+  directMemoInput.addEventListener('keyup', captureDirectMemoSelection);
   directMemoInput.addEventListener('blur', () => {
+    captureDirectMemoSelection();
     setTimeout(() => {
       if (document.activeElement !== directMemoInput) {
         commitDirectMemoInput();
@@ -3414,11 +3929,11 @@
   });
   $('btn-mf-prev').addEventListener('click', () => stepSelectedMovieFrame(-1));
   $('btn-mf-next').addEventListener('click', () => stepSelectedMovieFrame(1));
-
-  $('color-input').addEventListener('input', () => {
-    $('color-swatch').style.background = getStrokeColor();
-    syncDirectMemoStyle();
-    drawCursorAndSelection();
+  $('btn-mf-hide').addEventListener('click', () => {
+    hideMovies = !hideMovies;
+    $('btn-mf-hide').classList.toggle('active', hideMovies);
+    $('btn-mf-hide').textContent = hideMovies ? '表示' : '隠す';
+    renderPartsLayer();
   });
   $('color-input').addEventListener('change', () => {
     $('color-swatch').style.background = getStrokeColor();
@@ -3460,7 +3975,7 @@
   ['text', 'draw', 'img', 'movie', 'wiki', 'tm', 'stopmo'].forEach(m => {
     $('top-' + m).addEventListener('click', () => setTopMode(m));
   });
-
+  $('top-wiki').addEventListener('pointerdown', captureDirectMemoSelection);
   $('img-input').addEventListener('change', e => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
@@ -3492,40 +4007,32 @@
   $('movie-input').addEventListener('change', e => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
+    const page = getCurrentPage();
+    if (!page) return;
     const url = URL.createObjectURL(file);
-    const vid = document.createElement('video');
-    vid.src = url;
-    vid.muted = true;
-    vid.playsInline = true;
-    vid.addEventListener('loadeddata', () => {
-      vid.currentTime = 0.05;
-    }, { once: true });
-    vid.addEventListener('seeked', () => {
-      const page = getCurrentPage();
-      if (!page) return;
-      const snapCanvas = document.createElement('canvas');
-      snapCanvas.width = 180;
-      snapCanvas.height = 120;
-      snapCanvas.getContext('2d').drawImage(vid, 0, 0, 180, 120);
-      const newPart = {
-        id: makeId('part'),
-        kind: 'video',
-        src: url,
-        poster: snapCanvas.toDataURL('image/png'),
-        x: cursor.x,
-        y: cursor.y,
-        w: 180,
-        h: 120,
-        angle: 0,
-        currentTime: 0.05
-      };
-      pushPartWithLayerOrder(page, newPart);
-      selectedPartIds = [newPart.id];
-      renderPartsLayer();
-      updateABCLabels();
-      updateMovieFrameBar();
-      snapshotPageToTM(page);
-    }, { once: true });
+    const newPart = {
+      id: makeId('part'),
+      kind: 'video',
+      src: url,
+      poster: '',
+      x: cursor.x,
+      y: cursor.y,
+      w: 180,
+      h: 120,
+      angle: 0,
+      currentTime: 0.01,
+      aspectInitialized: false,
+      bgLocked: false
+    };
+    pushPartWithLayerOrder(page, newPart);
+    selectedPartIds = [newPart.id];
+    hideMovies = false;
+    $('btn-mf-hide').classList.remove('active');
+    $('btn-mf-hide').textContent = '隠す';
+    renderPartsLayer();
+    updateABCLabels();
+    updateMovieFrameBar();
+    snapshotPageToTM(page);
     e.target.value = '';
     setTopMode('draw');
   });
@@ -3546,10 +4053,19 @@
     if (!p) return;
     if (smSlideIndex >= 0 || smEditingIndex >= 0) exitStopmoPaperView(false);
     if (!Array.isArray(p.stopMotion)) p.stopMotion = [];
+    if (!Array.isArray(p.stopMotionGuides)) p.stopMotionGuides = [];
     p.stopMotion.push(buildFrameDataUrl());
+    p.stopMotionGuides.push(buildFrameDataUrl({ excludeVideos: true, transparentBg: true }));
     updateStopmoUi();
     updateOnionSkin();
     saveState();
+  });
+
+  $('btn-sm-guide').addEventListener('click', () => {
+    smGuideEnabled = !smGuideEnabled;
+    $('btn-sm-guide').classList.toggle('active', smGuideEnabled);
+    $('btn-sm-guide').textContent = smGuideEnabled ? 'ガイドON' : 'ガイドOFF';
+    updateOnionSkin();
   });
 
   $('btn-sm-play').addEventListener('click', () => {
@@ -3593,12 +4109,27 @@
   $('btn-sm-edit-frame').addEventListener('click', editCurrentSmFrameOnPaper);
   $('btn-sm-save-frame').addEventListener('click', saveEditedSmFrame);
 
+  let smClearConfirmTimer = null;
   $('btn-sm-clear').addEventListener('click', () => {
     const p = getCurrentPage();
     if (!p || !p.stopMotion || p.stopMotion.length === 0) return;
-    if (!confirm('コマ撮りをクリアしますか？')) return;
+    const btn = $('btn-sm-clear');
+    if (!btn.dataset.armed) {
+      btn.dataset.armed = '1';
+      btn.textContent = '本当にクリア';
+      clearTimeout(smClearConfirmTimer);
+      smClearConfirmTimer = setTimeout(() => {
+        delete btn.dataset.armed;
+        btn.textContent = 'クリア';
+      }, 3000);
+      return;
+    }
+    delete btn.dataset.armed;
+    btn.textContent = 'クリア';
+    clearTimeout(smClearConfirmTimer);
     exitStopmoPaperView(false);
     p.stopMotion = [];
+    p.stopMotionGuides = [];
     updateStopmoUi();
     updateOnionSkin();
     saveState();
@@ -3719,13 +4250,228 @@
   });
 
   // 辞典・記憶カセット
-  $('wiki-search').addEventListener('input', renderWikiList);
-  $('btn-new-wiki').addEventListener('click', () => {
-    const term = prompt('項目名');
+  function captureDirectMemoSelection() {
+    if (!directMemoInput.classList.contains('active')) return '';
+    const start = directMemoInput.selectionStart;
+    const end = directMemoInput.selectionEnd;
+    if (typeof start === 'number' && typeof end === 'number' && end > start) {
+      const sel = directMemoInput.value.slice(start, end).trim();
+      if (sel) {
+        lastSelectedMemoText = sel;
+        return sel;
+      }
+    }
+    return '';
+  }
+
+  function getSelectedPartsTextForWiki() {
+    const page = getCurrentPage();
+    if (!page || !Array.isArray(page.parts) || selectedPartIds.length === 0) return '';
+    const textParts = page.parts.filter(p =>
+      selectedPartIds.includes(p.id) && (p.kind === 'char' || p.kind === 'text')
+    );
+    if (textParts.length === 0) return '';
+
+    const sorted = textParts.slice().sort((a, b) => {
+      const lineTol = Math.max(12, ((a.fontSize || 20) + (b.fontSize || 20)) * 0.3);
+      if (Math.abs(a.y - b.y) > lineTol) return a.y - b.y;
+      return a.x - b.x;
+    });
+    return sorted.map(p => (p.kind === 'char' ? (p.char || '') : (p.text || ''))).join('').trim();
+  }
+
+  function refreshWikiPickerRichBody() {
+    const term = ($('wiki-picker-term').value || '').trim();
+    const desc = $('wiki-picker-desc').value || '';
+    const richBox = $('wiki-picker-rich-box');
+    const richBody = $('wiki-picker-rich-body');
+    if (!desc.trim()) {
+      richBox.style.display = 'none';
+      richBody.innerHTML = '';
+      return;
+    }
+    richBox.style.display = 'block';
+    richBody.innerHTML = buildLinkedDescriptionHtml(desc, term);
+    richBody.querySelectorAll('.wiki-link-token').forEach(tok => {
+      tok.addEventListener('click', e => {
+        e.stopPropagation();
+        const nextWord = tok.dataset.wikilink;
+        if (!nextWord) return;
+        const curTerm = ($('wiki-picker-term').value || '').trim();
+        if (curTerm && wikiPickerHistory[wikiPickerHistory.length - 1] !== curTerm) {
+          wikiPickerHistory.push(curTerm);
+        }
+        if (wikiPickerHistory[wikiPickerHistory.length - 1] !== nextWord) {
+          wikiPickerHistory.push(nextWord);
+        }
+        $('wiki-picker-term').value = nextWord;
+        syncWikiPickerEntry(true);
+        renderWikiPickerList();
+        updateWikiPickerTrail();
+      });
+    });
+  }
+
+  function updateWikiPickerTrail() {
+    $('btn-wiki-picker-back').style.display = wikiPickerHistory.length > 1 ? 'inline-block' : 'none';
+    const trailEl = $('wiki-picker-trail');
+    trailEl.innerHTML = renderTrailHtml(wikiPickerHistory);
+    trailEl.querySelectorAll('.wiki-crumb-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const idx = Number(chip.dataset.crumbIdx);
+        if (!Number.isFinite(idx) || idx < 0 || idx >= wikiPickerHistory.length) return;
+        wikiPickerHistory = wikiPickerHistory.slice(0, idx + 1);
+        $('wiki-picker-term').value = wikiPickerHistory[idx];
+        syncWikiPickerEntry(true);
+        renderWikiPickerList();
+        updateWikiPickerTrail();
+      });
+    });
+  }
+
+  function syncWikiPickerEntry(autoFillDesc = true) {
+    const term = ($('wiki-picker-term').value || '').trim();
+    const existing = term
+      ? state.wiki.find(w => w.term.toLowerCase() === term.toLowerCase())
+      : null;
+    if (autoFillDesc) {
+      $('wiki-picker-desc').value = existing ? (existing.desc || '') : '';
+    }
+    $('btn-wiki-picker-save').textContent = existing ? '更新' : '登録';
+    refreshWikiPickerRichBody();
+  }
+
+  function renderWikiPickerList() {
+    const q = ($('wiki-picker-term').value || '').trim().toLowerCase();
+    const listEl = $('wiki-picker-list');
+    const items = state.wiki.filter(w =>
+      !q || w.term.toLowerCase().includes(q) || w.desc.toLowerCase().includes(q)
+    );
+    listEl.innerHTML = items.map(w => `
+      <div class="pdf-day-row wiki-pick-item" data-id="${esc(w.id)}">
+        <div style="min-width:0;flex:1;">
+          <div style="font-size:13px;font-weight:700;"><span class="badge">${esc(classifyDictHead(w.term))}</span>${esc(w.term)}</div>
+          ${w.desc ? `<div class="card-sub">${esc(w.desc)}</div>` : ''}
+        </div>
+      </div>
+    `).join('');
+    listEl.querySelectorAll('.wiki-pick-item').forEach(row => {
+      row.addEventListener('click', () => {
+        const entry = state.wiki.find(w => w.id === row.dataset.id);
+        if (!entry) return;
+        if (wikiPickerHistory[wikiPickerHistory.length - 1] !== entry.term) {
+          wikiPickerHistory.push(entry.term);
+        }
+        $('wiki-picker-term').value = entry.term || '';
+        syncWikiPickerEntry(true);
+        renderWikiPickerList();
+        updateWikiPickerTrail();
+      });
+    });
+  }
+
+  function openWikiPickerModal(initialTerm = '') {
+    const clean = String(initialTerm || '').trim();
+    wikiPickerHistory = clean ? [clean] : [];
+    $('wiki-picker-term').value = clean;
+    syncWikiPickerEntry(true);
+    renderWikiPickerList();
+    updateWikiPickerTrail();
+    $('wiki-picker-modal').classList.add('active');
+    setTimeout(() => {
+      if (clean) $('wiki-picker-desc').focus();
+      else $('wiki-picker-term').focus();
+    }, 20);
+  }
+
+  function closeWikiPickerModal() {
+    wikiPickerHistory = [];
+    $('wiki-picker-modal').classList.remove('active');
+    if (topMode === 'wiki') setTopMode('draw');
+  }
+
+  $('btn-wiki-picker-back').addEventListener('click', () => {
+    if (wikiPickerHistory.length <= 1) return;
+    wikiPickerHistory.pop();
+    const prevTerm = wikiPickerHistory[wikiPickerHistory.length - 1];
+    $('wiki-picker-term').value = prevTerm;
+    syncWikiPickerEntry(true);
+    renderWikiPickerList();
+    updateWikiPickerTrail();
+  });
+
+  $('wiki-picker-term').addEventListener('input', () => {
+    syncWikiPickerEntry(true);
+    renderWikiPickerList();
+  });
+  $('wiki-picker-desc').addEventListener('input', refreshWikiPickerRichBody);
+  $('btn-wiki-picker-save').addEventListener('click', () => {
+    const term = ($('wiki-picker-term').value || '').trim();
     if (!term) return;
-    state.wiki.unshift({ id: makeId('w'), term: term.trim(), desc: (prompt('内容') || '').trim() });
+    const desc = ($('wiki-picker-desc').value || '').trim();
+    const existing = state.wiki.find(w => w.term.toLowerCase() === term.toLowerCase());
+    if (existing) {
+      existing.term = term;
+      existing.desc = desc;
+    } else {
+      state.wiki.unshift({ id: makeId('w'), term, desc });
+    }
     saveState();
     renderWikiList();
+    closeWikiPickerModal();
+  });
+  $('btn-close-wiki-picker').addEventListener('click', closeWikiPickerModal);
+  $('wiki-picker-modal').addEventListener('click', e => {
+    if (e.target === $('wiki-picker-modal')) closeWikiPickerModal();
+  });
+
+  $('btn-wiki-tab-back').addEventListener('click', () => {
+    if (wikiTabHistory.length <= 1) return;
+    wikiTabHistory.pop();
+    $('wiki-search').value = wikiTabHistory[wikiTabHistory.length - 1];
+    renderWikiList();
+  });
+  $('wiki-search').addEventListener('input', () => {
+    const v = ($('wiki-search').value || '').trim();
+    if (!v) wikiTabHistory = [];
+    renderWikiList();
+  });
+  $('btn-new-wiki').addEventListener('click', () => {
+    editingWikiId = null;
+    $('wiki-add-modal-title').textContent = '辞典に追加';
+    $('wiki-add-term').value = '';
+    $('wiki-add-desc').value = '';
+    $('btn-save-wiki-add').textContent = '追加';
+    $('wiki-add-modal').classList.add('active');
+    setTimeout(() => $('wiki-add-term').focus(), 20);
+  });
+  $('btn-close-wiki-add').addEventListener('click', () => {
+    editingWikiId = null;
+    $('wiki-add-modal').classList.remove('active');
+  });
+  $('wiki-add-modal').addEventListener('click', e => {
+    if (e.target === $('wiki-add-modal')) {
+      editingWikiId = null;
+      $('wiki-add-modal').classList.remove('active');
+    }
+  });
+  $('btn-save-wiki-add').addEventListener('click', () => {
+    const term = ($('wiki-add-term').value || '').trim();
+    if (!term) return;
+    const desc = ($('wiki-add-desc').value || '').trim();
+    if (editingWikiId) {
+      const target = state.wiki.find(w => w.id === editingWikiId);
+      if (target) {
+        target.term = term;
+        target.desc = desc;
+      }
+    } else {
+      state.wiki.unshift({ id: makeId('w'), term, desc });
+    }
+    editingWikiId = null;
+    saveState();
+    renderWikiList();
+    $('wiki-add-modal').classList.remove('active');
   });
 
   $('memory-memo-select').addEventListener('change', updateMemoryStatus);
