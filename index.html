@@ -41,6 +41,7 @@
     height: 100%;
   }
 
+  /* インターフェース要素の長押し選択・コールアウトメニューを抑制 */
   .btn, .tool-chip, .tab-btn,
   .btn-a-cell, .btn-b-cell, .btn-c-cell, .pad-slide-cell,
   .color-picker-wrap, .editor-toolbar, .bottom-dock, .tabbar, .topbar,
@@ -50,6 +51,7 @@
     -webkit-touch-callout: none;
   }
 
+  /* トップバー */
   .topbar {
     min-height: 44px;
     padding: 4px 8px;
@@ -81,8 +83,8 @@
   }
 
   #note-title {
-    width: 120px;
-    min-width: 80px;
+    width: 110px;
+    min-width: 76px;
     border: 1px solid var(--line);
     border-radius: 6px;
     padding: 4px 7px;
@@ -126,6 +128,7 @@
     background: var(--soft);
   }
 
+  /* メイン領域 */
   .main {
     flex: 1;
     position: relative;
@@ -151,41 +154,7 @@
     overflow: hidden;
   }
 
-  #view-pure-editor.active {
-    display: flex;
-    flex-direction: column;
-    padding: 8px;
-    gap: 6px;
-    overflow: hidden;
-  }
-
-  #view-think-note.active {
-    display: flex;
-    flex-direction: column;
-    padding: 8px;
-    gap: 6px;
-    overflow: hidden;
-  }
-
-  .pure-editor-area {
-    flex: 1;
-    width: 100%;
-    border: 1px solid var(--ink);
-    border-radius: 9px;
-    padding: 14px;
-    font-size: 17px;
-    line-height: 1.75;
-    font-family: inherit;
-    background: var(--paper);
-    color: var(--ink);
-    outline: none;
-    overflow-y: auto;
-    white-space: pre-wrap;
-    word-break: break-word;
-    user-select: text;
-    -webkit-user-select: text;
-  }
-
+  /* スワイプ削除カード・共通カード */
   .swipe-row {
     position: relative;
     overflow: hidden;
@@ -307,6 +276,7 @@
     text-align: center;
   }
 
+  /* 辞典索引・リンク */
   .dict-index-box {
     background: var(--paper);
     border: 1px solid var(--line);
@@ -387,6 +357,7 @@
     cursor: pointer;
   }
 
+  /* カレンダー・病院日記・モーダル・スケジュール */
   .cal-grid {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
@@ -475,14 +446,14 @@
     background: var(--paper);
     border: 1px solid var(--line);
     border-radius: 9px;
-    padding: 12px;
+    padding: 10px;
     margin-bottom: 10px;
   }
 
   .hospital-label {
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 700;
-    margin-bottom: 6px;
+    margin-bottom: 5px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -491,13 +462,13 @@
 
   .hospital-textarea {
     width: 100%;
-    min-height: 120px;
+    min-height: 110px;
     resize: vertical;
     border: 1px solid var(--line);
     border-radius: 7px;
-    padding: 12px;
-    font-size: 16px;
-    line-height: 1.7;
+    padding: 10px;
+    font-size: 15px;
+    line-height: 1.6;
     font-family: inherit;
     background: var(--surface);
     color: var(--ink);
@@ -507,7 +478,7 @@
   }
 
   .hospital-textarea.doctor-diary {
-    min-height: 280px;
+    min-height: 240px;
   }
 
   .modal-backdrop {
@@ -530,13 +501,24 @@
     max-width: 480px;
     max-height: 85vh;
     background: var(--paper);
-    border: 1px solid var(--ink);
+    border: 1px solid var(--line);
     border-radius: 11px;
     padding: 12px;
     display: flex;
     flex-direction: column;
     gap: 8px;
+  }
+
+  .modal-list {
+    flex: 1;
     overflow-y: auto;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 6px;
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
   }
 
   .pdf-day-row {
@@ -624,6 +606,7 @@
     -webkit-user-select: text;
   }
 
+  /* 編集ツールバー・紙面・キャンバス */
   .editor-toolbar {
     display: flex;
     align-items: center;
@@ -916,6 +899,7 @@
     flex-shrink: 0;
   }
 
+  /* 下部操作ドック・A/B/Cパッド */
   .bottom-dock {
     background: var(--paper);
     border-top: 1px solid var(--line);
@@ -1039,6 +1023,34 @@
     border-style: solid;
   }
 
+  /* ピュアノート・出力・思考・タブバー */
+  #view-pure-editor.active {
+    display: flex;
+    flex-direction: column;
+    padding: 8px;
+    gap: 6px;
+    overflow: hidden;
+  }
+
+  .pure-editor-area {
+    flex: 1;
+    width: 100%;
+    border: 1px solid var(--ink);
+    border-radius: 9px;
+    padding: 14px;
+    font-size: 17px;
+    line-height: 1.75;
+    font-family: inherit;
+    background: var(--paper);
+    color: var(--ink);
+    outline: none;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
   .export-item-list {
     max-height: 180px;
     overflow-y: auto;
@@ -1080,58 +1092,12 @@
     font-weight: 700;
   }
 
-  /* 思考モード（上部選択パネル＋マップ⇔コンパクト階層ツリー＋チャット） */
   #view-think.active {
     display: flex;
     flex-direction: column;
     padding: 6px;
     gap: 6px;
     overflow: hidden;
-  }
-
-  .think-top-panel {
-    background: var(--paper);
-    border: 1px solid var(--ink);
-    border-radius: 9px;
-    padding: 6px 8px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    flex-shrink: 0;
-  }
-
-  .think-top-main {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-
-  .think-selected-name {
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--ink);
-  }
-
-  .think-children-strip {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    flex-wrap: wrap;
-    font-size: 11px;
-    color: var(--muted);
-  }
-
-  .think-child-chip {
-    border: 1px solid var(--line);
-    background: var(--surface);
-    color: var(--ink);
-    border-radius: 5px;
-    padding: 1px 6px;
-    font-size: 11px;
-    font-weight: 700;
-    cursor: pointer;
   }
 
   .think-split {
@@ -1145,7 +1111,7 @@
   @media (max-width: 600px) {
     .think-split {
       grid-template-columns: 1fr;
-      grid-template-rows: 1.15fr 1fr;
+      grid-template-rows: 1.1fr 1fr;
     }
   }
 
@@ -1188,9 +1154,9 @@
 
   .think-node {
     position: absolute;
-    min-width: 82px;
-    max-width: 145px;
-    padding: 5px 7px;
+    min-width: 84px;
+    max-width: 150px;
+    padding: 6px 8px;
     border: 1.5px solid var(--ink);
     border-radius: 7px;
     background: var(--paper);
@@ -1202,198 +1168,9 @@
     touch-action: none;
   }
 
-  .think-node.selected {
-    background: var(--accent);
-    color: #ffffff;
-  }
-
   .think-node.link-src {
-    outline: 2px solid var(--dark-gray);
-  }
-
-  .think-node-actions {
-    display: flex;
-    gap: 3px;
-    margin-top: 4px;
-    justify-content: flex-end;
-  }
-
-  .think-mini-btn {
-    border: 1px solid var(--mid-gray);
-    border-radius: 5px;
-    padding: 1px 5px;
-    font-size: 10px;
-    font-weight: 700;
-    cursor: pointer;
-    background: var(--paper);
-    color: var(--ink);
-  }
-
-  .think-tree-area {
-    display: none;
-    flex: 1;
-    overflow: auto;
-    padding: 6px;
-    background: var(--paper);
-  }
-
-  .think-tree-area.active {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 3px;
-  }
-
-  .think-tree-item {
-    display: flex;
-    align-items: stretch;
-    width: fit-content;
-    max-width: 100%;
-  }
-
-  .think-tree-guides {
-    display: flex;
-    align-items: stretch;
-    flex-shrink: 0;
-  }
-
-  .think-guide-slot {
-    position: relative;
-    width: 11px;
-    flex-shrink: 0;
-  }
-
-  .think-guide-slot.vline::before {
-    content: "";
-    position: absolute;
-    left: 5px;
-    top: 0;
-    bottom: 0;
-    width: 1px;
-    background: var(--mid-gray);
-  }
-
-  .think-guide-slot.branch::before {
-    content: "";
-    position: absolute;
-    left: 5px;
-    top: 0;
-    height: 100%;
-    width: 1px;
-    background: var(--mid-gray);
-  }
-
-  .think-guide-slot.branch.last::before {
-    height: 50%;
-  }
-
-  .think-guide-slot.branch::after {
-    content: "";
-    position: absolute;
-    left: 5px;
-    top: 50%;
-    width: 6px;
-    height: 1px;
-    background: var(--mid-gray);
-  }
-
-  .think-tree-row {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    width: fit-content;
-    max-width: 240px;
-    padding: 3px 6px;
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    background: var(--surface);
-    cursor: pointer;
-  }
-
-  .think-tree-row.depth-0 {
-    background: var(--paper);
-    border-color: var(--ink);
-  }
-
-  .think-tree-row.depth-1 {
-    background: var(--surface);
-  }
-
-  .think-tree-row.depth-2 {
-    background: var(--soft);
-  }
-
-  .think-tree-row.selected {
     background: var(--accent);
     color: #ffffff;
-    border-color: var(--accent);
-  }
-
-  .think-tree-row.selected .think-tree-preview,
-  .think-tree-row.selected .think-tree-count {
-    color: #e0e0e0;
-  }
-
-  .think-tree-toggle {
-    width: 16px;
-    height: 16px;
-    border: 1px solid var(--line);
-    border-radius: 4px;
-    background: var(--paper);
-    color: var(--ink);
-    font-size: 9px;
-    font-weight: 700;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    flex-shrink: 0;
-    padding: 0;
-  }
-
-  .think-tree-toggle.leaf {
-    border-color: transparent;
-    background: transparent;
-    color: var(--muted);
-    cursor: default;
-  }
-
-  .think-tree-text {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-  }
-
-  .think-tree-head {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    min-width: 0;
-  }
-
-  .think-tree-title {
-    font-size: 11px;
-    font-weight: 700;
-    max-width: 120px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .think-tree-count {
-    font-size: 10px;
-    color: var(--muted);
-    flex-shrink: 0;
-  }
-
-  .think-tree-preview {
-    font-size: 10px;
-    color: var(--muted);
-    max-width: 125px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
   .think-chat-log {
@@ -1445,6 +1222,10 @@
     flex-shrink: 0;
   }
 
+  .tabbar.hidden {
+    display: none;
+  }
+
   .tab-btn {
     border: none;
     background: transparent;
@@ -1465,19 +1246,16 @@
 <div class="app">
   <header class="topbar">
     <div class="topbar-left">
-      <button type="button" class="btn" id="btn-back" style="display:none;">＜ もどる</button>
-      <input type="text" id="note-title" placeholder="タイトル" style="display:none;">
+      <button class="btn" id="btn-back" style="display:none;">＜ もどる</button>
+      <input type="text" id="note-title" style="display:none;">
       <span class="topbar-title" id="topbar-title">ノート</span>
-      <button type="button" class="btn" id="btn-freeboard" style="display:none;">フリーボード</button>
-      <button type="button" class="btn" id="btn-fb-lock" style="display:none;">ロック</button>
-      <button type="button" class="btn" id="btn-pure-text" style="display:none;">文字</button>
-      <button type="button" class="btn wiki-trigger-btn" id="btn-pure-wiki" style="display:none;">辞典</button>
-      <button type="button" class="btn" id="btn-think-note-text" style="display:none;">文字</button>
-      <button type="button" class="btn" id="btn-think-note-ask" style="display:none;">聞く</button>
-      <button type="button" class="btn btn-danger" id="btn-think-note-del" style="display:none;">削除</button>
+      <button class="btn" id="btn-freeboard" style="display:none;">フリーボード</button>
+      <button class="btn" id="btn-fb-lock" style="display:none;">ロック</button>
+      <button class="btn" id="btn-pure-text" style="display:none;">文字</button>
+      <button class="btn wiki-trigger-btn" id="btn-pure-wiki" style="display:none;">辞典</button>
     </div>
     <div class="topbar-right">
-      <button type="button" class="btn" id="btn-new">＋新規</button>
+      <button class="btn" id="btn-new">＋新規</button>
     </div>
   </header>
 
@@ -1491,8 +1269,8 @@
         <span style="font-weight:700;">大きさ</span>
         <input type="range" id="pure-text-size" min="12" max="48" value="17" style="width:90px;">
         <span id="pure-text-size-label" style="min-width:32px;font-weight:700;">17px</span>
-        <button type="button" class="btn" id="btn-pure-bold"><strong>B</strong></button>
-        <button type="button" class="btn" id="btn-pure-underline"><span style="text-decoration:underline;">U</span></button>
+        <button class="btn" id="btn-pure-bold"><strong>B</strong></button>
+        <button class="btn" id="btn-pure-underline"><span style="text-decoration:underline;">U</span></button>
         <label class="color-picker-wrap" style="padding:3px 6px;">
           <span class="color-swatch" id="pure-color-swatch" style="background:#000000;"></span>
           <span style="font-size:11px;font-weight:700;">色</span>
@@ -1507,113 +1285,65 @@
     </section>
 
     <section id="view-think" class="view">
-      <div class="think-top-panel" id="think-top-panel">
-        <div class="think-top-main">
-          <span class="think-selected-name" id="think-selected-label">項目未選択</span>
-          <div style="display:flex;gap:4px;flex-wrap:wrap;">
-            <button type="button" class="btn" id="btn-think-top-add-child">＋子</button>
-            <button type="button" class="btn" id="btn-think-top-edit">ノート</button>
-            <button type="button" class="btn btn-danger" id="btn-think-top-del">削除</button>
-            <button type="button" class="btn" id="btn-think-top-ask">聞く</button>
-          </div>
-        </div>
-        <div class="think-children-strip" id="think-children-strip"></div>
-      </div>
-
       <div class="think-split">
         <div class="think-pane">
           <div class="think-pane-bar">
-            <button type="button" class="btn" id="btn-think-view-map">マップ</button>
-            <button type="button" class="btn" id="btn-think-view-tree">階層</button>
-            <button type="button" class="btn" id="btn-think-add">＋項目</button>
-            <button type="button" class="btn" id="btn-think-add-child">＋子</button>
-            <button type="button" class="btn" id="btn-think-link">線つなぎ</button>
-            <button type="button" class="btn" id="btn-think-align">整列</button>
-            <button type="button" class="btn" id="btn-think-api">API</button>
+            <button class="btn" id="btn-think-add">＋メモ</button>
+            <button class="btn" id="btn-think-link">線つなぎ</button>
+            <button class="btn" id="btn-think-align">整列</button>
           </div>
           <div class="think-map-area" id="think-map-area">
             <svg class="think-edges-svg" id="think-edges-svg"></svg>
           </div>
-          <div class="think-tree-area" id="think-tree-area"></div>
         </div>
         <div class="think-pane">
           <div class="think-pane-bar" style="justify-content:space-between;">
             <strong style="font-size:12px;">Gemini</strong>
             <div style="display:flex;gap:4px;">
-              <button type="button" class="btn" id="btn-think-open-gemini">開く</button>
-              <button type="button" class="btn btn-danger" id="btn-think-clear-chat">クリア</button>
+              <button class="btn" id="btn-think-open-gemini">開く</button>
+              <button class="btn btn-danger" id="btn-think-clear-chat">クリア</button>
             </div>
           </div>
           <div class="think-chat-log" id="think-chat-log"></div>
           <div class="think-chat-form">
             <input type="text" id="think-chat-input" class="search-input" style="flex:1;">
-            <button type="button" class="btn active" id="btn-think-send">送る</button>
+            <button class="btn active" id="btn-think-send">送る</button>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="view-think-note" class="view">
-      <div class="top-sub-bar" id="think-note-text-bar" style="border:1px solid var(--line);border-radius:8px;">
-        <span style="font-weight:700;">大きさ</span>
-        <input type="range" id="think-note-size" min="12" max="48" value="15" style="width:90px;">
-        <span id="think-note-size-label" style="min-width:32px;font-weight:700;">15px</span>
-        <button type="button" class="btn" id="btn-think-note-bold"><strong>B</strong></button>
-        <button type="button" class="btn" id="btn-think-note-underline"><span style="text-decoration:underline;">U</span></button>
-        <label class="color-picker-wrap" style="padding:3px 6px;">
-          <span class="color-swatch" id="think-note-color-swatch" style="background:#000000;"></span>
-          <span style="font-size:11px;font-weight:700;">色</span>
-          <input type="color" id="think-note-color" value="#000000" style="position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;">
-        </label>
-      </div>
-      <div id="think-note-body" class="pure-editor-area" contenteditable="true"></div>
-    </section>
-
-    <div class="modal-backdrop" id="think-ask-modal">
+    <div class="modal-backdrop" id="think-node-modal">
       <div class="modal-sheet">
         <div class="row-flex">
-          <strong style="font-size:14px;">どんなことを聞くか</strong>
-          <button type="button" class="btn" id="btn-close-think-ask">閉じる</button>
+          <strong style="font-size:14px;">メモ</strong>
+          <button class="btn" id="btn-close-think-node">閉じる</button>
         </div>
-        <div style="font-size:11px;font-weight:700;">対象内容</div>
-        <textarea id="think-ask-target-text" class="hospital-textarea" style="min-height:90px;"></textarea>
-        <div style="font-size:11px;font-weight:700;">質問・指示（空でも対象内容だけで送れます）</div>
-        <input type="text" id="think-ask-prompt-input" class="search-input" placeholder="例：アイデアを広げて、要点を整理して">
-        <div class="row-flex" style="justify-content:flex-end;">
-          <button type="button" class="btn active" id="btn-think-ask-submit">送信</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="modal-backdrop" id="think-api-modal">
-      <div class="modal-sheet">
+        <input type="text" id="think-node-title" class="search-input">
+        <textarea id="think-node-body" class="hospital-textarea" style="min-height:110px;"></textarea>
         <div class="row-flex">
-          <strong style="font-size:14px;">Gemini API設定</strong>
-          <button type="button" class="btn" id="btn-close-think-api">閉じる</button>
+          <button class="btn btn-danger" id="btn-delete-think-node">削除</button>
+          <div style="display:flex;gap:6px;">
+            <button class="btn" id="btn-think-ask-gemini">Geminiに聞く</button>
+            <button class="btn active" id="btn-save-think-node">保存</button>
+          </div>
         </div>
-        <input type="password" id="think-api-key-input" class="search-input" placeholder="Gemini APIキー">
-        <div class="row-flex">
-          <button type="button" class="btn active" id="btn-think-api-save">保存</button>
-          <button type="button" class="btn" id="btn-think-api-test">接続テスト</button>
-          <button type="button" class="btn btn-danger" id="btn-think-api-clear">削除</button>
-        </div>
-        <div class="card-sub" id="think-api-status"></div>
       </div>
     </div>
 
     <section id="view-calendar" class="view">
       <div class="row-flex" style="margin-bottom:8px;">
-        <button type="button" class="btn" id="cal-prev">＜</button>
+        <button class="btn" id="cal-prev">＜</button>
         <strong id="cal-month-label"></strong>
-        <button type="button" class="btn" id="cal-next">＞</button>
+        <button class="btn" id="cal-next">＞</button>
       </div>
       <div class="cal-grid" id="cal-grid"></div>
       <div class="row-flex" style="margin-bottom:8px;">
         <span id="cal-selected-label" style="font-size:12px;font-weight:700;"></span>
         <div style="display:flex;gap:5px;flex-wrap:wrap;">
-          <button type="button" class="btn" id="cal-add-diary">＋ 日記</button>
-          <button type="button" class="btn" id="cal-add-hospital">＋ 病院日記</button>
-          <button type="button" class="btn" id="cal-open-schedule">＋ スケジュール</button>
+          <button class="btn" id="cal-add-diary">＋ 日記</button>
+          <button class="btn" id="cal-add-hospital">＋ 病院日記</button>
+          <button class="btn" id="cal-open-schedule">＋ スケジュール</button>
         </div>
       </div>
       <div id="diary-list"></div>
@@ -1639,12 +1369,12 @@
       <div class="modal-sheet">
         <div class="row-flex">
           <strong id="wiki-add-modal-title" style="font-size:14px;">辞典に追加</strong>
-          <button type="button" class="btn" id="btn-close-wiki-add">閉じる</button>
+          <button class="btn" id="btn-close-wiki-add">閉じる</button>
         </div>
-        <input type="text" id="wiki-add-term" class="search-input" placeholder="項目名">
+        <input type="text" id="wiki-add-term" class="search-input">
         <textarea id="wiki-add-desc" class="hospital-textarea" style="min-height:96px;"></textarea>
         <div class="row-flex" style="justify-content:flex-end;">
-          <button type="button" class="btn active" id="btn-save-wiki-add">追加</button>
+          <button class="btn active" id="btn-save-wiki-add">追加</button>
         </div>
       </div>
     </div>
@@ -1653,12 +1383,12 @@
       <div class="modal-sheet">
         <div class="row-flex">
           <strong style="font-size:14px;">辞典</strong>
-          <button type="button" class="btn" id="btn-close-wiki-picker">閉じる</button>
+          <button class="btn" id="btn-close-wiki-picker">閉じる</button>
         </div>
-        <input type="text" id="wiki-picker-term" class="search-input" placeholder="言葉">
-        <textarea id="wiki-picker-desc" class="hospital-textarea" placeholder="意味" style="min-height:100px;"></textarea>
+        <input type="text" id="wiki-picker-term" class="search-input">
+        <textarea id="wiki-picker-desc" class="hospital-textarea" style="min-height:100px;"></textarea>
         <div class="row-flex" style="justify-content:flex-end;">
-          <button type="button" class="btn active" id="btn-wiki-picker-save">登録</button>
+          <button class="btn active" id="btn-wiki-picker-save">登録</button>
         </div>
       </div>
     </div>
@@ -1672,9 +1402,9 @@
 
     <section id="view-wiki" class="view">
       <div class="row-flex" style="margin-bottom:8px;">
-        <input type="search" id="wiki-search" class="search-input" style="flex:1;" placeholder="検索">
-        <button type="button" class="btn" id="btn-wiki-tab-back" style="display:none;">＜ 戻る</button>
-        <button type="button" class="btn" id="btn-new-wiki">＋ 項目</button>
+        <input type="search" id="wiki-search" class="search-input" style="flex:1;">
+        <button class="btn" id="btn-wiki-tab-back" style="display:none;">＜ 戻る</button>
+        <button class="btn" id="btn-new-wiki">＋ 項目</button>
       </div>
       <div class="dict-index-box" id="wiki-index-box"></div>
       <div class="wiki-breadcrumb" id="wiki-trail" style="margin-bottom:8px;"></div>
@@ -1696,8 +1426,8 @@
           </select>
         </div>
         <div class="row-flex">
-          <button type="button" class="btn active" id="btn-export-category">ファイル保存</button>
-          <button type="button" class="btn" id="btn-import-category">ファイル読込</button>
+          <button class="btn active" id="btn-export-category">ファイル保存</button>
+          <button class="btn" id="btn-import-category">ファイル読込</button>
           <input type="file" id="file-import-category" accept=".json,application/json" style="display:none;">
         </div>
         <div class="card-sub" id="memory-category-count" style="margin-top:8px;"></div>
@@ -1709,13 +1439,13 @@
           <select id="memory-memo-select" class="select-input" style="flex:1;"></select>
         </div>
         <div class="row-flex" style="margin-bottom:6px;">
-          <button type="button" class="btn" id="btn-export-tm">タイムマシン保存</button>
-          <button type="button" class="btn" id="btn-import-tm">タイムマシン読込</button>
+          <button class="btn" id="btn-export-tm">タイムマシン保存</button>
+          <button class="btn" id="btn-import-tm">タイムマシン読込</button>
           <input type="file" id="file-import-tm" accept=".json,application/json" style="display:none;">
         </div>
         <div class="row-flex">
-          <button type="button" class="btn" id="btn-export-sm">コマ撮り保存</button>
-          <button type="button" class="btn" id="btn-import-sm">コマ撮り読込</button>
+          <button class="btn" id="btn-export-sm">コマ撮り保存</button>
+          <button class="btn" id="btn-import-sm">コマ撮り読込</button>
           <input type="file" id="file-import-sm" accept=".json,application/json" style="display:none;">
         </div>
       </div>
@@ -1737,22 +1467,22 @@
             <option value="schedule">スケジュール</option>
             <option value="wiki">辞典</option>
           </select>
-          <button type="button" class="btn" id="btn-export-select-all">すべて</button>
-          <button type="button" class="btn" id="btn-export-clear-all">解除</button>
+          <button class="btn" id="btn-export-select-all">すべて</button>
+          <button class="btn" id="btn-export-clear-all">解除</button>
         </div>
         <div class="export-item-list" id="export-item-list"></div>
         <div class="row-flex" style="margin-bottom:8px;">
           <div style="display:flex;gap:5px;flex-wrap:wrap;" id="export-format-group">
-            <button type="button" class="btn active" data-fmt="pdf">PDF</button>
-            <button type="button" class="btn" data-fmt="image">画像</button>
-            <button type="button" class="btn" data-fmt="gif">GIF</button>
-            <button type="button" class="btn" data-fmt="movie">ムービー</button>
+            <button class="btn active" data-fmt="pdf">PDF</button>
+            <button class="btn" data-fmt="image">画像</button>
+            <button class="btn" data-fmt="gif">GIF</button>
+            <button class="btn" data-fmt="movie">ムービー</button>
           </div>
           <span id="export-selected-count" style="font-size:12px;font-weight:700;">0件</span>
         </div>
         <div class="row-flex">
-          <button type="button" class="btn active" id="btn-export-preview">プレビュー</button>
-          <button type="button" class="btn" id="btn-export-download" disabled>保存</button>
+          <button class="btn active" id="btn-export-preview">プレビュー</button>
+          <button class="btn" id="btn-export-download" disabled>保存</button>
         </div>
         <div class="card-sub" id="export-status" style="margin-top:6px;"></div>
       </div>
@@ -1767,15 +1497,15 @@
 
     <section id="view-editor" class="view">
       <div class="editor-toolbar">
-        <button type="button" class="tool-chip" id="top-text">文字</button>
-        <button type="button" class="tool-chip active" id="top-draw">手描き</button>
-        <button type="button" class="tool-chip" id="top-manga">マンガ</button>
-        <button type="button" class="tool-chip" id="top-img">写真</button>
-        <button type="button" class="tool-chip" id="top-movie">ムービー</button>
-        <button type="button" class="tool-chip" id="top-movie-frame">ムービーコマ</button>
-        <button type="button" class="tool-chip wiki-trigger-btn" id="top-wiki">辞典</button>
-        <button type="button" class="tool-chip" id="top-tm">タイムマシン</button>
-        <button type="button" class="tool-chip" id="top-stopmo">コマ撮り</button>
+        <button class="tool-chip" id="top-text">文字</button>
+        <button class="tool-chip active" id="top-draw">手描き</button>
+        <button class="tool-chip" id="top-manga">マンガ</button>
+        <button class="tool-chip" id="top-img">写真</button>
+        <button class="tool-chip" id="top-movie">ムービー</button>
+        <button class="tool-chip" id="top-movie-frame">ムービーコマ</button>
+        <button class="tool-chip wiki-trigger-btn" id="top-wiki">辞典</button>
+        <button class="tool-chip" id="top-tm">タイムマシン</button>
+        <button class="tool-chip" id="top-stopmo">コマ撮り</button>
         <input type="file" id="img-input" accept="image/*" style="display:none;">
         <input type="file" id="movie-input" accept="video/*" style="display:none;">
       </div>
@@ -1784,29 +1514,29 @@
         <span style="font-weight:700;">大きさ</span>
         <input type="range" id="memo-text-size" min="12" max="96" value="20" style="flex:1;min-width:90px;">
         <span id="memo-text-size-label" style="min-width:34px;font-weight:700;">20px</span>
-        <button type="button" class="btn" id="btn-text-bold"><strong>B</strong> 太文字</button>
-        <button type="button" class="btn" id="btn-text-underline"><span style="text-decoration:underline;">U</span> 下線</button>
+        <button class="btn" id="btn-text-bold"><strong>B</strong></button>
+        <button class="btn" id="btn-text-underline"><span style="text-decoration:underline;">U</span></button>
       </div>
 
       <div class="top-sub-bar" id="manga-bar">
-        <button type="button" class="btn" id="btn-manga-4koma">簡単4コマ</button>
-        <button type="button" class="btn" id="btn-manga-split">線引き割り</button>
-        <button type="button" class="btn" id="btn-manga-focus-prev">＜</button>
-        <button type="button" class="btn" id="btn-manga-focus-toggle">全体</button>
-        <button type="button" class="btn" id="btn-manga-focus-next">＞</button>
-        <button type="button" class="btn" id="btn-bubble-round">○ふきだし</button>
-        <button type="button" class="btn" id="btn-bubble-cloud">☁ふきだし</button>
-        <button type="button" class="btn" id="btn-bubble-jagged">⚡ふきだし</button>
-        <button type="button" class="btn" id="btn-bubble-rect">□ふきだし</button>
-        <button type="button" class="btn btn-danger" id="btn-manga-clear">枠クリア</button>
+        <button class="btn" id="btn-manga-4koma">簡単4コマ</button>
+        <button class="btn" id="btn-manga-split">線引き割り</button>
+        <button class="btn" id="btn-manga-focus-prev">＜</button>
+        <button class="btn" id="btn-manga-focus-toggle">全体</button>
+        <button class="btn" id="btn-manga-focus-next">＞</button>
+        <button class="btn" id="btn-bubble-round">○</button>
+        <button class="btn" id="btn-bubble-cloud">☁</button>
+        <button class="btn" id="btn-bubble-jagged">⚡</button>
+        <button class="btn" id="btn-bubble-rect">□</button>
+        <button class="btn btn-danger" id="btn-manga-clear">枠クリア</button>
       </div>
 
       <div class="sub-bar" id="movie-frame-bar">
-        <button type="button" class="btn" id="btn-mf-prev">＜</button>
+        <button class="btn" id="btn-mf-prev">＜</button>
         <input type="number" id="mf-step-sec" class="num-input" min="0.01" max="60" step="0.05" value="0.1" style="width:54px;padding:4px;">
         <span style="white-space:nowrap;">秒</span>
-        <button type="button" class="btn" id="btn-mf-next">＞</button>
-        <button type="button" class="btn" id="btn-mf-hide">隠す</button>
+        <button class="btn" id="btn-mf-next">＞</button>
+        <button class="btn" id="btn-mf-hide">隠す</button>
         <span id="mf-time-label">0.00s</span>
       </div>
 
@@ -1826,24 +1556,24 @@
 
       <div class="sub-bar" id="tm-bar">
         <strong>タイムマシン</strong>
-        <button type="button" class="btn" id="btn-tm-prev">＜</button>
+        <button class="btn" id="btn-tm-prev">＜</button>
         <input type="range" id="tm-slider" min="0" max="0" value="0" style="flex:1;min-width:80px;">
-        <button type="button" class="btn" id="btn-tm-next">＞</button>
+        <button class="btn" id="btn-tm-next">＞</button>
         <span id="tm-status">0/0</span>
       </div>
 
       <div class="sub-bar" id="stopmo-bar">
-        <button type="button" class="btn" id="btn-sm-shoot">撮影</button>
-        <button type="button" class="btn" id="btn-sm-play">再生</button>
-        <button type="button" class="btn" id="btn-sm-prev">＜</button>
-        <button type="button" class="btn" id="btn-sm-next">＞</button>
+        <button class="btn" id="btn-sm-shoot">撮影</button>
+        <button class="btn" id="btn-sm-play">再生</button>
+        <button class="btn" id="btn-sm-prev">＜</button>
+        <button class="btn" id="btn-sm-next">＞</button>
         <span id="sm-pos" style="font-weight:700;">0/0</span>
-        <button type="button" class="btn active" id="btn-sm-guide">ガイドON</button>
+        <button class="btn active" id="btn-sm-guide">ガイドON</button>
         <input type="number" id="btn-sm-fps" class="num-input" min="1" max="30" value="6">
         <span>fps</span>
-        <button type="button" class="btn" id="btn-sm-edit-frame">このコマを修正</button>
-        <button type="button" class="btn" id="btn-sm-save-frame" style="display:none;">上書き保存</button>
-        <button type="button" class="btn btn-danger" id="btn-sm-clear">クリア</button>
+        <button class="btn" id="btn-sm-edit-frame">修正</button>
+        <button class="btn" id="btn-sm-save-frame" style="display:none;">上書き保存</button>
+        <button class="btn btn-danger" id="btn-sm-clear">クリア</button>
       </div>
 
       <div class="bottom-dock" id="bottom-dock">
@@ -1853,27 +1583,27 @@
             <span style="font-size:12px;font-weight:700;">色</span>
             <input type="color" id="color-input" value="#000000">
           </label>
-          <button type="button" class="btn" id="btn-nib">ペン先:丸</button>
-          <button type="button" class="btn" id="btn-size">太さ</button>
+          <button class="btn" id="btn-nib">ペン先:丸</button>
+          <button class="btn" id="btn-size">太さ</button>
           <span id="size-label" style="font-size:12px;font-weight:700;min-width:30px;">2px</span>
-          <button type="button" class="btn" id="btn-sensitivity">感度</button>
+          <button class="btn" id="btn-sensitivity">感度</button>
           <span id="sensitivity-label" style="font-size:12px;font-weight:700;min-width:36px;">0.35x</span>
-          <button type="button" class="btn" id="btn-shape-text">文字</button>
-          <button type="button" class="btn" id="btn-fill">ぬり</button>
-          <button type="button" class="btn" id="btn-shape">図形</button>
-          <button type="button" class="btn" id="btn-pin">鋲</button>
-          <button type="button" class="btn" id="btn-merge">合成</button>
-          <button type="button" class="btn" id="btn-undo">もどる</button>
-          <button type="button" class="btn" id="btn-redo">すすむ</button>
-          <button type="button" class="btn btn-danger" id="btn-erase-sel">削除</button>
+          <button class="btn" id="btn-shape-text">文字</button>
+          <button class="btn" id="btn-fill">ぬり</button>
+          <button class="btn" id="btn-shape">図形</button>
+          <button class="btn" id="btn-pin">鋲</button>
+          <button class="btn" id="btn-merge">合成</button>
+          <button class="btn" id="btn-undo">もどる</button>
+          <button class="btn" id="btn-redo">すすむ</button>
+          <button class="btn btn-danger" id="btn-erase-sel">削除</button>
         </div>
 
         <div class="size-bar" id="nib-bar">
-          <button type="button" class="btn active" data-nib="round">丸ペン</button>
-          <button type="button" class="btn" data-nib="flat">平ペン</button>
-          <button type="button" class="btn" data-nib="brush">筆ペン</button>
-          <button type="button" class="btn" data-nib="pencil">鉛筆</button>
-          <button type="button" class="btn" data-nib="air">エア</button>
+          <button class="btn active" data-nib="round">丸</button>
+          <button class="btn" data-nib="flat">平</button>
+          <button class="btn" data-nib="brush">筆</button>
+          <button class="btn" data-nib="pencil">鉛筆</button>
+          <button class="btn" data-nib="air">エア</button>
         </div>
 
         <div class="size-bar" id="size-bar">
@@ -1890,7 +1620,7 @@
 
         <div class="size-bar" id="shape-text-bar">
           <input type="text" id="shape-text-input" class="search-input" style="flex:1;min-width:110px;">
-          <button type="button" class="btn active" id="btn-shape-text-place">置く</button>
+          <button class="btn active" id="btn-shape-text-place">置く</button>
           <div style="display:flex;align-items:center;gap:6px;width:100%;">
             <span>大きさ</span>
             <input type="range" id="shape-text-size" min="12" max="96" value="28" style="flex:1;">
@@ -1899,23 +1629,23 @@
         </div>
 
         <div class="abc-pad-grid">
-          <button type="button" class="btn-a-cell" id="btn-a">A <span id="a-sub" style="font-size:11px;">つかむ</span></button>
-          <button type="button" class="btn-c-cell" id="btn-c">C <span id="c-sub" style="font-size:11px;">上下位置</span></button>
-          <button type="button" class="btn-b-cell" id="btn-b">B <span id="b-sub" style="font-size:11px;">描く</span></button>
-          <button type="button" class="pad-slide-cell" id="btn-pad">スライドタップ</button>
+          <button class="btn-a-cell" id="btn-a">A <span id="a-sub" style="font-size:11px;">つかむ</span></button>
+          <button class="btn-c-cell" id="btn-c">C <span id="c-sub" style="font-size:11px;">上下位置</span></button>
+          <button class="btn-b-cell" id="btn-b">B <span id="b-sub" style="font-size:11px;">描く</span></button>
+          <button class="pad-slide-cell" id="btn-pad">パッド</button>
         </div>
       </div>
     </section>
   </main>
 
   <nav class="tabbar" id="tabbar">
-    <button type="button" class="tab-btn" data-tab="pure">ピュア</button>
-    <button type="button" class="tab-btn active" data-tab="notes">ノート</button>
-    <button type="button" class="tab-btn" data-tab="think">思考</button>
-    <button type="button" class="tab-btn" data-tab="calendar">カレンダー</button>
-    <button type="button" class="tab-btn" data-tab="wiki">辞典</button>
-    <button type="button" class="tab-btn" data-tab="memory">記憶</button>
-    <button type="button" class="tab-btn" data-tab="export">出力</button>
+    <button class="tab-btn" data-tab="pure">ピュア</button>
+    <button class="tab-btn active" data-tab="notes">ノート</button>
+    <button class="tab-btn" data-tab="think">思考</button>
+    <button class="tab-btn" data-tab="calendar">カレンダー</button>
+    <button class="tab-btn" data-tab="wiki">辞典</button>
+    <button class="tab-btn" data-tab="memory">記憶</button>
+    <button class="tab-btn" data-tab="export">出力</button>
   </nav>
 </div>
 
@@ -1944,16 +1674,10 @@
   function createDefaultState() {
     return {
       pages: [createEmptyPage('note', 'メモ 1')],
-      pureNotes: [],
-      think: { nodes: [], edges: [], messages: [], viewMode: 'map', apiKey: '' },
-      wiki: [],
-      schedules: {},
-      activePageId: null,
-      activePureId: null,
-      activeTab: 'notes',
-      calYear: new Date().getFullYear(),
-      calMonth: new Date().getMonth(),
-      selectedDate: todayStr()
+      pureNotes: [], think: { nodes: [], edges: [], messages: [] },
+      wiki: [], schedules: {}, activePageId: null, activePureId: null,
+      activeTab: 'notes', calYear: new Date().getFullYear(),
+      calMonth: new Date().getMonth(), selectedDate: todayStr()
     };
   }
 
@@ -1964,14 +1688,8 @@
       const s = Object.assign(createDefaultState(), JSON.parse(raw));
       if (!Array.isArray(s.pages)) s.pages = [];
       if (!Array.isArray(s.pureNotes)) s.pureNotes = [];
-      if (!s.think || typeof s.think !== 'object') {
-        s.think = { nodes: [], edges: [], messages: [], viewMode: 'map', apiKey: '' };
-      }
-      ['nodes', 'edges', 'messages'].forEach(k => {
-        if (!Array.isArray(s.think[k])) s.think[k] = [];
-      });
-      if (!s.think.viewMode) s.think.viewMode = 'map';
-      if (typeof s.think.apiKey !== 'string') s.think.apiKey = '';
+      if (!s.think || typeof s.think !== 'object') s.think = { nodes: [], edges: [], messages: [] };
+      ['nodes', 'edges', 'messages'].forEach(k => { if (!Array.isArray(s.think[k])) s.think[k] = []; });
       if (!Array.isArray(s.wiki)) s.wiki = [];
       if (!s.schedules || typeof s.schedules !== 'object') s.schedules = {};
       return s;
@@ -1983,52 +1701,26 @@
   const state = loadState();
   let backTargetView = 'notes';
   const saveState = () => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (err) {
-      console.warn('保存に失敗しました:', err);
-    }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (err) { console.warn('保存エラー:', err); }
   };
   const getCurrentPage = () => state.pages.length ? (state.pages.find(p => p.id === state.activePageId) || state.pages[0]) : null;
 
   const $ = id => document.getElementById(id);
   const views = {
-    pure: $('view-pure'),
-    pureEditor: $('view-pure-editor'),
-    notes: $('view-notes'),
-    think: $('view-think'),
-    thinkNote: $('view-think-note'),
-    calendar: $('view-calendar'),
-    hospital: $('view-hospital'),
-    schedule: $('view-schedule'),
-    wiki: $('view-wiki'),
-    memory: $('view-memory'),
-    export: $('view-export'),
-    editor: $('view-editor')
+    pure: $('view-pure'), pureEditor: $('view-pure-editor'), notes: $('view-notes'),
+    think: $('view-think'), calendar: $('view-calendar'), hospital: $('view-hospital'),
+    schedule: $('view-schedule'), wiki: $('view-wiki'), memory: $('view-memory'),
+    export: $('view-export'), editor: $('view-editor')
   };
-
-  const paperScroll = $('paper-scroll');
-  const captureArea = $('capture-area');
-  const noteTitle = $('note-title');
-  const pinLayer = $('pin-layer');
-  const mediaOverlayLayer = $('media-overlay-layer');
-  const directMemoInput = $('direct-memo-input');
-  const bottomDock = $('bottom-dock');
-  const tabbar = $('tabbar');
-
-  const layerUnder = $('layer-under');
-  const layerParts = $('layer-parts');
-  const layerOnion = $('layer-onion');
-  const layerUi = $('layer-ui');
+  const paperScroll = $('paper-scroll'), captureArea = $('capture-area'), noteTitle = $('note-title');
+  const pinLayer = $('pin-layer'), mediaOverlayLayer = $('media-overlay-layer'), directMemoInput = $('direct-memo-input');
+  const bottomDock = $('bottom-dock'), tabbar = $('tabbar');
+  const layerUnder = $('layer-under'), layerParts = $('layer-parts'), layerOnion = $('layer-onion'), layerUi = $('layer-ui');
   const ctxUnder = layerUnder.getContext('2d', { willReadFrequently: true });
-  const ctxParts = layerParts.getContext('2d');
-  const ctxOnion = layerOnion.getContext('2d');
-  const ctxUi = layerUi.getContext('2d');
-
+  const ctxParts = layerParts.getContext('2d'), ctxOnion = layerOnion.getContext('2d'), ctxUi = layerUi.getContext('2d');
   const hitCanvas = Object.assign(document.createElement('canvas'), { width: 1, height: 1 });
   const hitCtx = hitCanvas.getContext('2d', { willReadFrequently: true });
-  const bucketCanvas = document.createElement('canvas');
-  const bucketCtx = bucketCanvas.getContext('2d', { willReadFrequently: true });
+  const bucketCanvas = document.createElement('canvas'), bucketCtx = bucketCanvas.getContext('2d', { willReadFrequently: true });
   const measureCtx = document.createElement('canvas').getContext('2d');
 
   let freeboardEnabled = false, freeboardLocked = false, topMode = 'draw', drawDockOpen = true;
@@ -2044,58 +1736,40 @@
   let cursor = { x: 160, y: 160 }, selectedPartIds = [], selectedPinId = null, activeDraftPart = null, shapeVerts = [];
   let isBDrawingStroke = false, lastSelectedMemoText = '', editingWikiId = null, selectedDictKey = 'ALL';
   let wikiTabHistory = [], lastSelectedPureText = '', exportFormat = 'pdf', preparedExportResult = null;
-  let thinkLinkMode = false, thinkLinkSrcId = null, selectedThinkNodeId = null, editingThinkNodeId = null, lastAskedThinkNodeId = null;
-  let thinkIsSending = false, pendingAskTargetText = '', pendingAskNodeId = null;
+  let thinkLinkMode = false, thinkLinkSrcId = null, editingThinkNodeId = null, lastAskedThinkNodeId = null;
 
   const videoElementsByPartId = new Map(), mediaBoxesByPartId = new Map(), imageCache = new Map();
 
-  const esc = s => String(s).replace(/[&<>"']/g, m => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  }[m]));
-
+  const esc = s => String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
   function hexToRgba(hex) {
     const c = String(hex || '#000000').replace('#', '');
     const f = c.length === 3 ? c.split('').map(x => x + x).join('') : c.padEnd(6, '0').slice(0, 6);
     const n = parseInt(f, 16);
     return [(n >> 16) & 255, (n >> 8) & 255, n & 255, 255];
   }
-
   function getCachedImage(src, onLoad) {
     if (!src) return null;
-    if (imageCache.has(src)) {
-      const im = imageCache.get(src);
-      return im.complete ? im : null;
-    }
-    const im = new Image();
-    im.onload = () => { if (onLoad) onLoad(); };
-    im.src = src;
-    imageCache.set(src, im);
-    return null;
+    if (imageCache.has(src)) { const im = imageCache.get(src); return im.complete ? im : null; }
+    const im = new Image(); im.onload = () => { if (onLoad) onLoad(); }; im.src = src; imageCache.set(src, im); return null;
   }
-
   function loadImageToCtx(dataUrl, ctx, w, h) {
     if (!dataUrl || !ctx || w <= 0 || h <= 0) return Promise.resolve();
     return new Promise(res => {
       const im = new Image();
       im.onload = () => { ctx.clearRect(0, 0, w, h); ctx.drawImage(im, 0, 0, w, h); res(); };
-      im.onerror = res;
-      im.src = dataUrl;
+      im.onerror = res; im.src = dataUrl;
     });
   }
 
   const getStrokeColor = () => $('color-input').value || '#000000';
   const getStrokeSize = () => Math.max(1, Number($('size-range').value) || 2);
-  const getPadSensitivity = () => {
-    const v = Number($('sensitivity-range').value);
-    return Number.isFinite(v) && v > 0 ? v : 0.35;
-  };
+  const getPadSensitivity = () => { const v = Number($('sensitivity-range').value); return Number.isFinite(v) && v > 0 ? v : 0.35; };
   const getShapeTextSize = () => Math.max(12, Number($('shape-text-size').value) || 28);
 
   function measureTextBlock(part) {
     const s = part.fontSize || 20, lineH = s * 1.3, lines = String(part.text || '').split('\n');
     measureCtx.font = `${part.bold ? '700' : '400'} ${s}px ${FONT_FAMILY}`;
-    let maxW = s;
-    lines.forEach(l => { const w = measureCtx.measureText(l).width; if (w > maxW) maxW = w; });
+    let maxW = s; lines.forEach(l => { const w = measureCtx.measureText(l).width; if (w > maxW) maxW = w; });
     return { lines, lineH, w: maxW, h: Math.max(lineH, lines.length * lineH) };
   }
 
@@ -2110,14 +1784,8 @@
 
   function getPartLocalPoints(part) {
     if (part.kind === 'stroke' || part.kind === 'shape') return part.points || [];
-    if (part.kind === 'char') {
-      const s = part.fontSize || 24;
-      return [{ x: -s * .55, y: -s * .6 }, { x: s * .55, y: -s * .6 }, { x: s * .55, y: s * .6 }, { x: -s * .55, y: s * .6 }];
-    }
-    if (part.kind === 'text') {
-      const { w, h } = measureTextBlock(part);
-      return [{ x: -w / 2, y: -h / 2 }, { x: w / 2, y: -h / 2 }, { x: w / 2, y: h / 2 }, { x: -w / 2, y: h / 2 }];
-    }
+    if (part.kind === 'char') { const s = part.fontSize || 24; return [{ x: -s * .55, y: -s * .6 }, { x: s * .55, y: -s * .6 }, { x: s * .55, y: s * .6 }, { x: -s * .55, y: s * .6 }]; }
+    if (part.kind === 'text') { const { w, h } = measureTextBlock(part); return [{ x: -w / 2, y: -h / 2 }, { x: w / 2, y: -h / 2 }, { x: w / 2, y: h / 2 }, { x: -w / 2, y: h / 2 }]; }
     if (['image', 'video', 'fill', 'merged', 'bubble'].includes(part.kind)) {
       const hw = (part.w || 130) / 2, hh = (part.h || 84) / 2;
       return [{ x: -hw, y: -hh }, { x: hw, y: -hh }, { x: hw, y: hh }, { x: -hw, y: hh }];
@@ -2129,19 +1797,16 @@
     const r = ((part.angle || 0) * Math.PI) / 180, c = Math.cos(r), s = Math.sin(r);
     return { x: part.x + lx * c - ly * s, y: part.y + lx * s + ly * c };
   }
-
   function worldToLocal(part, wx, wy) {
     const dx = wx - part.x, dy = wy - part.y, r = -((part.angle || 0) * Math.PI) / 180, c = Math.cos(r), s = Math.sin(r);
     return { x: dx * c - dy * s, y: dx * s + dy * c };
   }
-
   function getPartWorldBounds(part) {
     const pts = getPartLocalPoints(part).map(pt => localToWorld(part, pt.x, pt.y)), pad = (part.size || 2) / 2 + 6;
     let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
     pts.forEach(p => { minX = Math.min(minX, p.x); minY = Math.min(minY, p.y); maxX = Math.max(maxX, p.x); maxY = Math.max(maxY, p.y); });
     return { minX: minX - pad, minY: minY - pad, maxX: maxX + pad, maxY: maxY + pad };
   }
-
   function hitTestCornerAtCursor(part, tol = 18) {
     if (!part || !['image', 'video', 'bubble'].includes(part.kind)) return null;
     const hw = (part.w || 150) / 2, hh = (part.h || 100) / 2;
@@ -2151,19 +1816,16 @@
     }
     return null;
   }
-
   function distToSegment(px, py, ax, ay, bx, by) {
     const vx = bx - ax, vy = by - ay, l2 = vx * vx + vy * vy;
     const t = l2 > 0 ? Math.max(0, Math.min(1, ((px - ax) * vx + (py - ay) * vy) / l2)) : 0;
     return Math.hypot(px - (ax + t * vx), py - (ay + t * vy));
   }
-
   function resizeMediaPart(part, newW) {
     const aspect = (part.h || 110) / Math.max(1, part.w || 160);
     part.w = Math.max(36, Math.min(900, newW));
     part.h = Math.max(28, part.w * aspect);
   }
-
   const findPartById = (page, id) => (page && Array.isArray(page.parts)) ? (page.parts.find(p => p.id === id) || null) : null;
 
   function createMediaBoxElement(partId, kind) {
@@ -2540,7 +2202,7 @@
     if (mangaFocusIndex >= panels.length) mangaFocusIndex = -1;
     $('top-manga').classList.toggle('active', mangaBarOpen); $('manga-bar').classList.toggle('active', mangaBarOpen);
     $('btn-manga-split').classList.toggle('active', mangaSplitMode); captureArea.classList.toggle('manga-split-mode', mangaSplitMode);
-    $('btn-manga-focus-toggle').textContent = mangaFocusIndex >= 0 ? `コマ ${mangaFocusIndex + 1}/${panels.length}` : '全体';
+    $('btn-manga-focus-toggle').textContent = mangaFocusIndex >= 0 ? `${mangaFocusIndex + 1}/${panels.length}` : '全体';
     $('btn-manga-focus-toggle').classList.toggle('active', mangaFocusIndex >= 0);
   }
   function setFourKomaPanels() {
@@ -3028,8 +2690,7 @@
 
   function buildFrameDataUrl(opt = {}) {
     const page = getCurrentPage(), w = Math.max(280, layerParts.width || 320), h = Math.max(290, layerParts.height || 360);
-    const out = document.createElement('canvas'); out.width = w; out.height = h;
-    const g = out.getContext('2d');
+    const out = document.createElement('canvas'); out.width = w; out.height = h; const g = out.getContext('2d');
     if (!opt.transparentBg) { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); }
     if (layerUnder.width > 0) g.drawImage(layerUnder, 0, 0, w, h);
     if (page) {
@@ -3153,12 +2814,12 @@
   function collectExportCatalog(cat) {
     const list = [];
     if (cat === 'all' || cat === 'pure') (state.pureNotes || []).forEach(p => list.push({ key: `pure:${p.id}`, cat: 'pure', badge: 'ピュア', title: p.title || '無題', sub: p.date || '', data: p }));
-    if (cat === 'all' || cat === 'notes') (state.pages || []).filter(p => p.type !== 'diary' && p.type !== 'hospital').forEach(p => { const n = (p.stopMotion && p.stopMotion.length) || 0; list.push({ key: `note:${p.id}`, cat: 'notes', badge: 'ノート', title: p.title || '無題', sub: n ? `${p.date || ''} / コマ撮り${n}` : (p.date || ''), data: p }); });
-    if (cat === 'all' || cat === 'think') { const n = (state.think.nodes || []).length, m = (state.think.messages || []).length; if (n || m) list.push({ key: 'think:all', cat: 'think', badge: '思考', title: '思考マップ', sub: `項目${n} / ログ${m}`, data: state.think }); }
+    if (cat === 'all' || cat === 'notes') (state.pages || []).filter(p => p.type !== 'diary' && p.type !== 'hospital').forEach(p => { const n = (p.stopMotion && p.stopMotion.length) || 0; list.push({ key: `note:${p.id}`, cat: 'notes', badge: 'ノート', title: p.title || '無題', sub: n ? `${p.date || ''} / ${n}` : (p.date || ''), data: p }); });
+    if (cat === 'all' || cat === 'think') { const n = (state.think.nodes || []).length, m = (state.think.messages || []).length; if (n || m) list.push({ key: 'think:all', cat: 'think', badge: '思考', title: '思考', sub: `${n} / ${m}`, data: state.think }); }
     if (cat === 'all' || cat === 'diary') (state.pages || []).filter(p => p.type === 'diary').sort((a, b) => String(a.date || '').localeCompare(String(b.date || ''))).forEach(p => list.push({ key: `diary:${p.id}`, cat: 'diary', badge: '日記', title: p.title || `${p.date} 日記`, sub: p.date || '', data: p }));
     if (cat === 'all' || cat === 'hospital') (state.pages || []).filter(p => p.type === 'hospital').sort((a, b) => String(a.date || '').localeCompare(String(b.date || ''))).forEach(p => list.push({ key: `hospital:${p.id}`, cat: 'hospital', badge: '病院日記', title: p.title || `${p.date} 病院日記`, sub: p.date || '', data: p }));
-    if (cat === 'all' || cat === 'schedule') Object.keys(state.schedules || {}).sort().forEach(ds => { const c = Object.keys(state.schedules[ds] || {}).length; if (c) list.push({ key: `schedule:${ds}`, cat: 'schedule', badge: '予定', title: `${ds} スケジュール`, sub: `${c}件`, data: { date: ds, map: state.schedules[ds] } }); });
-    if (cat === 'all' || cat === 'wiki') if ((state.wiki || []).length) list.push({ key: 'wiki:all', cat: 'wiki', badge: '辞典', title: '辞典すべて', sub: `${state.wiki.length}語`, data: state.wiki });
+    if (cat === 'all' || cat === 'schedule') Object.keys(state.schedules || {}).sort().forEach(ds => { const c = Object.keys(state.schedules[ds] || {}).length; if (c) list.push({ key: `schedule:${ds}`, cat: 'schedule', badge: '予定', title: `${ds}`, sub: `${c}`, data: { date: ds, map: state.schedules[ds] } }); });
+    if (cat === 'all' || cat === 'wiki') if ((state.wiki || []).length) list.push({ key: 'wiki:all', cat: 'wiki', badge: '辞典', title: '辞典', sub: `${state.wiki.length}`, data: state.wiki });
     return list;
   }
   const updateExportSelectedCount = () => { $('export-selected-count').textContent = `${$('export-item-list').querySelectorAll('input[type="checkbox"]:checked').length}件`; };
@@ -3195,15 +2856,15 @@
         g.strokeStyle = '#999'; g.lineWidth = 1.5; g.drawImage(nc, mx, y, iw, H - y - mb); g.strokeRect(mx, y, iw, H - y - mb); cv = null; continue;
       }
       if (it.cat === 'think') {
-        newPage(); g.fillStyle = '#111'; g.font = `700 24px ${FONT_FAMILY}`; g.fillText('思考マップ', mx, y + 24); y += 42;
+        newPage(); g.fillStyle = '#111'; g.font = `700 24px ${FONT_FAMILY}`; g.fillText('思考', mx, y + 24); y += 42;
         g.strokeStyle = '#666'; g.lineWidth = 1.5; g.strokeRect(mx, y, iw, 620);
-        const nodes = it.data.nodes || [], edges = getAllThinkEdges();
+        const nodes = it.data.nodes || [], edges = it.data.edges || [];
         g.strokeStyle = '#555';
         edges.forEach(ed => { const a = nodes.find(n => n.id === ed.from), b = nodes.find(n => n.id === ed.to); if (a && b) { g.beginPath(); g.moveTo(mx + 65 + a.x * 1.4, y + 36 + a.y * 1.4); g.lineTo(mx + 65 + b.x * 1.4, y + 36 + b.y * 1.4); g.stroke(); } });
-        nodes.forEach(n => { const nx = mx + 20 + (n.x || 10) * 1.4, ny = y + 20 + (n.y || 10) * 1.4; g.fillStyle = '#fff'; g.fillRect(nx, ny, 140, 38); g.strokeStyle = '#111'; g.strokeRect(nx, ny, 140, 38); g.fillStyle = '#111'; g.font = `700 16px ${FONT_FAMILY}`; g.fillText((n.title || n.body || '項目').slice(0, 9), nx + 8, ny + 24); });
+        nodes.forEach(n => { const nx = mx + 20 + (n.x || 10) * 1.4, ny = y + 20 + (n.y || 10) * 1.4; g.fillStyle = '#fff'; g.fillRect(nx, ny, 140, 38); g.strokeStyle = '#111'; g.strokeRect(nx, ny, 140, 38); g.fillStyle = '#111'; g.font = `700 16px ${FONT_FAMILY}`; g.fillText((n.title || n.body || '').slice(0, 9), nx + 8, ny + 24); });
         y += 644; g.font = `400 18px ${FONT_FAMILY}`;
         for (const n of nodes) {
-          const lns = wrapTextLines(g, `${n.title || '項目'}: ${n.body || ''}`, iw - 16); ensure(lns.length * 24 + 12);
+          const lns = wrapTextLines(g, `${n.title || ''}: ${n.body || ''}`, iw - 16); ensure(lns.length * 24 + 12);
           g.fillStyle = '#111'; g.font = `400 18px ${FONT_FAMILY}`; lns.forEach(l => { g.fillText(l, mx + 8, y + 18); y += 24; }); y += 8;
         }
         continue;
@@ -3214,10 +2875,10 @@
         const th = 106 + (ml.length + dl.length) * lh; ensure(th + 12);
         g.strokeStyle = '#666'; g.lineWidth = 1.4; g.strokeRect(mx, y, iw, th); g.fillStyle = '#eee'; g.fillRect(mx + 1, y + 1, iw - 2, 35);
         g.fillStyle = '#111'; g.font = `700 20px ${FONT_FAMILY}`; g.fillText(`${it.data.date || ''}　${it.title}`, mx + 12, y + 25);
-        let cy = y + 36; g.font = `700 17px ${FONT_FAMILY}`; g.fillText('【薬のこと】', mx + 12, cy + 20); cy += 26;
+        let cy = y + 36; g.font = `700 17px ${FONT_FAMILY}`; g.fillText('薬のこと', mx + 12, cy + 20); cy += 26;
         g.font = `400 19px ${FONT_FAMILY}`; ml.forEach(l => { g.fillText(l, mx + 16, cy + 17); cy += lh; }); cy += 8;
         g.strokeStyle = '#ccc'; g.beginPath(); g.moveTo(mx, cy); g.lineTo(mx + iw, cy); g.stroke();
-        g.font = `700 17px ${FONT_FAMILY}`; g.fillText('【主治医に見せる日記】', mx + 12, cy + 20); cy += 26;
+        g.font = `700 17px ${FONT_FAMILY}`; g.fillText('主治医に見せる日記', mx + 12, cy + 20); cy += 26;
         g.font = `400 19px ${FONT_FAMILY}`; dl.forEach(l => { g.fillText(l, mx + 16, cy + 17); cy += lh; }); y += th + 14;
       } else if (it.cat === 'pure') {
         const lns = wrapTextLines(g, it.data.body || '', tw), th = 54 + Math.max(1, lns.length) * lh; ensure(th + 12);
@@ -3227,7 +2888,7 @@
       } else if (it.cat === 'schedule') {
         const hs = Object.keys(it.data.map || {}).map(Number).sort((a, b) => a - b), th = 52 + Math.max(1, hs.length) * lh; ensure(th + 12);
         g.strokeStyle = '#666'; g.lineWidth = 1.4; g.strokeRect(mx, y, iw, th); g.fillStyle = '#eee'; g.fillRect(mx + 1, y + 1, iw - 2, 36);
-        g.fillStyle = '#111'; g.font = `700 20px ${FONT_FAMILY}`; g.fillText(`${it.data.date}　スケジュール`, mx + 12, y + 25);
+        g.fillStyle = '#111'; g.font = `700 20px ${FONT_FAMILY}`; g.fillText(`${it.data.date}`, mx + 12, y + 25);
         let cy = y + 44; g.font = `400 19px ${FONT_FAMILY}`; hs.forEach(h => { g.fillText(`${String(h).padStart(2, '0')}:00　${it.data.map[String(h)]}`, mx + 14, cy + 17); cy += lh; }); y += th + 14;
       } else if (it.cat === 'wiki') {
         for (const w of (it.data || [])) {
@@ -3273,34 +2934,33 @@
     clearExportPreview();
     const cat = $('export-category').value || 'all', keys = new Set(Array.from($('export-item-list').querySelectorAll('input:checked')).map(c => c.value));
     const sel = collectExportCatalog(cat).filter(it => keys.has(it.key));
-    if (!sel.length) { $('export-status').textContent = '対象を選んでください'; return; }
+    if (!sel.length) { $('export-status').textContent = '0'; return; }
     const stage = $('export-preview-stage'), meta = $('export-preview-meta');
-    $('export-status').textContent = '作成中...';
     try {
       if (exportFormat === 'pdf') {
-        const cvs = await renderSelectedItemsToPages(sel); if (!cvs.length) { $('export-status').textContent = ''; return; }
+        const cvs = await renderSelectedItemsToPages(sel); if (!cvs.length) return;
         const blob = buildMultiPagePdfBlob(cvs), url = URL.createObjectURL(blob);
         preparedExportResult = { blob, url, filename: `export-${todayStr()}.pdf` };
         stage.innerHTML = cvs.map((c, i) => `<div class="export-page-label">${i + 1} / ${cvs.length}</div><img src="${c.toDataURL('image/jpeg', 0.78)}" alt="p${i + 1}">`).join('');
-        meta.textContent = `PDF・${cvs.length}ページ`;
+        meta.textContent = `PDF・${cvs.length}`;
       } else if (exportFormat === 'image') {
-        const cvs = await renderSelectedItemsToPages(sel); if (!cvs.length) { $('export-status').textContent = ''; return; }
+        const cvs = await renderSelectedItemsToPages(sel); if (!cvs.length) return;
         const blob = await new Promise(r => cvs[0].toBlob(r, 'image/png')), url = URL.createObjectURL(blob);
         preparedExportResult = { blob, url, filename: `export-${todayStr()}.png` };
         stage.innerHTML = `<img src="${url}" alt="png">`; meta.textContent = `PNG (${cvs[0].width}x${cvs[0].height})`;
       } else if (exportFormat === 'gif') {
-        const { frames, delayMs } = await buildFramesForAnimation(sel); if (!frames.length) { $('export-status').textContent = ''; return; }
+        const { frames, delayMs } = await buildFramesForAnimation(sel); if (!frames.length) return;
         const blob = encodeGif(frames, delayMs), url = URL.createObjectURL(blob);
         preparedExportResult = { blob, url, filename: `export-${todayStr()}.gif` };
-        stage.innerHTML = `<img src="${url}" alt="gif">`; meta.textContent = `GIF・${frames.length}コマ`;
+        stage.innerHTML = `<img src="${url}" alt="gif">`; meta.textContent = `GIF・${frames.length}`;
       } else {
-        const { frames, delayMs } = await buildFramesForAnimation(sel); if (!frames.length) { $('export-status').textContent = ''; return; }
+        const { frames, delayMs } = await buildFramesForAnimation(sel); if (!frames.length) return;
         const { blob, ext } = await recordCanvasesToMovieBlob(frames, delayMs), url = URL.createObjectURL(blob);
         preparedExportResult = { blob, url, filename: `export-${todayStr()}.${ext}` };
-        stage.innerHTML = `<video src="${url}" controls playsinline loop></video>`; meta.textContent = `ムービー (.${ext})・${frames.length}コマ`;
+        stage.innerHTML = `<video src="${url}" controls playsinline loop></video>`; meta.textContent = `.${ext}・${frames.length}`;
       }
       $('export-preview-card').style.display = 'block'; $('btn-export-download').disabled = false; $('export-status').textContent = '';
-    } catch { $('export-status').textContent = 'この端末ではこの形式を作成できませんでした'; }
+    } catch { $('export-status').textContent = 'ERR'; }
   }
 
   function renderScheduleView(dateStr) {
@@ -3378,7 +3038,7 @@
   }
   function renderSwipeCardList(el, items, onOpen, onDel) {
     if (!items.length) { el.innerHTML = ''; return; }
-    el.innerHTML = items.map(p => `<div class="swipe-row" data-id="${esc(p.id)}"><button type="button" class="swipe-delete-bg" data-del-id="${esc(p.id)}">削除</button><div class="note-card" data-id="${esc(p.id)}"><div class="note-card-title">${esc(p.title || '無題')}</div><div class="note-card-meta">${esc(p.date || '')}</div></div></div>`).join('');
+    el.innerHTML = items.map(p => `<div class="swipe-row" data-id="${esc(p.id)}"><button type="button" class="swipe-delete-bg" data-del-id="${esc(p.id)}">削除</button><div class="note-card" data-id="${esc(p.id)}"><div class="note-card-title">${esc(p.title || '')}</div><div class="note-card-meta">${esc(p.date || '')}</div></div></div>`).join('');
     el.querySelectorAll('.swipe-delete-bg').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); onDel(b.dataset.delId); }));
     el.querySelectorAll('.note-card').forEach(card => {
       let sx = 0, sy = 0, mv = false;
@@ -3401,24 +3061,17 @@
   const renderPureList = () => renderSwipeCardList($('pure-list'), state.pureNotes, openPureEditor, deletePureNoteById);
   const renderNotesList = () => renderSwipeCardList($('notes-list'), state.pages.filter(p => p.type !== 'diary' && p.type !== 'hospital'), id => openEditor(id, 'notes'), deleteNoteById);
 
-  function loadRichEditorUi(item, el, ui) {
-    const st = item.style || { fontSize: 15, color: '#000000', bold: false, underline: false };
-    el.style.fontSize = (st.fontSize || 15) + 'px'; el.style.color = st.color || '#000';
-    el.style.fontWeight = st.bold ? '700' : '400'; el.style.textDecoration = st.underline ? 'underline' : 'none';
-    $(ui.sizeInput).value = st.fontSize || 15; $(ui.sizeLabel).textContent = (st.fontSize || 15) + 'px';
-    $(ui.colorInput).value = st.color || '#000000'; $(ui.swatch).style.background = st.color || '#000000';
-    $(ui.boldBtn).classList.toggle('active', Boolean(st.bold)); $(ui.underlineBtn).classList.toggle('active', Boolean(st.underline));
-    $(ui.bar).classList.remove('active'); $(ui.toggleBtn).classList.remove('active');
-    if (typeof item.bodyHtml === 'string' && item.bodyHtml.length) el.innerHTML = item.bodyHtml; else el.innerText = item.body || '';
-  }
-  const pureStyleUi = { bar: 'pure-text-bar', toggleBtn: 'btn-pure-text', sizeInput: 'pure-text-size', sizeLabel: 'pure-text-size-label', boldBtn: 'btn-pure-bold', underlineBtn: 'btn-pure-underline', colorInput: 'pure-text-color', swatch: 'pure-color-swatch' };
-  const thinkStyleUi = { bar: 'think-note-text-bar', toggleBtn: 'btn-think-note-text', sizeInput: 'think-note-size', sizeLabel: 'think-note-size-label', boldBtn: 'btn-think-note-bold', underlineBtn: 'btn-think-note-underline', colorInput: 'think-note-color', swatch: 'think-note-color-swatch' };
-
   function openPureEditor(id) {
     if (id) state.activePureId = id;
     const item = getCurrentPureNote(); if (!item) return;
     backTargetView = 'pure'; switchView('pureEditor'); noteTitle.value = item.title || '';
-    loadRichEditorUi(item, $('pure-body-input'), pureStyleUi);
+    const el = $('pure-body-input'), st = item.style || { fontSize: 15, color: '#000', bold: false, underline: false };
+    el.style.cssText = `font-size:${st.fontSize || 15}px;color:${st.color || '#000'};font-weight:${st.bold ? '700' : '400'};text-decoration:${st.underline ? 'underline' : 'none'};`;
+    $('pure-text-size').value = st.fontSize || 15; $('pure-text-size-label').textContent = (st.fontSize || 15) + 'px';
+    $('pure-text-color').value = st.color || '#000'; $('pure-color-swatch').style.background = st.color || '#000';
+    $('btn-pure-bold').classList.toggle('active', Boolean(st.bold)); $('btn-pure-underline').classList.toggle('active', Boolean(st.underline));
+    $('pure-text-bar').classList.remove('active'); $('btn-pure-text').classList.remove('active');
+    if (typeof item.bodyHtml === 'string' && item.bodyHtml.length) el.innerHTML = item.bodyHtml; else el.innerText = item.body || '';
     lastSelectedPureText = ''; updateWikiButtonStates(); saveState();
   }
   function capturePureSelection() {
@@ -3429,19 +3082,19 @@
     return '';
   }
   function syncPureNoteContent() { const p = getCurrentPureNote(), el = $('pure-body-input'); if (p && el) { p.body = el.innerText || ''; p.bodyHtml = el.innerHTML || ''; saveState(); } }
-  function applyRichTextStyleToElement(el, obj, action, val, ui, onSave) {
-    if (!el || !obj) return;
-    if (!obj.style) obj.style = { fontSize: 15, color: '#000000', bold: false, underline: false };
+  function applyPureTextStyle(action, value) {
+    const el = $('pure-body-input'), p = getCurrentPureNote(); if (!el || !p) return;
+    if (!p.style) p.style = { fontSize: 15, color: '#000000', bold: false, underline: false };
     const sel = window.getSelection(), hasSel = Boolean(sel && sel.rangeCount > 0 && !sel.isCollapsed && el.contains(sel.getRangeAt(0).commonAncestorContainer));
-    if (action === 'bold') { if (hasSel) document.execCommand('bold', false); else { obj.style.bold = !obj.style.bold; el.style.fontWeight = obj.style.bold ? '700' : '400'; $(ui.boldBtn).classList.toggle('active', obj.style.bold); } }
-    else if (action === 'underline') { if (hasSel) document.execCommand('underline', false); else { obj.style.underline = !obj.style.underline; el.style.textDecoration = obj.style.underline ? 'underline' : 'none'; $(ui.underlineBtn).classList.toggle('active', obj.style.underline); } }
-    else if (action === 'color') { obj.style.color = val; $(ui.swatch).style.background = val; if (hasSel) document.execCommand('foreColor', false, val); else el.style.color = val; }
+    if (action === 'bold') { if (hasSel) document.execCommand('bold', false); else { p.style.bold = !p.style.bold; el.style.fontWeight = p.style.bold ? '700' : '400'; $('btn-pure-bold').classList.toggle('active', p.style.bold); } }
+    else if (action === 'underline') { if (hasSel) document.execCommand('underline', false); else { p.style.underline = !p.style.underline; el.style.textDecoration = p.style.underline ? 'underline' : 'none'; $('btn-pure-underline').classList.toggle('active', p.style.underline); } }
+    else if (action === 'color') { p.style.color = value; $('pure-color-swatch').style.background = value; if (hasSel) document.execCommand('foreColor', false, value); else el.style.color = value; }
     else if (action === 'size') {
-      const px = Math.max(12, Math.min(48, Number(val) || 15)); obj.style.fontSize = px; $(ui.sizeLabel).textContent = px + 'px';
+      const px = Math.max(12, Math.min(48, Number(value) || 15)); p.style.fontSize = px; $('pure-text-size-label').textContent = px + 'px';
       if (hasSel) { const r = sel.getRangeAt(0), sp = document.createElement('span'); sp.style.fontSize = px + 'px'; try { r.surroundContents(sp); } catch { sp.appendChild(r.extractContents()); r.insertNode(sp); } }
       else el.style.fontSize = px + 'px';
     }
-    if (onSave) onSave();
+    syncPureNoteContent();
   }
   function updateWikiButtonStates() {
     $('top-wiki').classList.toggle('has-selection', Boolean(captureDirectMemoSelection() || getSelectedPartsTextForWiki()));
@@ -3452,253 +3105,65 @@
     const ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0;';
     document.body.appendChild(ta); ta.focus(); ta.select(); try { document.execCommand('copy'); } catch {} ta.remove();
   }
-  function getAllThinkEdges() {
-    const nodes = state.think.nodes || [], ks = new Set(), out = [];
-    const add = (f, t) => { const k = `${f}->${t}`; if (f && t && f !== t && !ks.has(k)) { ks.add(k); out.push({ from: f, to: t }); } };
-    nodes.forEach(n => { if (n.parentId && nodes.some(p => p.id === n.parentId)) add(n.parentId, n.id); });
-    (state.think.edges || []).forEach(e => add(e.from, e.to));
-    return out;
-  }
-  const getThinkNodeById = id => (state.think.nodes || []).find(n => n.id === id) || null;
-  function addThinkNode(parentId = null, title = '', body = '') {
-    const nodes = state.think.nodes || [], par = parentId ? getThinkNodeById(parentId) : null;
-    const sib = nodes.filter(n => (n.parentId || null) === (par ? par.id : null)).length;
-    const node = {
-      id: makeId('tn'), title: title || `項目 ${nodes.length + 1}`, body: body || '', bodyHtml: '',
-      style: { fontSize: 15, color: '#000000', bold: false, underline: false }, parentId: par ? par.id : null, collapsed: false,
-      x: par ? (par.x || 20) + 145 : 18 + (sib % 3) * 135, y: par ? (par.y || 20) + sib * 64 : 18 + Math.floor(sib / 3) * 68
-    };
-    if (par) par.collapsed = false;
-    nodes.push(node); selectedThinkNodeId = node.id; saveState(); return node;
-  }
-  function deleteThinkNodeAndChildren(id) {
-    const nodes = state.think.nodes || [], del = new Set([id]); let added = true;
-    while (added) { added = false; nodes.forEach(n => { if (n.parentId && del.has(n.parentId) && !del.has(n.id)) { del.add(n.id); added = true; } }); }
-    state.think.nodes = nodes.filter(n => !del.has(n.id));
-    state.think.edges = (state.think.edges || []).filter(e => !del.has(e.from) && !del.has(e.to));
-    if (del.has(selectedThinkNodeId)) selectedThinkNodeId = null;
-    if (del.has(lastAskedThinkNodeId)) lastAskedThinkNodeId = null;
-    saveState();
-  }
-  function alignThinkNodesAsTree() {
-    const nodes = state.think.nodes || []; if (!nodes.length) return;
-    const byP = new Map();
-    nodes.forEach(n => { const pid = (n.parentId && nodes.some(p => p.id === n.parentId)) ? n.parentId : '__root__'; if (!byP.has(pid)) byP.set(pid, []); byP.get(pid).push(n); });
-    let row = 0; const vis = new Set();
-    const walk = (pid, d) => { (byP.get(pid) || []).forEach(n => { if (vis.has(n.id)) return; vis.add(n.id); n.x = 18 + d * 150; n.y = 18 + row++ * 64; walk(n.id, d + 1); }); };
-    walk('__root__', 0); nodes.forEach(n => { if (!vis.has(n.id)) { n.x = 18; n.y = 18 + row++ * 64; } }); saveState();
-  }
-  function buildThinkTreeFlatRows() {
-    const nodes = state.think.nodes || [], byP = new Map(), rows = [], vis = new Set();
-    nodes.forEach(n => { const pid = (n.parentId && nodes.some(p => p.id === n.parentId)) ? n.parentId : '__root__'; if (!byP.has(pid)) byP.set(pid, []); byP.get(pid).push(n); });
-    const walk = (pid, d, lines) => {
-      const ch = byP.get(pid) || [];
-      ch.forEach((n, i) => {
-        if (vis.has(n.id)) return; vis.add(n.id);
-        const last = i === ch.length - 1, sub = byP.get(n.id) || [];
-        rows.push({ node: n, depth: d, isLast: last, ancestorLines: lines.slice(), childCount: sub.length });
-        if (!n.collapsed && sub.length) walk(n.id, d + 1, [...lines, !last]);
-      });
-    };
-    walk('__root__', 0, []);
-    nodes.forEach(n => { if (!vis.has(n.id)) rows.push({ node: n, depth: 0, isLast: true, ancestorLines: [], childCount: (byP.get(n.id) || []).length }); });
-    return rows;
-  }
-  function openThinkNoteEditor(id) {
-    const n = getThinkNodeById(id); if (!n) return;
-    editingThinkNodeId = selectedThinkNodeId = n.id; backTargetView = 'think'; switchView('thinkNote');
-    noteTitle.value = n.title || ''; loadRichEditorUi(n, $('think-note-body'), thinkStyleUi); saveState();
-  }
-  function syncThinkNoteContent() { const n = getThinkNodeById(editingThinkNodeId), el = $('think-note-body'); if (n && el) { n.body = el.innerText || ''; n.bodyHtml = el.innerHTML || ''; saveState(); } }
-  const getThinkNodeAskText = n => !n ? '' : [String(n.title || '').trim(), String(n.body || '').trim()].filter(Boolean).join('\n');
-
-  function openThinkAskModal(targetText, srcNodeId = null) {
-    const base = String(targetText || '').trim();
-    if (!base) return;
-    pendingAskTargetText = base;
-    pendingAskNodeId = srcNodeId;
-    $('think-ask-target-text').value = base;
-    $('think-ask-prompt-input').value = '';
-    $('think-ask-modal').classList.add('active');
-    setTimeout(() => $('think-ask-prompt-input').focus(), 20);
-  }
-
-  function closeThinkAskModal() {
-    $('think-ask-modal').classList.remove('active');
-    pendingAskTargetText = '';
-    pendingAskNodeId = null;
-  }
-
-  async function callGeminiApi(apiKey, history) {
-    const trimmedKey = String(apiKey || '').trim();
-    const contents = (history || []).slice(-16).map(m => ({
-      role: m.role === 'assistant' ? 'model' : 'user',
-      parts: [{ text: String(m.text || '') }]
-    }));
-    const models = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
-    let lastError = null;
-
-    for (const model of models) {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(trimmedKey)}`;
-      try {
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-goog-api-key': trimmedKey
-          },
-          body: JSON.stringify({ contents })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          const msg = (data && data.error && data.error.message) || `HTTP ${res.status}`;
-          lastError = new Error(`[${model}] ${msg}`);
-          if (res.status === 400 || res.status === 401 || res.status === 403) {
-            throw lastError;
-          }
-          continue;
-        }
-        const parts = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
-        return (parts ? parts.map(p => p.text || '').join('').trim() : '') || '(返答がありませんでした)';
-      } catch (err) {
-        lastError = err;
-        if (err && /400|401|403|API key/i.test(String(err.message || ''))) {
-          throw err;
-        }
-      }
-    }
-    throw lastError || new Error('Gemini APIに接続できませんでした');
-  }
-
-  async function sendThinkChatText(raw, srcId = null) {
-    const text = String(raw || '').trim(); if (!text || thinkIsSending) return;
-    if (srcId) lastAskedThinkNodeId = selectedThinkNodeId = srcId;
-    state.think.messages.push({ id: makeId('tm'), role: 'user', text }); saveState(); renderThinkView();
-    const key = String(state.think.apiKey || '').trim();
-    if (!key) { copyTextFallback(text); return; }
-    thinkIsSending = true; const wid = makeId('tm');
-    state.think.messages.push({ id: wid, role: 'assistant', text: '…' }); renderThinkView();
-    try {
-      const reply = await callGeminiApi(key, state.think.messages.filter(m => m.id !== wid));
-      const t = state.think.messages.find(m => m.id === wid); if (t) t.text = reply;
-    } catch (err) {
-      const t = state.think.messages.find(m => m.id === wid); if (t) t.text = `エラー: ${err.message || '通信に失敗しました'}`;
-    } finally { thinkIsSending = false; saveState(); renderThinkView(); }
-  }
-
-  function renderThinkTopPanel() {
-    const sel = selectedThinkNodeId ? getThinkNodeById(selectedThinkNodeId) : null;
-    const strip = $('think-children-strip');
-    if (!sel) {
-      $('think-selected-label').textContent = '項目未選択';
-      $('btn-think-top-add-child').disabled = true;
-      $('btn-think-top-edit').disabled = true;
-      $('btn-think-top-del').disabled = true;
-      $('btn-think-top-ask').disabled = true;
-      strip.innerHTML = '';
-      return;
-    }
-    $('think-selected-label').textContent = `選択: ${sel.title || '無題'}`;
-    $('btn-think-top-add-child').disabled = false;
-    $('btn-think-top-edit').disabled = false;
-    $('btn-think-top-del').disabled = false;
-    $('btn-think-top-ask').disabled = false;
-    const kids = (state.think.nodes || []).filter(n => n.parentId === sel.id);
-    if (!kids.length) {
-      strip.textContent = '子項目なし';
-    } else {
-      strip.innerHTML = `<span>子(${kids.length}):</span>` + kids.map(c => `<button type="button" class="think-child-chip" data-kid="${esc(c.id)}">${esc(c.title || '無題')}</button>`).join('');
-      strip.querySelectorAll('.think-child-chip').forEach(ch => ch.addEventListener('click', () => {
-        selectedThinkNodeId = ch.dataset.kid;
-        renderThinkView();
-      }));
-    }
-  }
-
   function renderThinkView() {
-    renderThinkTopPanel();
-    const isTree = state.think.viewMode === 'tree';
-    $('btn-think-view-map').classList.toggle('active', !isTree); $('btn-think-view-tree').classList.toggle('active', isTree);
-    $('btn-think-link').style.display = $('btn-think-align').style.display = isTree ? 'none' : 'inline-block';
     $('btn-think-link').classList.toggle('active', thinkLinkMode);
-    $('btn-think-api').classList.toggle('active', Boolean(state.think.apiKey && state.think.apiKey.trim()));
-    const mapArea = $('think-map-area'), treeArea = $('think-tree-area');
-    mapArea.style.display = isTree ? 'none' : 'block'; treeArea.classList.toggle('active', isTree);
-    const nodes = state.think.nodes || [], edges = getAllThinkEdges();
-
-    if (!isTree) {
-      const svg = $('think-edges-svg'); mapArea.querySelectorAll('.think-node').forEach(el => el.remove());
-      const drawEdges = () => {
-        svg.innerHTML = edges.map(ed => { const a = nodes.find(n => n.id === ed.from), b = nodes.find(n => n.id === ed.to); return (a && b) ? `<line x1="${(a.x || 20) + 52}" y1="${(a.y || 20) + 20}" x2="${(b.x || 20) + 52}" y2="${(b.y || 20) + 20}" stroke="#4a4a4a" stroke-width="1.5"/>` : ''; }).join('');
-      };
-      drawEdges();
-      nodes.forEach(node => {
-        const el = document.createElement('div');
-        el.className = `think-node${selectedThinkNodeId === node.id ? ' selected' : ''}${thinkLinkMode && thinkLinkSrcId === node.id ? ' link-src' : ''}`;
-        el.style.left = (node.x || 20) + 'px'; el.style.top = (node.y || 20) + 'px';
-        el.innerHTML = `<div>${esc(node.title || (node.body || '').slice(0, 14) || '項目')}</div><div class="think-node-actions"><button type="button" class="think-mini-btn think-node-del">削除</button></div>`;
-        const delBtn = el.querySelector('.think-node-del');
-        delBtn.addEventListener('pointerdown', e => e.stopPropagation());
-        delBtn.addEventListener('click', e => {
-          e.stopPropagation();
-          deleteThinkNodeAndChildren(node.id);
-          renderThinkView();
-        });
-        let sx = 0, sy = 0, ox = 0, oy = 0, mv = false;
-        el.addEventListener('pointerdown', e => { e.stopPropagation(); sx = e.clientX; sy = e.clientY; ox = node.x || 20; oy = node.y || 20; mv = false; el.setPointerCapture(e.pointerId); });
-        el.addEventListener('pointermove', e => {
-          if (!el.hasPointerCapture(e.pointerId)) return;
-          const dx = e.clientX - sx, dy = e.clientY - sy;
-          if (Math.abs(dx) > 5 || Math.abs(dy) > 5) { mv = true; node.x = Math.max(4, ox + dx); node.y = Math.max(4, oy + dy); el.style.left = node.x + 'px'; el.style.top = node.y + 'px'; drawEdges(); }
-        });
-        el.addEventListener('pointerup', () => {
-          if (mv) { saveState(); return; }
-          selectedThinkNodeId = node.id;
-          if (thinkLinkMode) {
-            if (!thinkLinkSrcId) thinkLinkSrcId = node.id;
-            else if (thinkLinkSrcId === node.id) thinkLinkSrcId = null;
-            else {
-              if (!state.think.edges.some(ed => (ed.from === thinkLinkSrcId && ed.to === node.id) || (ed.from === node.id && ed.to === thinkLinkSrcId))) state.think.edges.push({ from: thinkLinkSrcId, to: node.id });
-              thinkLinkSrcId = null; saveState();
-            }
-          }
-          renderThinkView();
-        });
-        mapArea.appendChild(el);
+    const mapArea = $('think-map-area'), svg = $('think-edges-svg');
+    mapArea.querySelectorAll('.think-node').forEach(el => el.remove());
+    const nodes = state.think.nodes || [], edges = state.think.edges || [];
+    const drawLines = () => {
+      svg.innerHTML = edges.map(ed => { const a = nodes.find(n => n.id === ed.from), b = nodes.find(n => n.id === ed.to); return (a && b) ? `<line x1="${a.x + 48}" y1="${a.y + 18}" x2="${b.x + 48}" y2="${b.y + 18}" stroke="#4a4a4a" stroke-width="1.5"/>` : ''; }).join('');
+    };
+    drawLines();
+    nodes.forEach(node => {
+      const el = document.createElement('div');
+      el.className = `think-node${thinkLinkMode && thinkLinkSrcId === node.id ? ' link-src' : ''}`;
+      el.style.left = (node.x || 20) + 'px'; el.style.top = (node.y || 20) + 'px';
+      el.textContent = node.title || (node.body || '').slice(0, 14) || '';
+      let sx = 0, sy = 0, ox = 0, oy = 0, mv = false;
+      el.addEventListener('pointerdown', e => { e.stopPropagation(); sx = e.clientX; sy = e.clientY; ox = node.x || 20; oy = node.y || 20; mv = false; el.setPointerCapture(e.pointerId); });
+      el.addEventListener('pointermove', e => {
+        if (!el.hasPointerCapture(e.pointerId)) return;
+        const dx = e.clientX - sx, dy = e.clientY - sy;
+        if (Math.abs(dx) > 5 || Math.abs(dy) > 5) { mv = true; node.x = Math.max(4, ox + dx); node.y = Math.max(4, oy + dy); el.style.left = node.x + 'px'; el.style.top = node.y + 'px'; drawLines(); }
       });
-    } else {
-      treeArea.innerHTML = buildThinkTreeFlatRows().map(r => {
-        const n = r.node, dc = r.depth === 0 ? 'depth-0' : (r.depth === 1 ? 'depth-1' : 'depth-2');
-        let guides = '';
-        if (r.depth > 0) {
-          let slots = ''; for (let i = 0; i < r.depth - 1; i++) slots += `<span class="think-guide-slot ${r.ancestorLines[i] ? 'vline' : ''}"></span>`;
-          guides = `<div class="think-tree-guides">${slots}<span class="think-guide-slot branch ${r.isLast ? 'last' : ''}"></span></div>`;
+      el.addEventListener('pointerup', () => {
+        if (mv) { saveState(); return; }
+        if (thinkLinkMode) {
+          if (!thinkLinkSrcId) thinkLinkSrcId = node.id;
+          else if (thinkLinkSrcId === node.id) thinkLinkSrcId = null;
+          else {
+            if (!edges.some(ed => (ed.from === thinkLinkSrcId && ed.to === node.id) || (ed.from === node.id && ed.to === thinkLinkSrcId))) state.think.edges.push({ from: thinkLinkSrcId, to: node.id });
+            thinkLinkSrcId = null; saveState();
+          }
+          renderThinkView(); return;
         }
-        const tog = r.childCount ? `<button type="button" class="think-tree-toggle" data-tid="${esc(n.id)}">${n.collapsed ? '▶' : '▼'}</button>` : '<span class="think-tree-toggle leaf">•</span>';
-        const first = String(n.body || '').split('\n').map(s => s.trim()).find(Boolean) || '';
-        return `<div class="think-tree-item">${guides}<div class="think-tree-row ${dc} ${selectedThinkNodeId === n.id ? 'selected' : ''}" data-nid="${esc(n.id)}">${tog}<div class="think-tree-text"><div class="think-tree-head"><span class="think-tree-title">${esc(n.title || '無題')}</span>${r.childCount ? `<span class="think-tree-count">${r.childCount}</span>` : ''}</div>${first ? `<div class="think-tree-preview">${esc(first)}</div>` : ''}</div><button type="button" class="think-mini-btn think-tree-add-child" data-cid="${esc(n.id)}" title="子を追加">＋</button><button type="button" class="think-mini-btn think-tree-del" data-did="${esc(n.id)}" title="削除">削除</button></div></div>`;
-      }).join('');
-      treeArea.querySelectorAll('.think-tree-toggle[data-tid]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const n = getThinkNodeById(b.dataset.tid); if (n) { n.collapsed = !n.collapsed; saveState(); renderThinkView(); } }));
-      treeArea.querySelectorAll('.think-tree-add-child').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); addThinkNode(b.dataset.cid); renderThinkView(); }));
-      treeArea.querySelectorAll('.think-tree-del').forEach(b => b.addEventListener('click', e => {
-        e.stopPropagation();
-        deleteThinkNodeAndChildren(b.dataset.did);
-        renderThinkView();
-      }));
-      treeArea.querySelectorAll('.think-tree-row').forEach(row => row.addEventListener('click', () => {
-        selectedThinkNodeId = row.dataset.nid;
-        renderThinkView();
-      }));
-    }
+        openThinkNodeModal(node.id);
+      });
+      mapArea.appendChild(el);
+    });
 
     const logEl = $('think-chat-log');
-    logEl.innerHTML = (state.think.messages || []).map(m => `<div class="think-msg ${m.role === 'user' ? 'user' : 'assistant'}"><div>${esc(m.text)}</div><div style="display:flex;justify-content:flex-end;margin-top:4px;"><button type="button" class="btn think-save-to-map" data-mid="${esc(m.id)}" style="padding:2px 6px;font-size:11px;">＋上へメモ</button></div></div>`).join('');
+    logEl.innerHTML = (state.think.messages || []).map(m => `<div class="think-msg ${m.role === 'user' ? 'user' : 'assistant'}"><div>${esc(m.text)}</div><div style="display:flex;justify-content:flex-end;margin-top:4px;"><button type="button" class="btn think-save-to-map" data-mid="${esc(m.id)}" style="padding:2px 6px;font-size:11px;">＋</button></div></div>`).join('');
     logEl.scrollTop = logEl.scrollHeight;
     logEl.querySelectorAll('.think-save-to-map').forEach(b => b.addEventListener('click', () => {
-      const m = (state.think.messages || []).find(x => x.id === b.dataset.mid); if (!m) return;
-      const fl = String(m.text || '').split('\n').find(s => s.trim()) || 'メモ';
-      addThinkNode(selectedThinkNodeId || lastAskedThinkNodeId || null, fl.trim().slice(0, 18), m.text); renderThinkView();
+      const msg = (state.think.messages || []).find(x => x.id === b.dataset.mid); if (!msg) return;
+      const par = lastAskedThinkNodeId ? (state.think.nodes || []).find(n => n.id === lastAskedThinkNodeId) : null;
+      const nn = { id: makeId('tn'), title: msg.text.slice(0, 14), body: msg.text, x: par ? par.x + 110 : 20 + (state.think.nodes.length % 3) * 110, y: par ? par.y + 40 : 20 + Math.floor(state.think.nodes.length / 3) * 60 };
+      state.think.nodes.push(nn); if (par) state.think.edges.push({ from: par.id, to: nn.id });
+      saveState(); renderThinkView();
     }));
+  }
+  function openThinkNodeModal(nodeId) {
+    const node = (state.think.nodes || []).find(n => n.id === nodeId); if (!node) return;
+    editingThinkNodeId = node.id; $('think-node-title').value = node.title || ''; $('think-node-body').value = node.body || '';
+    $('think-node-modal').classList.add('active');
+  }
+  function sendThinkChatText(rawText, sourceNodeId = null) {
+    const text = String(rawText || '').trim(); if (!text) return;
+    copyTextFallback(text);
+    if (sourceNodeId) lastAskedThinkNodeId = sourceNodeId;
+    state.think.messages.push({ id: makeId('tm'), role: 'user', text });
+    saveState(); renderThinkView();
   }
 
   function openEditor(pageId, from = 'notes') {
@@ -3713,18 +3178,17 @@
   function switchView(tab) {
     if (directMemoInput.classList.contains('active')) commitDirectMemoInput();
     state.activeTab = tab;
-    Object.keys(views).forEach(k => { if (views[k]) views[k].classList.toggle('active', k === tab); });
-    const hl = (tab === 'hospital' || tab === 'schedule') ? 'calendar' : (tab === 'pureEditor' ? 'pure' : (tab === 'thinkNote' ? 'think' : tab));
+    Object.keys(views).forEach(k => views[k].classList.toggle('active', k === tab));
+    const hl = (tab === 'hospital' || tab === 'schedule') ? 'calendar' : (tab === 'pureEditor' ? 'pure' : tab);
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === hl));
-    const isEd = tab === 'editor', isH = tab === 'hospital', isS = tab === 'schedule', isP = tab === 'pureEditor', isT = tab === 'thinkNote', isSub = isEd || isH || isS || isP || isT;
+    const isEd = tab === 'editor', isH = tab === 'hospital', isS = tab === 'schedule', isP = tab === 'pureEditor', isSub = isEd || isH || isS || isP;
     tabbar.classList.toggle('hidden', isSub);
     $('btn-back').style.display = isSub ? 'inline-block' : 'none';
-    noteTitle.style.display = (isEd || isH || isP || isT) ? 'inline-block' : 'none';
-    $('topbar-title').style.display = (isEd || isH || isP || isT) ? 'none' : 'inline-block';
+    noteTitle.style.display = (isEd || isH || isP) ? 'inline-block' : 'none';
+    $('topbar-title').style.display = (isEd || isH || isP) ? 'none' : 'inline-block';
     $('btn-freeboard').style.display = isEd ? 'inline-block' : 'none';
     $('btn-fb-lock').style.display = (isEd && freeboardEnabled) ? 'inline-block' : 'none';
     $('btn-pure-text').style.display = $('btn-pure-wiki').style.display = isP ? 'inline-block' : 'none';
-    $('btn-think-note-text').style.display = $('btn-think-note-ask').style.display = $('btn-think-note-del').style.display = isT ? 'inline-block' : 'none';
     $('btn-new').style.display = (isSub || ['think', 'wiki', 'memory', 'export'].includes(tab)) ? 'none' : 'inline-block';
     $('topbar-title').textContent = { pure: 'ピュアノート', notes: 'ノート', think: '思考', calendar: 'カレンダー', wiki: '辞典', memory: '記憶', export: '出力', schedule: 'スケジュール' }[tab] || 'ノート';
     if (!isEd && freeboardEnabled) setFreeboardEnabled(false);
@@ -3756,8 +3220,8 @@
     }
     const diaries = state.pages.filter(p => (p.type === 'diary' || p.type === 'hospital') && p.date === state.selectedDate);
     const dayS = state.schedules[state.selectedDate] || {}, hs = Object.keys(dayS).map(Number).sort((a, b) => a - b), dl = $('diary-list');
-    let html = hs.length ? `<div class="card sched-summary-item" style="cursor:pointer;"><div class="card-title"><span class="badge badge-schedule">スケジュール</span>${hs.length}件</div><div class="card-sub">${hs.map(h => `${String(h).padStart(2, '0')}:00 ${esc(dayS[String(h)])}`).join(' / ')}</div></div>` : '';
-    html += diaries.map(it => `<div class="card diary-item" data-id="${esc(it.id)}" style="cursor:pointer;"><div class="row-flex"><div class="card-title"><span class="badge ${it.type === 'hospital' ? 'badge-hospital' : ''}">${it.type === 'hospital' ? '病院日記' : '日記'}</span>${esc(it.title || (it.type === 'hospital' ? '病院日記' : '日記'))}</div><button type="button" class="btn btn-danger diary-del" data-del-id="${esc(it.id)}">削除</button></div></div>`).join('');
+    let html = hs.length ? `<div class="card sched-summary-item" style="cursor:pointer;"><div class="card-title"><span class="badge badge-schedule">予定</span>${hs.length}</div><div class="card-sub">${hs.map(h => `${String(h).padStart(2, '0')}:00 ${esc(dayS[String(h)])}`).join(' / ')}</div></div>` : '';
+    html += diaries.map(it => `<div class="card diary-item" data-id="${esc(it.id)}" style="cursor:pointer;"><div class="row-flex"><div class="card-title"><span class="badge ${it.type === 'hospital' ? 'badge-hospital' : ''}">${it.type === 'hospital' ? '病院日記' : '日記'}</span>${esc(it.title || '')}</div><button type="button" class="btn btn-danger diary-del" data-del-id="${esc(it.id)}">削除</button></div></div>`).join('');
     dl.innerHTML = html;
     const sc = dl.querySelector('.sched-summary-item'); if (sc) sc.addEventListener('click', () => openScheduleForDate(state.selectedDate));
     dl.querySelectorAll('.diary-del').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); deleteNoteById(b.dataset.delId); }));
@@ -3775,19 +3239,19 @@
     el.innerHTML = items.map(w => `<div class="card wiki-card-item" data-id="${esc(w.id)}" style="cursor:pointer;"><div class="row-flex" style="align-items:flex-start;"><div style="flex:1;min-width:0;"><div class="card-title"><span class="badge">${esc(classifyDictHead(w.term))}</span>${esc(w.term)}</div><div class="card-sub">${buildLinkedDescriptionHtml(w.desc, w.term)}</div></div><button type="button" class="btn wiki-edit" data-id="${esc(w.id)}">編集</button><button type="button" class="btn btn-danger wiki-del" data-id="${esc(w.id)}">削除</button></div></div>`).join('');
     el.querySelectorAll('.wiki-link-token').forEach(t => t.addEventListener('click', e => { e.stopPropagation(); drillDownWikiInTab(t.dataset.wikilink); }));
     el.querySelectorAll('.wiki-del').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); state.wiki = state.wiki.filter(w => w.id !== b.dataset.id); saveState(); renderWikiList(); }));
-    el.querySelectorAll('.wiki-edit').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const en = state.wiki.find(w => w.id === b.dataset.id); if (!en) return; editingWikiId = en.id; $('wiki-add-modal-title').textContent = '辞典を編集'; $('wiki-add-term').value = en.term || ''; $('wiki-add-desc').value = en.desc || ''; $('btn-save-wiki-add').textContent = '更新'; $('wiki-add-modal').classList.add('active'); }));
+    el.querySelectorAll('.wiki-edit').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const en = state.wiki.find(w => w.id === b.dataset.id); if (!en) return; editingWikiId = en.id; $('wiki-add-modal-title').textContent = '編集'; $('wiki-add-term').value = en.term || ''; $('wiki-add-desc').value = en.desc || ''; $('btn-save-wiki-add').textContent = '更新'; $('wiki-add-modal').classList.add('active'); }));
     el.querySelectorAll('.wiki-card-item').forEach(c => c.addEventListener('click', () => { const en = state.wiki.find(w => w.id === c.dataset.id); if (!en) return; if (wikiTabHistory[wikiTabHistory.length - 1] !== en.term) wikiTabHistory.push(en.term); $('wiki-search').value = en.term || ''; selectedDictKey = 'ALL'; renderWikiList(); }));
   }
 
   function renderMemoryMemoSelect() {
-    $('memory-memo-select').innerHTML = state.pages.length ? state.pages.map(p => `<option value="${esc(p.id)}" ${p.id === state.activePageId ? 'selected' : ''}>${esc(p.title || '無題')}</option>`).join('') : '<option value=""></option>';
+    $('memory-memo-select').innerHTML = state.pages.length ? state.pages.map(p => `<option value="${esc(p.id)}" ${p.id === state.activePageId ? 'selected' : ''}>${esc(p.title || '')}</option>`).join('') : '<option value=""></option>';
     updateMemoryStatus();
   }
   function updateMemoryStatus(note = '') {
-    $('memory-category-count').textContent = `ピュア:${state.pureNotes.length} / ノート:${state.pages.filter(p => p.type !== 'diary' && p.type !== 'hospital').length} / 思考:${(state.think.nodes || []).length} / 日記:${state.pages.filter(p => p.type === 'diary' || p.type === 'hospital').length} / 予定:${Object.keys(state.schedules || {}).length}日 / 辞典:${state.wiki.length}`;
+    $('memory-category-count').textContent = `${state.pureNotes.length} / ${state.pages.filter(p => p.type !== 'diary' && p.type !== 'hospital').length} / ${(state.think.nodes || []).length} / ${state.pages.filter(p => p.type === 'diary' || p.type === 'hospital').length} / ${Object.keys(state.schedules || {}).length} / ${state.wiki.length}`;
     const p = state.pages.find(i => i.id === $('memory-memo-select').value) || getCurrentPage();
-    const base = `TM: ${(p && p.timeMachine && p.timeMachine.length) || 0} / コマ撮り: ${(p && p.stopMotion && p.stopMotion.length) || 0}`;
-    $('memory-status-text').textContent = note ? `${base}　|　${note}` : base;
+    const base = `TM:${(p && p.timeMachine && p.timeMachine.length) || 0} / SM:${(p && p.stopMotion && p.stopMotion.length) || 0}`;
+    $('memory-status-text').textContent = note ? `${base} | ${note}` : base;
   }
   function mergeById(a, b) { const m = new Map(); (a || []).forEach(x => x && x.id && m.set(x.id, x)); (b || []).forEach(x => x && x.id && m.set(x.id, x)); return Array.from(m.values()); }
   function buildCategoryBackup(cat) {
@@ -3912,7 +3376,7 @@
   let smClrTimer = null;
   $('btn-sm-clear').addEventListener('click', () => {
     const p = getCurrentPage(), b = $('btn-sm-clear'); if (!p || !p.stopMotion || !p.stopMotion.length) return;
-    if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = '本当にクリア'; clearTimeout(smClrTimer); smClrTimer = setTimeout(() => { delete b.dataset.armed; b.textContent = 'クリア'; }, 3000); return; }
+    if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = '確認'; clearTimeout(smClrTimer); smClrTimer = setTimeout(() => { delete b.dataset.armed; b.textContent = 'クリア'; }, 3000); return; }
     delete b.dataset.armed; b.textContent = 'クリア'; clearTimeout(smClrTimer); exitStopmoPaperView(false); p.stopMotion = []; p.stopMotionGuides = []; updateStopmoUi(); updateOnionSkin(); saveState();
   });
 
@@ -3961,7 +3425,7 @@
   $('wiki-picker-modal').addEventListener('click', e => { if (e.target === $('wiki-picker-modal')) closeWikiPickerModal(); });
   $('btn-wiki-tab-back').addEventListener('click', () => { if (wikiTabHistory.length <= 1) return; wikiTabHistory.pop(); $('wiki-search').value = wikiTabHistory[wikiTabHistory.length - 1]; renderWikiList(); });
   $('wiki-search').addEventListener('input', () => { if (!($('wiki-search').value || '').trim()) wikiTabHistory = []; renderWikiList(); });
-  $('btn-new-wiki').addEventListener('click', () => { editingWikiId = null; $('wiki-add-modal-title').textContent = '辞典に追加'; $('wiki-add-term').value = $('wiki-add-desc').value = ''; $('btn-save-wiki-add').textContent = '追加'; $('wiki-add-modal').classList.add('active'); setTimeout(() => $('wiki-add-term').focus(), 20); });
+  $('btn-new-wiki').addEventListener('click', () => { editingWikiId = null; $('wiki-add-modal-title').textContent = '追加'; $('wiki-add-term').value = $('wiki-add-desc').value = ''; $('btn-save-wiki-add').textContent = '追加'; $('wiki-add-modal').classList.add('active'); setTimeout(() => $('wiki-add-term').focus(), 20); });
   $('btn-close-wiki-add').addEventListener('click', () => { editingWikiId = null; $('wiki-add-modal').classList.remove('active'); });
   $('wiki-add-modal').addEventListener('click', e => { if (e.target === $('wiki-add-modal')) { editingWikiId = null; $('wiki-add-modal').classList.remove('active'); } });
   $('btn-save-wiki-add').addEventListener('click', () => {
@@ -3972,21 +3436,21 @@
     editingWikiId = null; saveState(); renderWikiList(); $('wiki-add-modal').classList.remove('active');
   });
 
-  $('btn-export-category').addEventListener('click', () => { const c = $('memory-category-select').value || 'all'; downloadJson(`mynote-${c}-${todayStr()}.json`, buildCategoryBackup(c)); updateMemoryStatus('保存しました'); });
+  $('btn-export-category').addEventListener('click', () => { const c = $('memory-category-select').value || 'all'; downloadJson(`mynote-${c}-${todayStr()}.json`, buildCategoryBackup(c)); updateMemoryStatus('OK'); });
   $('btn-import-category').addEventListener('click', () => $('file-import-category').click());
   $('file-import-category').addEventListener('change', e => {
     const f = e.target.files && e.target.files[0]; if (!f) return;
-    const r = new FileReader(); r.onload = () => { try { updateMemoryStatus(applyCategoryBackup(JSON.parse(r.result)) ? '読み込みました' : '読込失敗'); } catch { updateMemoryStatus('読込失敗'); } };
+    const r = new FileReader(); r.onload = () => { try { updateMemoryStatus(applyCategoryBackup(JSON.parse(r.result)) ? 'OK' : 'ERR'); } catch { updateMemoryStatus('ERR'); } };
     r.readAsText(f); e.target.value = '';
   });
   $('memory-memo-select').addEventListener('change', () => updateMemoryStatus());
-  $('btn-export-tm').addEventListener('click', () => { const p = state.pages.find(i => i.id === $('memory-memo-select').value) || getCurrentPage(); if (p) { downloadJson(`tm-${p.id}.json`, { type: 'tm', memoId: p.id, timeMachine: p.timeMachine || [] }); updateMemoryStatus('TMを保存しました'); } });
-  $('btn-export-sm').addEventListener('click', () => { const p = state.pages.find(i => i.id === $('memory-memo-select').value) || getCurrentPage(); if (p) { downloadJson(`sm-${p.id}.json`, { type: 'sm', memoId: p.id, stopMotion: p.stopMotion || [] }); updateMemoryStatus('コマ撮りを保存しました'); } });
+  $('btn-export-tm').addEventListener('click', () => { const p = state.pages.find(i => i.id === $('memory-memo-select').value) || getCurrentPage(); if (p) { downloadJson(`tm-${p.id}.json`, { type: 'tm', memoId: p.id, timeMachine: p.timeMachine || [] }); updateMemoryStatus('TM'); } });
+  $('btn-export-sm').addEventListener('click', () => { const p = state.pages.find(i => i.id === $('memory-memo-select').value) || getCurrentPage(); if (p) { downloadJson(`sm-${p.id}.json`, { type: 'sm', memoId: p.id, stopMotion: p.stopMotion || [] }); updateMemoryStatus('SM'); } });
   $('btn-import-tm').addEventListener('click', () => $('file-import-tm').click());
   $('btn-import-sm').addEventListener('click', () => $('file-import-sm').click());
   [['file-import-tm', 'timeMachine'], ['file-import-sm', 'stopMotion']].forEach(([id, key]) => $(id).addEventListener('change', e => {
     const f = e.target.files && e.target.files[0]; if (!f) return;
-    const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result), p = state.pages.find(i => i.id === $('memory-memo-select').value) || getCurrentPage(); if (!p) return; p[key] = Array.isArray(d[key]) ? d[key] : []; if (key === 'timeMachine') p.tmIndex = p.timeMachine.length - 1; saveState(); updateMemoryStatus('読み込みました'); } catch { updateMemoryStatus('読込失敗'); } };
+    const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result), p = state.pages.find(i => i.id === $('memory-memo-select').value) || getCurrentPage(); if (!p) return; p[key] = Array.isArray(d[key]) ? d[key] : []; if (key === 'timeMachine') p.tmIndex = p.timeMachine.length - 1; saveState(); updateMemoryStatus('OK'); } catch { updateMemoryStatus('ERR'); } };
     r.readAsText(f); e.target.value = '';
   }));
 
@@ -3996,72 +3460,47 @@
     const np = createEmptyPage('note', `メモ ${state.pages.filter(p => p.type !== 'diary' && p.type !== 'hospital').length + 1}`); state.pages.unshift(np); openEditor(np.id, 'notes');
   });
 
-  function bindRichEditorEvents(el, getObj, ui, onSync) {
-    el.addEventListener('input', onSync);
-    $(ui.toggleBtn).addEventListener('click', () => { const o = !$(ui.bar).classList.contains('active'); $(ui.bar).classList.toggle('active', o); $(ui.toggleBtn).classList.toggle('active', o); });
-    $(ui.sizeInput).addEventListener('input', () => applyRichTextStyleToElement(el, getObj(), 'size', $(ui.sizeInput).value, ui, onSync));
-    $(ui.boldBtn).addEventListener('pointerdown', e => { e.preventDefault(); applyRichTextStyleToElement(el, getObj(), 'bold', null, ui, onSync); });
-    $(ui.underlineBtn).addEventListener('pointerdown', e => { e.preventDefault(); applyRichTextStyleToElement(el, getObj(), 'underline', null, ui, onSync); });
-    $(ui.colorInput).addEventListener('input', () => applyRichTextStyleToElement(el, getObj(), 'color', $(ui.colorInput).value, ui, onSync));
-  }
-  bindRichEditorEvents($('pure-body-input'), getCurrentPureNote, pureStyleUi, syncPureNoteContent);
-  bindRichEditorEvents($('think-note-body'), () => getThinkNodeById(editingThinkNodeId), thinkStyleUi, syncThinkNoteContent);
+  $('pure-body-input').addEventListener('input', syncPureNoteContent);
   document.addEventListener('selectionchange', () => { if (state.activeTab === 'pureEditor' || state.activeTab === 'editor') updateWikiButtonStates(); });
+  $('btn-pure-text').addEventListener('click', () => { const o = !$('pure-text-bar').classList.contains('active'); $('pure-text-bar').classList.toggle('active', o); $('btn-pure-text').classList.toggle('active', o); });
+  $('pure-text-size').addEventListener('input', () => applyPureTextStyle('size', $('pure-text-size').value));
+  $('btn-pure-bold').addEventListener('pointerdown', e => { e.preventDefault(); applyPureTextStyle('bold'); });
+  $('btn-pure-underline').addEventListener('pointerdown', e => { e.preventDefault(); applyPureTextStyle('underline'); });
+  $('pure-text-color').addEventListener('input', () => applyPureTextStyle('color', $('pure-text-color').value));
   $('btn-pure-wiki').addEventListener('pointerdown', capturePureSelection);
   $('btn-pure-wiki').addEventListener('click', () => { const p = capturePureSelection() || lastSelectedPureText; if (p) { lastSelectedPureText = ''; openWikiPickerModal(p); } });
 
-  $('btn-think-view-map').addEventListener('click', () => { state.think.viewMode = 'map'; saveState(); renderThinkView(); });
-  $('btn-think-view-tree').addEventListener('click', () => { state.think.viewMode = 'tree'; thinkLinkMode = false; thinkLinkSrcId = null; saveState(); renderThinkView(); });
-  $('btn-think-add').addEventListener('click', () => { addThinkNode(null); renderThinkView(); });
-  $('btn-think-add-child').addEventListener('click', () => { addThinkNode(selectedThinkNodeId || null); renderThinkView(); });
-  $('btn-think-top-add-child').addEventListener('click', () => { if (selectedThinkNodeId) { addThinkNode(selectedThinkNodeId); renderThinkView(); } });
-  $('btn-think-top-edit').addEventListener('click', () => { if (selectedThinkNodeId) openThinkNoteEditor(selectedThinkNodeId); });
-  $('btn-think-top-del').addEventListener('click', () => {
-    if (!selectedThinkNodeId) return;
-    deleteThinkNodeAndChildren(selectedThinkNodeId);
-    renderThinkView();
-  });
-  $('btn-think-top-ask').addEventListener('click', () => {
-    const n = selectedThinkNodeId ? getThinkNodeById(selectedThinkNodeId) : null;
-    const t = getThinkNodeAskText(n);
-    if (t) openThinkAskModal(t, n.id);
+  $('btn-think-add').addEventListener('click', () => {
+    const idx = state.think.nodes.length;
+    const node = { id: makeId('tn'), title: `メモ ${idx + 1}`, body: '', x: 18 + (idx % 3) * 104, y: 18 + Math.floor(idx / 3) * 58 };
+    state.think.nodes.push(node); saveState(); renderThinkView(); openThinkNodeModal(node.id);
   });
   $('btn-think-link').addEventListener('click', () => { thinkLinkMode = !thinkLinkMode; thinkLinkSrcId = null; renderThinkView(); });
-  $('btn-think-align').addEventListener('click', () => { alignThinkNodesAsTree(); renderThinkView(); });
-  $('btn-think-note-ask').addEventListener('click', () => {
-    syncThinkNoteContent();
-    const n = getThinkNodeById(editingThinkNodeId), t = getThinkNodeAskText(n), id = editingThinkNodeId;
-    switchView('think');
-    if (t) openThinkAskModal(t, id);
+  $('btn-think-align').addEventListener('click', () => {
+    (state.think.nodes || []).forEach((n, i) => { n.x = 18 + (i % 3) * 108; n.y = 18 + Math.floor(i / 3) * 62; });
+    saveState(); renderThinkView();
   });
-  $('btn-think-note-del').addEventListener('click', () => { if (!editingThinkNodeId) return; deleteThinkNodeAndChildren(editingThinkNodeId); editingThinkNodeId = null; switchView('think'); });
-
-  $('btn-close-think-ask').addEventListener('click', closeThinkAskModal);
-  $('think-ask-modal').addEventListener('click', e => { if (e.target === $('think-ask-modal')) closeThinkAskModal(); });
-  $('btn-think-ask-submit').addEventListener('click', () => {
-    const target = ($('think-ask-target-text').value || '').trim();
-    const prompt = ($('think-ask-prompt-input').value || '').trim();
-    const srcId = pendingAskNodeId;
-    const combined = prompt ? `${target}\n\n${prompt}` : target;
-    closeThinkAskModal();
-    if (combined) sendThinkChatText(combined, srcId);
+  $('btn-close-think-node').addEventListener('click', () => { editingThinkNodeId = null; $('think-node-modal').classList.remove('active'); });
+  $('think-node-modal').addEventListener('click', e => { if (e.target === $('think-node-modal')) { editingThinkNodeId = null; $('think-node-modal').classList.remove('active'); } });
+  $('btn-save-think-node').addEventListener('click', () => {
+    const node = (state.think.nodes || []).find(n => n.id === editingThinkNodeId);
+    if (node) { node.title = ($('think-node-title').value || '').trim(); node.body = $('think-node-body').value || ''; saveState(); renderThinkView(); }
+    editingThinkNodeId = null; $('think-node-modal').classList.remove('active');
   });
-  $('think-ask-prompt-input').addEventListener('keydown', e => {
-    if (e.key === 'Enter') { e.preventDefault(); $('btn-think-ask-submit').click(); }
+  $('btn-delete-think-node').addEventListener('click', () => {
+    if (!editingThinkNodeId) return;
+    state.think.nodes = (state.think.nodes || []).filter(n => n.id !== editingThinkNodeId);
+    state.think.edges = (state.think.edges || []).filter(ed => ed.from !== editingThinkNodeId && ed.to !== editingThinkNodeId);
+    editingThinkNodeId = null; $('think-node-modal').classList.remove('active'); saveState(); renderThinkView();
   });
-
-  $('btn-think-api').addEventListener('click', () => { $('think-api-key-input').value = state.think.apiKey || ''; $('think-api-status').textContent = state.think.apiKey ? 'APIキー保存済み' : '未設定'; $('think-api-modal').classList.add('active'); });
-  $('btn-close-think-api').addEventListener('click', () => $('think-api-modal').classList.remove('active'));
-  $('think-api-modal').addEventListener('click', e => { if (e.target === $('think-api-modal')) $('think-api-modal').classList.remove('active'); });
-  $('btn-think-api-save').addEventListener('click', () => { state.think.apiKey = ($('think-api-key-input').value || '').trim(); saveState(); $('think-api-status').textContent = state.think.apiKey ? '保存しました' : '未設定にしました'; renderThinkView(); });
-  $('btn-think-api-clear').addEventListener('click', () => { state.think.apiKey = ''; $('think-api-key-input').value = ''; saveState(); $('think-api-status').textContent = '削除しました'; renderThinkView(); });
-  $('btn-think-api-test').addEventListener('click', async () => {
-    const k = ($('think-api-key-input').value || '').trim(); if (!k) { $('think-api-status').textContent = 'APIキーを入力してください'; return; }
-    $('think-api-status').textContent = '接続テスト中...';
-    try { await callGeminiApi(k, [{ role: 'user', text: 'OKとだけ返答してください' }]); $('think-api-status').textContent = '接続成功しました'; }
-    catch (err) { $('think-api-status').textContent = `接続失敗: ${err.message || ''}`; }
+  $('btn-think-ask-gemini').addEventListener('click', () => {
+    const node = (state.think.nodes || []).find(n => n.id === editingThinkNodeId);
+    if (node) { node.title = ($('think-node-title').value || '').trim(); node.body = $('think-node-body').value || ''; }
+    const text = [($('think-node-title').value || '').trim(), ($('think-node-body').value || '').trim()].filter(Boolean).join('\n');
+    const srcId = editingThinkNodeId; editingThinkNodeId = null; $('think-node-modal').classList.remove('active');
+    if (text) sendThinkChatText(text, srcId);
   });
-  $('btn-think-send').addEventListener('click', () => { const v = $('think-chat-input').value; if (!v.trim()) return; $('think-chat-input').value = ''; sendThinkChatText(v, selectedThinkNodeId || lastAskedThinkNodeId); });
+  $('btn-think-send').addEventListener('click', () => { const v = $('think-chat-input').value; if (!v.trim()) return; $('think-chat-input').value = ''; sendThinkChatText(v, lastAskedThinkNodeId); });
   $('think-chat-input').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('btn-think-send').click(); } });
   $('btn-think-open-gemini').addEventListener('click', () => window.open('https://gemini.google.com/', '_blank'));
   $('btn-think-clear-chat').addEventListener('click', () => { state.think.messages = []; saveState(); renderThinkView(); });
@@ -4069,13 +3508,12 @@
   document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchView(b.dataset.tab)));
   noteTitle.addEventListener('input', () => {
     if (state.activeTab === 'pureEditor') { const pn = getCurrentPureNote(); if (pn) { pn.title = noteTitle.value; saveState(); } return; }
-    if (state.activeTab === 'thinkNote') { const tn = getThinkNodeById(editingThinkNodeId); if (tn) { tn.title = noteTitle.value; saveState(); } return; }
     const p = getCurrentPage(); if (p) { p.title = noteTitle.value; saveState(); }
   });
   window.addEventListener('resize', () => { if (state.activeTab === 'editor') resizeCanvases(); });
 
   renderPureList(); renderNotesList(); renderMemoryMemoSelect();
-  switchView(['editor', 'hospital', 'schedule', 'pureEditor', 'thinkNote'].includes(state.activeTab) ? 'notes' : (state.activeTab || 'notes'));
+  switchView(['editor', 'hospital', 'schedule', 'pureEditor'].includes(state.activeTab) ? 'notes' : (state.activeTab || 'notes'));
 })();
 </script>
 </body>
