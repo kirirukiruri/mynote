@@ -1324,6 +1324,7 @@
         <div class="row-flex">
           <button class="btn btn-danger" id="btn-delete-think-node">削除</button>
           <div style="display:flex;gap:6px;">
+            <button class="btn" id="btn-think-open-note">ノート</button>
             <button class="btn" id="btn-think-ask-gemini">Geminiに聞く</button>
             <button class="btn active" id="btn-save-think-node">保存</button>
           </div>
@@ -1710,7 +1711,7 @@
     pure: $('view-pure'), pureEditor: $('view-pure-editor'), notes: $('view-notes'),
     think: $('view-think'), calendar: $('view-calendar'), hospital: $('view-hospital'),
     schedule: $('view-schedule'), wiki: $('view-wiki'), memory: $('view-memory'),
-    export: $('view-export'), editor: $('view-editor')
+    export: $('view-export'), editor: $('view-editor'), thinkNote: $('view-think-note')
   };
   const paperScroll = $('paper-scroll'), captureArea = $('capture-area'), noteTitle = $('note-title');
   const pinLayer = $('pin-layer'), mediaOverlayLayer = $('media-overlay-layer'), directMemoInput = $('direct-memo-input');
@@ -1737,6 +1738,8 @@
   let isBDrawingStroke = false, lastSelectedMemoText = '', editingWikiId = null, selectedDictKey = 'ALL';
   let wikiTabHistory = [], lastSelectedPureText = '', exportFormat = 'pdf', preparedExportResult = null;
   let thinkLinkMode = false, thinkLinkSrcId = null, editingThinkNodeId = null, lastAskedThinkNodeId = null;
+  let thinkIsSending = false, selectedThinkNodeId = null;
+  const DEFAULT_THINK_API_KEY = 'AQ.Ab8RN6JfTfyZASrpj3nLTBMzIu_F2EMO35OnLJ-T7k1m4JtRvw';
 
   const videoElementsByPartId = new Map(), mediaBoxesByPartId = new Map(), imageCache = new Map();
 
@@ -3158,12 +3161,105 @@
     editingThinkNodeId = node.id; $('think-node-title').value = node.title || ''; $('think-node-body').value = node.body || '';
     $('think-node-modal').classList.add('active');
   }
-  function sendThinkChatText(rawText, sourceNodeId = null) {
-    const text = String(rawText || '').trim(); if (!text) return;
+
+  function openThinkNodeAsNote(nodeId) {
+    const node = (state.think.nodes || []).find(n => n.id === nodeId); if (!node) return;
+    const baseTitle = (node.title || '').trim() || (node.body || '').trim().split('\n')[0] || '思考メモ';
+    let page = node.linkedPageId ? (state.pages || []).find(p => p.id === node.linkedPageId) : null;
+    if (!page) {
+      page = createEmptyPage('note', baseTitle);
+      if (node.body) {
+        page.parts.push({
+          id: makeId('part'),
+          kind: 'text',
+          text: node.body,
+          x: 140,
+          y: 90,
+          angle: 0,
+          color: '#000000',
+          fontSize: 18,
+          bold: false,
+          underline: false
+        });
+      }
+      node.linkedPageId = page.id;
+      state.pages.unshift(page);
+    } else if (node.title !== undefined) {
+      page.title = baseTitle;
+    }
+    saveState();
+    openEditor(page.id, 'think');
+  }
+
+  async function callThinkGeminiApi(history) {
+    const apiKey = (state.think && state.think.apiKey) ? String(state.think.apiKey).trim() : DEFAULT_THINK_API_KEY;
+    const models = ['gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-2.0-flash'];
+    const contents = (history || []).slice(-16).map(m => ({
+      role: m.role === 'assistant' ? 'model' : 'user',
+      parts: [{ text: String(m.text || '') }]
+    }));
+    let lastErr = null;
+    for (const model of models) {
+      const delays = [1000, 2000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+            body: JSON.stringify({
+              systemInstruction: {
+                parts: [{ text: 'ユーザーの思考やメモに寄り添い、押し付けがましく「〜について教えてください」といった定型前置きをせず、相談相手として自然な日本語で丁寧に返答してください。' }]
+              },
+              contents
+            })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            const msg = (data && data.error && data.error.message) || `HTTP ${res.status}`;
+            lastErr = new Error(`[${model}] ${msg}`);
+            if (res.status === 429 && attempt < delays.length) {
+              await new Promise(r => setTimeout(r, delays[attempt]));
+              continue;
+            }
+            break;
+          }
+          const parts = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
+          return (parts ? parts.map(p => p.text || '').join('').trim() : '') || '(返答がありませんでした)';
+        } catch (err) {
+          lastErr = err;
+          if (attempt < delays.length) {
+            await new Promise(r => setTimeout(r, delays[attempt]));
+            continue;
+          }
+        }
+      }
+    }
+    throw lastErr || new Error('Gemini APIに接続できませんでした');
+  }
+
+  async function sendThinkChatText(rawText, sourceNodeId = null) {
+    const text = String(rawText || '').trim(); if (!text || thinkIsSending) return;
     copyTextFallback(text);
     if (sourceNodeId) lastAskedThinkNodeId = sourceNodeId;
     state.think.messages.push({ id: makeId('tm'), role: 'user', text });
     saveState(); renderThinkView();
+    thinkIsSending = true;
+    const waitId = makeId('tm');
+    state.think.messages.push({ id: waitId, role: 'assistant', text: '…' });
+    renderThinkView();
+    try {
+      const reply = await callThinkGeminiApi(state.think.messages.filter(m => m.id !== waitId));
+      const target = state.think.messages.find(m => m.id === waitId);
+      if (target) target.text = reply;
+    } catch (err) {
+      const target = state.think.messages.find(m => m.id === waitId);
+      if (target) target.text = `接続エラー: ${(err && err.message) || '通信に失敗しました'}`;
+    } finally {
+      thinkIsSending = false;
+      saveState();
+      renderThinkView();
+    }
   }
 
   function openEditor(pageId, from = 'notes') {
@@ -3178,17 +3274,20 @@
   function switchView(tab) {
     if (directMemoInput.classList.contains('active')) commitDirectMemoInput();
     state.activeTab = tab;
-    Object.keys(views).forEach(k => views[k].classList.toggle('active', k === tab));
-    const hl = (tab === 'hospital' || tab === 'schedule') ? 'calendar' : (tab === 'pureEditor' ? 'pure' : tab);
+    Object.keys(views).forEach(k => { if (views[k]) views[k].classList.toggle('active', k === tab); });
+    const hl = (tab === 'hospital' || tab === 'schedule') ? 'calendar' : (tab === 'pureEditor' ? 'pure' : (tab === 'thinkNote' ? 'think' : tab));
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === hl));
-    const isEd = tab === 'editor', isH = tab === 'hospital', isS = tab === 'schedule', isP = tab === 'pureEditor', isSub = isEd || isH || isS || isP;
+    const isEd = tab === 'editor', isH = tab === 'hospital', isS = tab === 'schedule', isP = tab === 'pureEditor', isT = tab === 'thinkNote', isSub = isEd || isH || isS || isP || isT;
     tabbar.classList.toggle('hidden', isSub);
     $('btn-back').style.display = isSub ? 'inline-block' : 'none';
-    noteTitle.style.display = (isEd || isH || isP) ? 'inline-block' : 'none';
-    $('topbar-title').style.display = (isEd || isH || isP) ? 'none' : 'inline-block';
+    noteTitle.style.display = (isEd || isH || isP || isT) ? 'inline-block' : 'none';
+    $('topbar-title').style.display = (isEd || isH || isP || isT) ? 'none' : 'inline-block';
     $('btn-freeboard').style.display = isEd ? 'inline-block' : 'none';
     $('btn-fb-lock').style.display = (isEd && freeboardEnabled) ? 'inline-block' : 'none';
     $('btn-pure-text').style.display = $('btn-pure-wiki').style.display = isP ? 'inline-block' : 'none';
+    if ($('btn-think-note-text')) $('btn-think-note-text').style.display = isT ? 'inline-block' : 'none';
+    if ($('btn-think-note-ask')) $('btn-think-note-ask').style.display = isT ? 'inline-block' : 'none';
+    if ($('btn-think-note-del')) $('btn-think-note-del').style.display = isT ? 'inline-block' : 'none';
     $('btn-new').style.display = (isSub || ['think', 'wiki', 'memory', 'export'].includes(tab)) ? 'none' : 'inline-block';
     $('topbar-title').textContent = { pure: 'ピュアノート', notes: 'ノート', think: '思考', calendar: 'カレンダー', wiki: '辞典', memory: '記憶', export: '出力', schedule: 'スケジュール' }[tab] || 'ノート';
     if (!isEd && freeboardEnabled) setFreeboardEnabled(false);
@@ -3272,11 +3371,24 @@
     ['pages', 'notes', 'diaries'].forEach(k => { if (Array.isArray(d[k])) { state.pages = mergeById(state.pages, d[k]); ok = true; } });
     if (d.think && typeof d.think === 'object') {
       if (Array.isArray(d.think.nodes)) state.think.nodes = mergeById(state.think.nodes, d.think.nodes);
-      if (Array.isArray(d.think.edges)) { const ks = new Set((state.think.edges || []).map(e => `${e.from}->${e.to}`)); d.think.edges.forEach(e => { if (e && e.from && e.to && !ks.has(`${e.from}->${e.to}`)) { state.think.edges.push(e); ks.add(`${e.from}->${e.to}`); } }); }
+      if (Array.isArray(d.think.edges)) {
+        const ks = new Set((state.think.edges || []).map(e => `${e.from}->${e.to}`));
+        d.think.edges.forEach(e => {
+          if (e && e.from && e.to && !ks.has(`${e.from}->${e.to}`)) {
+            state.think.edges.push(e);
+            ks.add(`${e.from}->${e.to}`);
+          }
+        });
+      }
       if (Array.isArray(d.think.messages)) state.think.messages = mergeById(state.think.messages, d.think.messages);
       ok = true;
     }
-    if (d.schedules && typeof d.schedules === 'object') { Object.keys(d.schedules).forEach(ds => { state.schedules[ds] = Object.assign(state.schedules[ds] || {}, d.schedules[ds]); }); ok = true; }
+    if (d.schedules && typeof d.schedules === 'object') {
+      Object.keys(d.schedules).forEach(ds => {
+        state.schedules[ds] = Object.assign(state.schedules[ds] || {}, d.schedules[ds]);
+      });
+      ok = true;
+    }
     if (Array.isArray(d.wiki)) { state.wiki = mergeById(state.wiki, d.wiki); ok = true; }
     if (ok) { saveState(); renderPureList(); renderNotesList(); renderThinkView(); renderCalendar(); renderWikiList(); renderMemoryMemoSelect(); }
     return ok;
@@ -3285,6 +3397,15 @@
   function closeAllBottomSubBars(ex = '') {
     [['nib-bar', 'btn-nib'], ['size-bar', 'btn-size'], ['sensitivity-bar', 'btn-sensitivity'], ['shape-text-bar', 'btn-shape-text']].forEach(([b, btn]) => {
       if (b !== ex) { $(b).classList.remove('active'); $(btn).classList.remove('active'); }
+    });
+  }
+
+  // === 11. イベントバインド・初期起動 ===
+          renderThinkView(); return;
+        }
+        openThinkNodeAsNote(node.id);
+      });
+      mapArea.appendChild(el);
     });
   }
 
@@ -3475,22 +3596,22 @@
     const node = { id: makeId('tn'), title: `メモ ${idx + 1}`, body: '', x: 18 + (idx % 3) * 104, y: 18 + Math.floor(idx / 3) * 58 };
     state.think.nodes.push(node); saveState(); renderThinkView(); openThinkNodeModal(node.id);
   });
-  $('btn-think-link').addEventListener('click', () => { thinkLinkMode = !thinkLinkMode; thinkLinkSrcId = null; renderThinkView(); });
-  $('btn-think-align').addEventListener('click', () => {
-    (state.think.nodes || []).forEach((n, i) => { n.x = 18 + (i % 3) * 108; n.y = 18 + Math.floor(i / 3) * 62; });
-    saveState(); renderThinkView();
-  });
-  $('btn-close-think-node').addEventListener('click', () => { editingThinkNodeId = null; $('think-node-modal').classList.remove('active'); });
-  $('think-node-modal').addEventListener('click', e => { if (e.target === $('think-node-modal')) { editingThinkNodeId = null; $('think-node-modal').classList.remove('active'); } });
-  $('btn-save-think-node').addEventListener('click', () => {
+  $('btn-think-open-note').addEventListener('click', () => {
     const node = (state.think.nodes || []).find(n => n.id === editingThinkNodeId);
-    if (node) { node.title = ($('think-node-title').value || '').trim(); node.body = $('think-node-body').value || ''; saveState(); renderThinkView(); }
-    editingThinkNodeId = null; $('think-node-modal').classList.remove('active');
+    if (node) {
+      node.title = ($('think-node-title').value || '').trim();
+      node.body = $('think-node-body').value || '';
+    }
+    const targetId = editingThinkNodeId;
+    editingThinkNodeId = null;
+    $('think-node-modal').classList.remove('active');
+    if (targetId) openThinkNodeAsNote(targetId);
   });
   $('btn-delete-think-node').addEventListener('click', () => {
     if (!editingThinkNodeId) return;
     state.think.nodes = (state.think.nodes || []).filter(n => n.id !== editingThinkNodeId);
     state.think.edges = (state.think.edges || []).filter(ed => ed.from !== editingThinkNodeId && ed.to !== editingThinkNodeId);
+    if (lastAskedThinkNodeId === editingThinkNodeId) lastAskedThinkNodeId = null;
     editingThinkNodeId = null; $('think-node-modal').classList.remove('active'); saveState(); renderThinkView();
   });
   $('btn-think-ask-gemini').addEventListener('click', () => {
@@ -3513,7 +3634,7 @@
   window.addEventListener('resize', () => { if (state.activeTab === 'editor') resizeCanvases(); });
 
   renderPureList(); renderNotesList(); renderMemoryMemoSelect();
-  switchView(['editor', 'hospital', 'schedule', 'pureEditor'].includes(state.activeTab) ? 'notes' : (state.activeTab || 'notes'));
+  switchView(['editor', 'hospital', 'schedule', 'pureEditor', 'thinkNote'].includes(state.activeTab) ? 'notes' : (state.activeTab || 'notes'));
 })();
 </script>
 </body>
