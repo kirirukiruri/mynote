@@ -796,7 +796,7 @@
 
 
 
-  /* ピュアノート編集（文字スタイル対応） */
+  /* ピュアノート編集 */
 
   #view-pure-editor.active { display: flex; flex-direction: column; padding: 8px; gap: 6px; overflow: hidden; }
 
@@ -854,19 +854,15 @@
 
 
 
-  /* 思考タブ（左マップ＋右Gemini対話） */
+  /* 思考タブ（上：マップ⇔階層ツリー ／ 下：Gemini対話） */
 
   #view-think.active { display: flex; flex-direction: column; padding: 6px; gap: 6px; overflow: hidden; }
 
   .think-split {
 
-    flex: 1; display: grid; grid-template-columns: 1.15fr 1fr; gap: 6px; min-height: 0;
+    flex: 1; display: grid; grid-template-columns: 1fr; grid-template-rows: 1.15fr 1fr;
 
-  }
-
-  @media (max-width: 600px) {
-
-    .think-split { grid-template-columns: 1fr; grid-template-rows: 1.1fr 1fr; }
+    gap: 6px; min-height: 0;
 
   }
 
@@ -892,19 +888,19 @@
 
     flex: 1; position: relative; overflow: auto; background: var(--paper);
 
-    touch-action: none;
+    touch-action: none; min-height: 0;
 
   }
 
   .think-edges-svg {
 
-    position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+    position: absolute; inset: 0; width: 1400px; height: 900px; pointer-events: none;
 
   }
 
   .think-node {
 
-    position: absolute; min-width: 84px; max-width: 150px;
+    position: absolute; min-width: 96px; max-width: 170px;
 
     padding: 6px 8px; border: 1.5px solid var(--ink); border-radius: 7px;
 
@@ -914,9 +910,79 @@
 
     user-select: none; -webkit-user-select: none; touch-action: none;
 
+    display: flex; flex-direction: column; gap: 4px;
+
   }
 
+  .think-node.selected { box-shadow: 0 0 0 2px var(--dark-gray); }
+
   .think-node.link-src { background: var(--accent); color: #ffffff; }
+
+  .think-node-actions {
+
+    display: flex; justify-content: flex-end; gap: 4px;
+
+  }
+
+  .think-mini-btn {
+
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+
+    border-radius: 5px; padding: 2px 5px; font-size: 10px; font-weight: 700; cursor: pointer;
+
+  }
+
+  .think-node.link-src .think-mini-btn { background: #ffffff; color: #000000; }
+
+
+
+  .think-tree-area {
+
+    flex: 1; overflow-y: auto; padding: 6px; background: var(--paper);
+
+    display: none; flex-direction: column; gap: 4px; min-height: 0;
+
+  }
+
+  .think-tree-area.active { display: flex; }
+
+  .think-tree-row {
+
+    display: flex; align-items: center; gap: 5px;
+
+    padding: 6px 8px; border: 1px solid var(--line); border-radius: 7px;
+
+    background: var(--surface); cursor: pointer;
+
+  }
+
+  .think-tree-row.selected { border-color: var(--ink); background: var(--paper); }
+
+  .think-tree-toggle {
+
+    width: 22px; height: 22px; border: 1px solid var(--line); border-radius: 5px;
+
+    background: var(--paper); color: var(--ink); font-size: 11px; font-weight: 700;
+
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; cursor: pointer;
+
+  }
+
+  .think-tree-title {
+
+    flex: 1; min-width: 0; font-size: 12px; font-weight: 700; color: var(--ink);
+
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+
+  }
+
+
+
+  /* 思考項目のノート編集画面 */
+
+  #view-think-note.active { display: flex; flex-direction: column; padding: 8px; gap: 6px; overflow: hidden; }
+
+
 
   .think-chat-log {
 
@@ -996,6 +1062,12 @@
 
       <button class="btn wiki-trigger-btn" id="btn-pure-wiki" style="display:none;">辞典</button>
 
+      <button class="btn" id="btn-think-note-text" style="display:none;">文字</button>
+
+      <button class="btn active" id="btn-think-note-ask" style="display:none;">Geminiに聞く</button>
+
+      <button class="btn btn-danger" id="btn-think-note-del" style="display:none;">削除</button>
+
     </div>
 
     <div class="topbar-right">
@@ -1058,6 +1130,8 @@
 
 
 
+    <!-- 思考タブ（上：マインドマップ⇔階層ツリー ／ 下：Geminiチャット） -->
+
     <section id="view-think" class="view">
 
       <div class="think-split">
@@ -1066,7 +1140,13 @@
 
           <div class="think-pane-bar">
 
-            <button class="btn" id="btn-think-add">＋メモ</button>
+            <button class="btn active" id="btn-think-view-map">マップ</button>
+
+            <button class="btn" id="btn-think-view-tree">階層</button>
+
+            <button class="btn" id="btn-think-add">＋項目</button>
+
+            <button class="btn" id="btn-think-add-child">＋子</button>
 
             <button class="btn" id="btn-think-link">線つなぎ</button>
 
@@ -1080,6 +1160,8 @@
 
           </div>
 
+          <div class="think-tree-area" id="think-tree-area"></div>
+
         </div>
 
         <div class="think-pane">
@@ -1089,6 +1171,8 @@
             <strong style="font-size:12px;">Gemini</strong>
 
             <div style="display:flex;gap:4px;">
+
+              <button class="btn" id="btn-think-api">API</button>
 
               <button class="btn" id="btn-think-open-gemini">開く</button>
 
@@ -1102,7 +1186,7 @@
 
           <div class="think-chat-form">
 
-            <input type="text" id="think-chat-input" class="search-input" style="flex:1;">
+            <input type="text" id="think-chat-input" class="search-input" style="flex:1;" placeholder="Geminiに相談する">
 
             <button class="btn active" id="btn-think-send">送る</button>
 
@@ -1116,35 +1200,71 @@
 
 
 
-    <div class="modal-backdrop" id="think-node-modal">
+    <!-- 思考項目のノート編集画面 -->
+
+    <section id="view-think-note" class="view">
+
+      <div class="top-sub-bar" id="think-note-text-bar" style="border:1px solid var(--line);border-radius:8px;">
+
+        <span style="font-weight:700;">大きさ</span>
+
+        <input type="range" id="think-note-size" min="12" max="48" value="15" style="width:90px;">
+
+        <span id="think-note-size-label" style="min-width:32px;font-weight:700;">15px</span>
+
+        <button class="btn" id="btn-think-note-bold"><strong>B</strong></button>
+
+        <button class="btn" id="btn-think-note-underline"><span style="text-decoration:underline;">U</span></button>
+
+        <label class="color-picker-wrap" style="padding:3px 6px;">
+
+          <span class="color-swatch" id="think-note-color-swatch" style="background:#000000;"></span>
+
+          <span style="font-size:11px;font-weight:700;">色</span>
+
+          <input type="color" id="think-note-color" value="#000000" style="position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;">
+
+        </label>
+
+      </div>
+
+      <div id="think-note-body" class="pure-editor-area" contenteditable="true"></div>
+
+    </section>
+
+
+
+    <!-- Gemini API設定モーダル -->
+
+    <div class="modal-backdrop" id="think-api-modal">
 
       <div class="modal-sheet">
 
         <div class="row-flex">
 
-          <strong style="font-size:14px;">メモ</strong>
+          <strong style="font-size:14px;">Gemini API設定</strong>
 
-          <button class="btn" id="btn-close-think-node">閉じる</button>
+          <button class="btn" id="btn-close-think-api">閉じる</button>
 
         </div>
 
-        <input type="text" id="think-node-title" class="search-input" placeholder="見出し">
-
-        <textarea id="think-node-body" class="hospital-textarea" style="min-height:110px;"></textarea>
+        <input type="password" id="think-api-key-input" class="search-input" placeholder="APIキーを入力">
 
         <div class="row-flex">
 
-          <button class="btn btn-danger" id="btn-delete-think-node">削除</button>
+          <button class="btn" id="btn-think-api-test">接続テスト</button>
 
           <div style="display:flex;gap:6px;">
 
-            <button class="btn" id="btn-think-ask-gemini">Geminiに聞く</button>
+            <button class="btn btn-danger" id="btn-think-api-clear">削除</button>
 
-            <button class="btn active" id="btn-save-think-node">保存</button>
+            <button class="btn active" id="btn-think-api-save">保存</button>
 
           </div>
 
         </div>
+
+        <div class="card-sub" id="think-api-status"></div>
 
       </div>
 
@@ -1528,8 +1648,6 @@
 
 
 
-      <!-- マンガバー（1行スクロール式） -->
-
       <div class="top-sub-bar" id="manga-bar">
 
         <button class="btn" id="btn-manga-4koma">簡単4コマ</button>
@@ -1872,7 +1990,7 @@
 
       pureNotes: [],
 
-      think: { nodes: [], edges: [], messages: [] },
+      think: { nodes: [], edges: [], messages: [], viewMode: 'map', apiKey: '' },
 
       wiki: [],
 
@@ -1910,13 +2028,21 @@
 
       if (!Array.isArray(parsed.pureNotes)) parsed.pureNotes = [];
 
-      if (!parsed.think || typeof parsed.think !== 'object') parsed.think = { nodes: [], edges: [], messages: [] };
+      if (!parsed.think || typeof parsed.think !== 'object') {
+
+        parsed.think = { nodes: [], edges: [], messages: [], viewMode: 'map', apiKey: '' };
+
+      }
 
       if (!Array.isArray(parsed.think.nodes)) parsed.think.nodes = [];
 
       if (!Array.isArray(parsed.think.edges)) parsed.think.edges = [];
 
       if (!Array.isArray(parsed.think.messages)) parsed.think.messages = [];
+
+      if (parsed.think.viewMode !== 'tree') parsed.think.viewMode = 'map';
+
+      if (typeof parsed.think.apiKey !== 'string') parsed.think.apiKey = '';
 
       if (!Array.isArray(parsed.wiki)) parsed.wiki = [];
 
@@ -1979,6 +2105,8 @@
     notes: $('view-notes'),
 
     think: $('view-think'),
+
+    thinkNote: $('view-think-note'),
 
     calendar: $('view-calendar'),
 
@@ -2134,13 +2262,19 @@
 
   let preparedExportResult = null;
 
+
+
   let thinkLinkMode = false;
 
   let thinkLinkSrcId = null;
 
+  let selectedThinkNodeId = null;
+
   let editingThinkNodeId = null;
 
   let lastAskedThinkNodeId = null;
+
+  let thinkIsSending = false;
 
 
 
@@ -5823,7 +5957,7 @@
 
       if (nLen > 0 || mLen > 0) {
 
-        list.push({ key: 'think:all', cat: 'think', badge: '思考', title: '思考マップ', sub: `メモ${nLen} / ログ${mLen}`, data: state.think });
+        list.push({ key: 'think:all', cat: 'think', badge: '思考', title: '思考マップ', sub: `項目${nLen} / 会話${mLen}`, data: state.think });
 
       }
 
@@ -6077,9 +6211,9 @@
 
           if (!a || !b) return;
 
-          g.beginPath(); g.moveTo(mx + 20 + a.x * 1.4 + 45, y + 20 + a.y * 1.4 + 16);
+          g.beginPath(); g.moveTo(mx + 20 + (a.x || 10) * 1.4 + 45, y + 20 + (a.y || 10) * 1.4 + 16);
 
-          g.lineTo(mx + 20 + b.x * 1.4 + 45, y + 20 + b.y * 1.4 + 16); g.stroke();
+          g.lineTo(mx + 20 + (b.x || 10) * 1.4 + 45, y + 20 + (b.y || 10) * 1.4 + 16); g.stroke();
 
         });
 
@@ -6093,7 +6227,7 @@
 
           g.fillStyle = '#111111'; g.font = `700 16px ${FONT_FAMILY}`;
 
-          g.fillText((n.title || n.body || 'メモ').slice(0, 9), nx + 8, ny + 24);
+          g.fillText((n.title || n.body || '項目').slice(0, 9), nx + 8, ny + 24);
 
         });
 
@@ -6103,7 +6237,7 @@
 
         for (const n of nodes) {
 
-          const txt = `${n.title || 'メモ'}: ${n.body || ''}`;
+          const txt = `${n.title || '項目'}: ${n.body || ''}`;
 
           const lines = wrapTextLines(g, txt, innerW - 16);
 
@@ -6625,7 +6759,7 @@
 
   // =========================================================================
 
-  // 10. 辞書（あ〜ん・A〜Z）・ノート一覧・ピュアノート・思考・カレンダー・記憶タブ
+  // 10. 辞書（あ〜ん・A〜Z）・ノート一覧・ピュアノート・思考（マップ⇔階層＆Gemini API）・カレンダー・記憶タブ
 
   // =========================================================================
 
@@ -7007,17 +7141,11 @@
 
 
 
-  function applyPureTextStyle(action, value) {
+  function applyRichTextStyleToElement(el, targetObj, ids, action, value, afterSync) {
 
-    const el = $('pure-body-input');
+    if (!el || !targetObj) return;
 
-    const p = getCurrentPureNote();
-
-    if (!el || !p) return;
-
-    if (!p.style) p.style = { fontSize: 15, color: '#000000', bold: false, underline: false };
-
-
+    if (!targetObj.style) targetObj.style = { fontSize: 15, color: '#000000', bold: false, underline: false };
 
     const sel = window.getSelection();
 
@@ -7033,11 +7161,11 @@
 
       } else {
 
-        p.style.bold = !p.style.bold;
+        targetObj.style.bold = !targetObj.style.bold;
 
-        el.style.fontWeight = p.style.bold ? '700' : '400';
+        el.style.fontWeight = targetObj.style.bold ? '700' : '400';
 
-        $('btn-pure-bold').classList.toggle('active', p.style.bold);
+        $(ids.bold).classList.toggle('active', targetObj.style.bold);
 
       }
 
@@ -7049,19 +7177,19 @@
 
       } else {
 
-        p.style.underline = !p.style.underline;
+        targetObj.style.underline = !targetObj.style.underline;
 
-        el.style.textDecoration = p.style.underline ? 'underline' : 'none';
+        el.style.textDecoration = targetObj.style.underline ? 'underline' : 'none';
 
-        $('btn-pure-underline').classList.toggle('active', p.style.underline);
+        $(ids.underline).classList.toggle('active', targetObj.style.underline);
 
       }
 
     } else if (action === 'color') {
 
-      p.style.color = value;
+      targetObj.style.color = value;
 
-      $('pure-color-swatch').style.background = value;
+      $(ids.swatch).style.background = value;
 
       if (hasSel) {
 
@@ -7077,9 +7205,9 @@
 
       const px = Math.max(12, Math.min(48, Number(value) || 15));
 
-      p.style.fontSize = px;
+      targetObj.style.fontSize = px;
 
-      $('pure-text-size-label').textContent = px + 'px';
+      $(ids.sizeLabel).textContent = px + 'px';
 
       if (hasSel) {
 
@@ -7111,13 +7239,39 @@
 
     }
 
-    syncPureNoteContent();
+    if (afterSync) afterSync();
 
   }
 
 
 
-  // 思考タブ関連（左マップ・小窓・自分の言葉のままGemini連携）
+  function applyPureTextStyle(action, value) {
+
+    applyRichTextStyleToElement(
+
+      $('pure-body-input'),
+
+      getCurrentPureNote(),
+
+      { bold: 'btn-pure-bold', underline: 'btn-pure-underline', swatch: 'pure-color-swatch', sizeLabel: 'pure-text-size-label' },
+
+      action,
+
+      value,
+
+      syncPureNoteContent
+
+    );
+
+  }
+
+
+
+  // =========================================================================
+
+  // 思考タブ（上：マップ⇔階層ツリー・クリックでノート編集 ／ 下：Gemini API連携）
+
+  // =========================================================================
 
   function copyTextFallback(text) {
 
@@ -7139,13 +7293,501 @@
 
 
 
+  function getThinkNodeById(id) {
+
+    return (state.think && Array.isArray(state.think.nodes))
+
+      ? state.think.nodes.find(n => n.id === id) || null
+
+      : null;
+
+  }
+
+
+
+  function ensureThinkTreeParentLinks() {
+
+    const nodes = state.think.nodes || [];
+
+    const edges = state.think.edges || [];
+
+    const nodeIds = new Set(nodes.map(n => n.id));
+
+    nodes.forEach(n => {
+
+      if (n.parentId && !nodeIds.has(n.parentId)) n.parentId = null;
+
+      if (n.parentId === undefined) {
+
+        const incoming = edges.find(ed => ed.to === n.id && nodeIds.has(ed.from) && ed.from !== n.id);
+
+        n.parentId = incoming ? incoming.from : null;
+
+      }
+
+    });
+
+  }
+
+
+
+  function isThinkDescendant(ancestorId, candidateId) {
+
+    let cur = getThinkNodeById(candidateId);
+
+    const guard = new Set();
+
+    while (cur && cur.parentId && !guard.has(cur.id)) {
+
+      guard.add(cur.id);
+
+      if (cur.parentId === ancestorId) return true;
+
+      cur = getThinkNodeById(cur.parentId);
+
+    }
+
+    return false;
+
+  }
+
+
+
+  function createThinkNode(parentId = null, title = '', body = '') {
+
+    ensureThinkTreeParentLinks();
+
+    const nodes = state.think.nodes || [];
+
+    const parent = parentId ? getThinkNodeById(parentId) : null;
+
+    const siblingCount = nodes.filter(n => (n.parentId || null) === (parent ? parent.id : null)).length;
+
+    const newNode = {
+
+      id: makeId('tn'),
+
+      parentId: parent ? parent.id : null,
+
+      title: title || `項目 ${nodes.length + 1}`,
+
+      body: body || '',
+
+      bodyHtml: '',
+
+      collapsed: false,
+
+      x: parent ? (parent.x || 20) + 140 : 18 + (siblingCount % 3) * 140,
+
+      y: parent ? (parent.y || 20) + siblingCount * 66 : 18 + Math.floor(siblingCount / 3) * 74
+
+    };
+
+    state.think.nodes.push(newNode);
+
+    if (parent) {
+
+      state.think.edges.push({ from: parent.id, to: newNode.id });
+
+      parent.collapsed = false;
+
+    }
+
+    selectedThinkNodeId = newNode.id;
+
+    saveState();
+
+    return newNode;
+
+  }
+
+
+
+  function deleteThinkNodeById(nodeId) {
+
+    const target = getThinkNodeById(nodeId);
+
+    if (!target) return;
+
+    const fallbackParent = target.parentId || null;
+
+    (state.think.nodes || []).forEach(n => {
+
+      if (n.parentId === nodeId) n.parentId = fallbackParent;
+
+    });
+
+    state.think.nodes = (state.think.nodes || []).filter(n => n.id !== nodeId);
+
+    state.think.edges = (state.think.edges || []).filter(ed => ed.from !== nodeId && ed.to !== nodeId);
+
+    if (selectedThinkNodeId === nodeId) selectedThinkNodeId = fallbackParent;
+
+    if (editingThinkNodeId === nodeId) editingThinkNodeId = null;
+
+    if (lastAskedThinkNodeId === nodeId) lastAskedThinkNodeId = fallbackParent;
+
+    saveState();
+
+  }
+
+
+
+  function alignThinkNodesLayout() {
+
+    ensureThinkTreeParentLinks();
+
+    const nodes = state.think.nodes || [];
+
+    const byParent = new Map();
+
+    nodes.forEach(n => {
+
+      const k = n.parentId || '__ROOT__';
+
+      if (!byParent.has(k)) byParent.set(k, []);
+
+      byParent.get(k).push(n);
+
+    });
+
+    let row = 0;
+
+    const visited = new Set();
+
+    function place(node, depth) {
+
+      if (visited.has(node.id)) return;
+
+      visited.add(node.id);
+
+      node.x = 18 + depth * 155;
+
+      node.y = 18 + row * 68;
+
+      row++;
+
+      const children = byParent.get(node.id) || [];
+
+      children.forEach(ch => place(ch, depth + 1));
+
+    }
+
+    (byParent.get('__ROOT__') || []).forEach(root => place(root, 0));
+
+    nodes.forEach(n => { if (!visited.has(n.id)) place(n, 0); });
+
+    saveState();
+
+    renderThinkView();
+
+  }
+
+
+
+  function getThinkNodeAskText(node) {
+
+    if (!node) return '';
+
+    return [String(node.title || '').trim(), String(node.body || '').trim()].filter(Boolean).join('\n');
+
+  }
+
+
+
+  function askGeminiFromThinkNode(nodeId) {
+
+    const node = getThinkNodeById(nodeId);
+
+    if (!node) return;
+
+    const text = getThinkNodeAskText(node);
+
+    if (!text) return;
+
+    selectedThinkNodeId = node.id;
+
+    lastAskedThinkNodeId = node.id;
+
+    if (state.activeTab !== 'think') switchView('think');
+
+    sendThinkChatText(text, node.id);
+
+  }
+
+
+
+  function openThinkNote(nodeId) {
+
+    const node = getThinkNodeById(nodeId);
+
+    if (!node) return;
+
+    selectedThinkNodeId = node.id;
+
+    editingThinkNodeId = node.id;
+
+    backTargetView = 'think';
+
+    switchView('thinkNote');
+
+    noteTitle.value = node.title || '';
+
+    const el = $('think-note-body');
+
+    const st = node.style || { fontSize: 15, color: '#000000', bold: false, underline: false };
+
+    el.style.fontSize = (st.fontSize || 15) + 'px';
+
+    el.style.color = st.color || '#000000';
+
+    el.style.fontWeight = st.bold ? '700' : '400';
+
+    el.style.textDecoration = st.underline ? 'underline' : 'none';
+
+    $('think-note-size').value = st.fontSize || 15;
+
+    $('think-note-size-label').textContent = (st.fontSize || 15) + 'px';
+
+    $('think-note-color').value = st.color || '#000000';
+
+    $('think-note-color-swatch').style.background = st.color || '#000000';
+
+    $('btn-think-note-bold').classList.toggle('active', Boolean(st.bold));
+
+    $('btn-think-note-underline').classList.toggle('active', Boolean(st.underline));
+
+    $('think-note-text-bar').classList.remove('active');
+
+    $('btn-think-note-text').classList.remove('active');
+
+    if (typeof node.bodyHtml === 'string' && node.bodyHtml.length > 0) {
+
+      el.innerHTML = node.bodyHtml;
+
+    } else {
+
+      el.innerText = node.body || '';
+
+    }
+
+    saveState();
+
+  }
+
+
+
+  function syncThinkNoteContent() {
+
+    const node = getThinkNodeById(editingThinkNodeId);
+
+    const el = $('think-note-body');
+
+    if (!node || !el) return;
+
+    node.body = el.innerText || '';
+
+    node.bodyHtml = el.innerHTML || '';
+
+    saveState();
+
+  }
+
+
+
+  function applyThinkNoteStyle(action, value) {
+
+    applyRichTextStyleToElement(
+
+      $('think-note-body'),
+
+      getThinkNodeById(editingThinkNodeId),
+
+      { bold: 'btn-think-note-bold', underline: 'btn-think-note-underline', swatch: 'think-note-color-swatch', sizeLabel: 'think-note-size-label' },
+
+      action,
+
+      value,
+
+      syncThinkNoteContent
+
+    );
+
+  }
+
+
+
+  function drawThinkEdgesSvg() {
+
+    const svg = $('think-edges-svg');
+
+    const nodes = state.think.nodes || [];
+
+    const edges = state.think.edges || [];
+
+    svg.innerHTML = edges.map(ed => {
+
+      const a = nodes.find(n => n.id === ed.from);
+
+      const b = nodes.find(n => n.id === ed.to);
+
+      if (!a || !b) return '';
+
+      return `<line x1="${(a.x || 20) + 56}" y1="${(a.y || 20) + 22}" x2="${(b.x || 20) + 56}" y2="${(b.y || 20) + 22}" stroke="#4a4a4a" stroke-width="1.5" />`;
+
+    }).join('');
+
+  }
+
+
+
+  function renderThinkTreeArea() {
+
+    ensureThinkTreeParentLinks();
+
+    const treeEl = $('think-tree-area');
+
+    const nodes = state.think.nodes || [];
+
+    if (nodes.length === 0) { treeEl.innerHTML = ''; return; }
+
+
+
+    const byParent = new Map();
+
+    nodes.forEach(n => {
+
+      const k = n.parentId || '__ROOT__';
+
+      if (!byParent.has(k)) byParent.set(k, []);
+
+      byParent.get(k).push(n);
+
+    });
+
+
+
+    const rows = [];
+
+    const visited = new Set();
+
+    function walk(node, depth) {
+
+      if (visited.has(node.id)) return;
+
+      visited.add(node.id);
+
+      const children = byParent.get(node.id) || [];
+
+      rows.push({ node, depth, hasChildren: children.length > 0 });
+
+      if (!node.collapsed) children.forEach(ch => walk(ch, depth + 1));
+
+    }
+
+    (byParent.get('__ROOT__') || []).forEach(r => walk(r, 0));
+
+    nodes.forEach(n => { if (!visited.has(n.id)) walk(n, 0); });
+
+
+
+    treeEl.innerHTML = rows.map(({ node, depth, hasChildren }) => `
+
+      <div class="think-tree-row ${selectedThinkNodeId === node.id ? 'selected' : ''}" data-nid="${esc(node.id)}" style="margin-left:${Math.min(6, depth) * 16}px;">
+
+        <button type="button" class="think-tree-toggle" data-toggle-id="${esc(node.id)}" style="visibility:${hasChildren ? 'visible' : 'hidden'};">${node.collapsed ? '＋' : '－'}</button>
+
+        <span class="think-tree-title">${esc(node.title || (node.body || '').slice(0, 18) || '項目')}</span>
+
+        <button type="button" class="think-mini-btn think-tree-add-child" data-cid="${esc(node.id)}">＋子</button>
+
+        <button type="button" class="think-mini-btn think-tree-ask" data-aid="${esc(node.id)}">聞く</button>
+
+      </div>`).join('');
+
+
+
+    treeEl.querySelectorAll('.think-tree-toggle').forEach(btn => {
+
+      btn.addEventListener('click', e => {
+
+        e.stopPropagation();
+
+        const n = getThinkNodeById(btn.dataset.toggleId);
+
+        if (!n) return;
+
+        n.collapsed = !n.collapsed;
+
+        saveState(); renderThinkTreeArea();
+
+      });
+
+    });
+
+    treeEl.querySelectorAll('.think-tree-add-child').forEach(btn => {
+
+      btn.addEventListener('click', e => {
+
+        e.stopPropagation();
+
+        const created = createThinkNode(btn.dataset.cid);
+
+        renderThinkView();
+
+        openThinkNote(created.id);
+
+      });
+
+    });
+
+    treeEl.querySelectorAll('.think-tree-ask').forEach(btn => {
+
+      btn.addEventListener('click', e => {
+
+        e.stopPropagation();
+
+        askGeminiFromThinkNode(btn.dataset.aid);
+
+      });
+
+    });
+
+    treeEl.querySelectorAll('.think-tree-row').forEach(row => {
+
+      row.addEventListener('click', () => openThinkNote(row.dataset.nid));
+
+    });
+
+  }
+
+
+
   function renderThinkView() {
+
+    ensureThinkTreeParentLinks();
+
+    const isTree = state.think.viewMode === 'tree';
+
+    $('btn-think-view-map').classList.toggle('active', !isTree);
+
+    $('btn-think-view-tree').classList.toggle('active', isTree);
+
+    $('think-map-area').style.display = isTree ? 'none' : 'block';
+
+    $('think-tree-area').classList.toggle('active', isTree);
+
+    $('btn-think-link').style.display = isTree ? 'none' : 'inline-block';
+
+    $('btn-think-align').style.display = isTree ? 'none' : 'inline-block';
 
     $('btn-think-link').classList.toggle('active', thinkLinkMode);
 
-    const mapArea = $('think-map-area');
+    $('btn-think-api').classList.toggle('active', Boolean((state.think.apiKey || '').trim()));
 
-    const svg = $('think-edges-svg');
+
+
+    const mapArea = $('think-map-area');
 
     mapArea.querySelectorAll('.think-node').forEach(el => el.remove());
 
@@ -7157,123 +7799,159 @@
 
 
 
-    svg.innerHTML = edges.map(ed => {
+    if (!isTree) {
 
-      const a = nodes.find(n => n.id === ed.from);
+      drawThinkEdgesSvg();
 
-      const b = nodes.find(n => n.id === ed.to);
+      nodes.forEach(node => {
 
-      if (!a || !b) return '';
+        const el = document.createElement('div');
 
-      return `<line x1="${a.x + 48}" y1="${a.y + 18}" x2="${b.x + 48}" y2="${b.y + 18}" stroke="#4a4a4a" stroke-width="1.5" />`;
+        el.className = 'think-node';
 
-    }).join('');
+        if (selectedThinkNodeId === node.id) el.classList.add('selected');
 
+        if (thinkLinkMode && thinkLinkSrcId === node.id) el.classList.add('link-src');
 
+        el.style.left = (node.x || 20) + 'px';
 
-    nodes.forEach(node => {
-
-      const el = document.createElement('div');
-
-      el.className = 'think-node';
-
-      if (thinkLinkMode && thinkLinkSrcId === node.id) el.classList.add('link-src');
-
-      el.style.left = (node.x || 20) + 'px';
-
-      el.style.top = (node.y || 20) + 'px';
-
-      el.textContent = node.title || (node.body || '').slice(0, 14) || 'メモ';
+        el.style.top = (node.y || 20) + 'px';
 
 
 
-      let startX = 0, startY = 0, origX = 0, origY = 0, moved = false;
+        const titleDiv = document.createElement('div');
 
-      el.addEventListener('pointerdown', e => {
+        titleDiv.textContent = node.title || (node.body || '').slice(0, 14) || '項目';
 
-        e.stopPropagation();
+        el.appendChild(titleDiv);
 
-        startX = e.clientX; startY = e.clientY;
 
-        origX = node.x || 20; origY = node.y || 20;
 
-        moved = false;
+        const actions = document.createElement('div');
 
-        el.setPointerCapture(e.pointerId);
+        actions.className = 'think-node-actions';
 
-      });
+        const askBtn = document.createElement('button');
 
-      el.addEventListener('pointermove', e => {
+        askBtn.type = 'button';
 
-        if (!el.hasPointerCapture(e.pointerId)) return;
+        askBtn.className = 'think-mini-btn';
 
-        const dx = e.clientX - startX, dy = e.clientY - startY;
+        askBtn.textContent = '聞く';
 
-        if (Math.abs(dx) > 5 || Math.abs(dy) > 5) {
+        askBtn.addEventListener('pointerdown', e => e.stopPropagation());
 
-          moved = true;
+        askBtn.addEventListener('click', e => {
 
-          node.x = Math.max(4, origX + dx);
+          e.stopPropagation();
 
-          node.y = Math.max(4, origY + dy);
+          askGeminiFromThinkNode(node.id);
 
-          el.style.left = node.x + 'px';
+        });
 
-          el.style.top = node.y + 'px';
+        actions.appendChild(askBtn);
 
-          svg.innerHTML = edges.map(ed => {
+        el.appendChild(actions);
 
-            const a = nodes.find(n => n.id === ed.from), b = nodes.find(n => n.id === ed.to);
 
-            if (!a || !b) return '';
 
-            return `<line x1="${a.x + 48}" y1="${a.y + 18}" x2="${b.x + 48}" y2="${b.y + 18}" stroke="#4a4a4a" stroke-width="1.5" />`;
+        let startX = 0, startY = 0, origX = 0, origY = 0, moved = false;
 
-          }).join('');
+        el.addEventListener('pointerdown', e => {
 
-        }
+          e.stopPropagation();
 
-      });
+          startX = e.clientX; startY = e.clientY;
 
-      el.addEventListener('pointerup', () => {
+          origX = node.x || 20; origY = node.y || 20;
 
-        if (moved) { saveState(); return; }
+          moved = false;
 
-        if (thinkLinkMode) {
+          el.setPointerCapture(e.pointerId);
 
-          if (!thinkLinkSrcId) {
+        });
 
-            thinkLinkSrcId = node.id;
+        el.addEventListener('pointermove', e => {
 
-          } else if (thinkLinkSrcId === node.id) {
+          if (!el.hasPointerCapture(e.pointerId)) return;
 
-            thinkLinkSrcId = null;
+          const dx = e.clientX - startX, dy = e.clientY - startY;
 
-          } else {
+          if (Math.abs(dx) > 5 || Math.abs(dy) > 5) {
 
-            const exists = edges.some(ed => (ed.from === thinkLinkSrcId && ed.to === node.id) || (ed.from === node.id && ed.to === thinkLinkSrcId));
+            moved = true;
 
-            if (!exists) state.think.edges.push({ from: thinkLinkSrcId, to: node.id });
+            node.x = Math.max(4, origX + dx);
 
-            thinkLinkSrcId = null;
+            node.y = Math.max(4, origY + dy);
 
-            saveState();
+            el.style.left = node.x + 'px';
+
+            el.style.top = node.y + 'px';
+
+            drawThinkEdgesSvg();
 
           }
 
-          renderThinkView();
+        });
 
-          return;
+        el.addEventListener('pointerup', () => {
 
-        }
+          if (moved) { saveState(); return; }
 
-        openThinkNodeModal(node.id);
+          selectedThinkNodeId = node.id;
+
+          if (thinkLinkMode) {
+
+            if (!thinkLinkSrcId) {
+
+              thinkLinkSrcId = node.id;
+
+            } else if (thinkLinkSrcId === node.id) {
+
+              thinkLinkSrcId = null;
+
+            } else {
+
+              const exists = edges.some(ed => (ed.from === thinkLinkSrcId && ed.to === node.id) || (ed.from === node.id && ed.to === thinkLinkSrcId));
+
+              if (!exists) {
+
+                state.think.edges.push({ from: thinkLinkSrcId, to: node.id });
+
+                if (!node.parentId && !isThinkDescendant(node.id, thinkLinkSrcId)) {
+
+                  node.parentId = thinkLinkSrcId;
+
+                }
+
+              }
+
+              thinkLinkSrcId = null;
+
+              saveState();
+
+            }
+
+            renderThinkView();
+
+            return;
+
+          }
+
+          openThinkNote(node.id);
+
+        });
+
+        mapArea.appendChild(el);
 
       });
 
-      mapArea.appendChild(el);
+    } else {
 
-    });
+      renderThinkTreeArea();
+
+    }
 
 
 
@@ -7289,7 +7967,7 @@
 
         <div style="display:flex;justify-content:flex-end;margin-top:4px;">
 
-          <button type="button" class="btn think-save-to-map" data-mid="${esc(m.id)}" style="padding:2px 6px;font-size:11px;">＋左へ記憶</button>
+          <button type="button" class="btn think-save-to-map" data-mid="${esc(m.id)}" style="padding:2px 6px;font-size:11px;">＋上へメモ</button>
 
         </div>
 
@@ -7305,27 +7983,13 @@
 
         if (!msg) return;
 
-        const parent = lastAskedThinkNodeId ? (state.think.nodes || []).find(n => n.id === lastAskedThinkNodeId) : null;
+        const parentId = selectedThinkNodeId || lastAskedThinkNodeId || null;
 
-        const newNode = {
+        const firstLine = String(msg.text || '').split('\n').find(l => l.trim()) || msg.text || 'メモ';
 
-          id: makeId('tn'),
+        createThinkNode(parentId, firstLine.trim().slice(0, 18), msg.text);
 
-          title: msg.text.slice(0, 14),
-
-          body: msg.text,
-
-          x: parent ? parent.x + 110 : 20 + (state.think.nodes.length % 3) * 110,
-
-          y: parent ? parent.y + 40 : 20 + Math.floor(state.think.nodes.length / 3) * 60
-
-        };
-
-        state.think.nodes.push(newNode);
-
-        if (parent) state.think.edges.push({ from: parent.id, to: newNode.id });
-
-        saveState(); renderThinkView();
+        renderThinkView();
 
       });
 
@@ -7335,31 +7999,61 @@
 
 
 
-  function openThinkNodeModal(nodeId) {
+  async function requestGeminiReply(apiKey, historyMessages) {
 
-    const node = (state.think.nodes || []).find(n => n.id === nodeId);
+    const contents = historyMessages.slice(-20).map(m => ({
 
-    if (!node) return;
+      role: m.role === 'assistant' ? 'model' : 'user',
 
-    editingThinkNodeId = node.id;
+      parts: [{ text: String(m.text || '') }]
 
-    $('think-node-title').value = node.title || '';
+    }));
 
-    $('think-node-body').value = node.body || '';
+    const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
 
-    $('think-node-modal').classList.add('active');
+    let lastErr = '';
+
+    for (const model of models) {
+
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      const res = await fetch(endpoint, {
+
+        method: 'POST',
+
+        headers: { 'Content-Type': 'application/json' },
+
+        body: JSON.stringify({ contents })
+
+      });
+
+      const json = await res.json().catch(() => ({}));
+
+      if (res.ok) {
+
+        const parts = json && json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts;
+
+        const reply = Array.isArray(parts) ? parts.map(p => p.text || '').join('').trim() : '';
+
+        if (reply) return reply;
+
+      }
+
+      lastErr = (json && json.error && json.error.message) ? json.error.message : `HTTP ${res.status}`;
+
+    }
+
+    throw new Error(lastErr || '通信エラー');
 
   }
 
 
 
-  function sendThinkChatText(rawText, sourceNodeId = null) {
+  async function sendThinkChatText(rawText, sourceNodeId = null) {
 
     const text = String(rawText || '').trim();
 
-    if (!text) return;
-
-    copyTextFallback(text);
+    if (!text || thinkIsSending) return;
 
     if (sourceNodeId) lastAskedThinkNodeId = sourceNodeId;
 
@@ -7368,6 +8062,74 @@
     saveState();
 
     renderThinkView();
+
+
+
+    const apiKey = (state.think.apiKey || '').trim();
+
+    if (!apiKey) {
+
+      copyTextFallback(text);
+
+      state.think.messages.push({
+
+        id: makeId('tm'),
+
+        role: 'assistant',
+
+        text: 'APIキーが未設定のためコピーしました。「API」からキーを保存するとここで直接会話できます。'
+
+      });
+
+      saveState();
+
+      renderThinkView();
+
+      return;
+
+    }
+
+
+
+    thinkIsSending = true;
+
+    const sendBtn = $('btn-think-send');
+
+    if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = '...'; }
+
+    const historyForApi = state.think.messages.filter(m => m.role === 'user' || m.role === 'assistant');
+
+
+
+    try {
+
+      const reply = await requestGeminiReply(apiKey, historyForApi);
+
+      state.think.messages.push({ id: makeId('tm'), role: 'assistant', text: reply });
+
+    } catch (err) {
+
+      state.think.messages.push({
+
+        id: makeId('tm'),
+
+        role: 'assistant',
+
+        text: `エラー: ${(err && err.message) || '通信に失敗しました'}`
+
+      });
+
+    } finally {
+
+      thinkIsSending = false;
+
+      if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = '送る'; }
+
+      saveState();
+
+      renderThinkView();
+
+    }
 
   }
 
@@ -7473,15 +8235,23 @@
 
       ? 'calendar'
 
-      : (tabName === 'pureEditor' ? 'pure' : tabName);
+      : (tabName === 'pureEditor' ? 'pure' : (tabName === 'thinkNote' ? 'think' : tabName));
 
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === highlightTab));
 
 
 
-    const isEditor = tabName === 'editor', isHospital = tabName === 'hospital', isSchedule = tabName === 'schedule', isPureEditor = tabName === 'pureEditor';
+    const isEditor = tabName === 'editor';
 
-    const isSubDetail = isEditor || isHospital || isSchedule || isPureEditor;
+    const isHospital = tabName === 'hospital';
+
+    const isSchedule = tabName === 'schedule';
+
+    const isPureEditor = tabName === 'pureEditor';
+
+    const isThinkNote = tabName === 'thinkNote';
+
+    const isSubDetail = isEditor || isHospital || isSchedule || isPureEditor || isThinkNote;
 
 
 
@@ -7491,9 +8261,9 @@
 
     $('btn-back').style.display = isSubDetail ? 'inline-block' : 'none';
 
-    noteTitle.style.display = (isEditor || isHospital || isPureEditor) ? 'inline-block' : 'none';
+    noteTitle.style.display = (isEditor || isHospital || isPureEditor || isThinkNote) ? 'inline-block' : 'none';
 
-    $('topbar-title').style.display = (isEditor || isHospital || isPureEditor) ? 'none' : 'inline-block';
+    $('topbar-title').style.display = (isEditor || isHospital || isPureEditor || isThinkNote) ? 'none' : 'inline-block';
 
     $('btn-freeboard').style.display = isEditor ? 'inline-block' : 'none';
 
@@ -7502,6 +8272,12 @@
     $('btn-pure-text').style.display = isPureEditor ? 'inline-block' : 'none';
 
     $('btn-pure-wiki').style.display = isPureEditor ? 'inline-block' : 'none';
+
+    $('btn-think-note-text').style.display = isThinkNote ? 'inline-block' : 'none';
+
+    $('btn-think-note-ask').style.display = isThinkNote ? 'inline-block' : 'none';
+
+    $('btn-think-note-del').style.display = isThinkNote ? 'inline-block' : 'none';
 
     $('btn-new').style.display = (isSubDetail || tabName === 'think' || tabName === 'wiki' || tabName === 'memory' || tabName === 'export') ? 'none' : 'inline-block';
 
@@ -7789,7 +8565,19 @@
 
     if (cat === 'all' || cat === 'diary') data.diaries = (state.pages || []).filter(p => p.type === 'diary' || p.type === 'hospital');
 
-    if (cat === 'all' || cat === 'think') data.think = state.think || { nodes: [], edges: [], messages: [] };
+    if (cat === 'all' || cat === 'think') {
+
+      data.think = {
+
+        nodes: (state.think && state.think.nodes) || [],
+
+        edges: (state.think && state.think.edges) || [],
+
+        messages: (state.think && state.think.messages) || []
+
+      };
+
+    }
 
     if (cat === 'all' || cat === 'schedule') data.schedules = state.schedules || {};
 
@@ -7855,7 +8643,7 @@
 
     if (data.think && typeof data.think === 'object') {
 
-      if (!state.think) state.think = { nodes: [], edges: [], messages: [] };
+      if (!state.think) state.think = { nodes: [], edges: [], messages: [], viewMode: 'map', apiKey: '' };
 
       if (Array.isArray(data.think.nodes)) state.think.nodes = mergeById(state.think.nodes, data.think.nodes);
 
@@ -8799,6 +9587,8 @@
 
 
 
+  // ピュアノート文字スタイル・辞典
+
   $('pure-body-input').addEventListener('input', syncPureNoteContent);
 
   document.addEventListener('selectionchange', () => {
@@ -8845,15 +9635,37 @@
 
 
 
+  // 思考タブ（マップ⇔階層・項目追加・ノート編集・Gemini API）
+
+  $('btn-think-view-map').addEventListener('click', () => {
+
+    state.think.viewMode = 'map'; saveState(); renderThinkView();
+
+  });
+
+  $('btn-think-view-tree').addEventListener('click', () => {
+
+    state.think.viewMode = 'tree'; thinkLinkMode = false; thinkLinkSrcId = null; saveState(); renderThinkView();
+
+  });
+
   $('btn-think-add').addEventListener('click', () => {
 
-    const idx = state.think.nodes.length;
+    const node = createThinkNode(null);
 
-    const node = { id: makeId('tn'), title: `メモ ${idx + 1}`, body: '', x: 18 + (idx % 3) * 104, y: 18 + Math.floor(idx / 3) * 58 };
+    renderThinkView();
 
-    state.think.nodes.push(node);
+    openThinkNote(node.id);
 
-    saveState(); renderThinkView(); openThinkNodeModal(node.id);
+  });
+
+  $('btn-think-add-child').addEventListener('click', () => {
+
+    const node = createThinkNode(selectedThinkNodeId || null);
+
+    renderThinkView();
+
+    openThinkNote(node.id);
 
   });
 
@@ -8863,71 +9675,115 @@
 
   });
 
-  $('btn-think-align').addEventListener('click', () => {
+  $('btn-think-align').addEventListener('click', alignThinkNodesLayout);
 
-    (state.think.nodes || []).forEach((n, idx) => { n.x = 18 + (idx % 3) * 108; n.y = 18 + Math.floor(idx / 3) * 62; });
 
-    saveState(); renderThinkView();
 
-  });
+  $('think-note-body').addEventListener('input', syncThinkNoteContent);
 
-  $('btn-close-think-node').addEventListener('click', () => { editingThinkNodeId = null; $('think-node-modal').classList.remove('active'); });
+  $('btn-think-note-text').addEventListener('click', () => {
 
-  $('think-node-modal').addEventListener('click', e => { if (e.target === $('think-node-modal')) { editingThinkNodeId = null; $('think-node-modal').classList.remove('active'); } });
+    const open = !$('think-note-text-bar').classList.contains('active');
 
-  $('btn-save-think-node').addEventListener('click', () => {
+    $('think-note-text-bar').classList.toggle('active', open);
 
-    const node = (state.think.nodes || []).find(n => n.id === editingThinkNodeId);
-
-    if (node) {
-
-      node.title = ($('think-node-title').value || '').trim();
-
-      node.body = $('think-node-body').value || '';
-
-      saveState(); renderThinkView();
-
-    }
-
-    editingThinkNodeId = null; $('think-node-modal').classList.remove('active');
+    $('btn-think-note-text').classList.toggle('active', open);
 
   });
 
-  $('btn-delete-think-node').addEventListener('click', () => {
+  $('think-note-size').addEventListener('input', () => applyThinkNoteStyle('size', $('think-note-size').value));
+
+  $('btn-think-note-bold').addEventListener('pointerdown', e => { e.preventDefault(); applyThinkNoteStyle('bold'); });
+
+  $('btn-think-note-underline').addEventListener('pointerdown', e => { e.preventDefault(); applyThinkNoteStyle('underline'); });
+
+  $('think-note-color').addEventListener('input', () => applyThinkNoteStyle('color', $('think-note-color').value));
+
+  $('think-note-color').addEventListener('change', () => applyThinkNoteStyle('color', $('think-note-color').value));
+
+  $('btn-think-note-ask').addEventListener('click', () => {
+
+    syncThinkNoteContent();
+
+    if (editingThinkNodeId) askGeminiFromThinkNode(editingThinkNodeId);
+
+  });
+
+  $('btn-think-note-del').addEventListener('click', () => {
 
     if (!editingThinkNodeId) return;
 
-    state.think.nodes = (state.think.nodes || []).filter(n => n.id !== editingThinkNodeId);
+    deleteThinkNodeById(editingThinkNodeId);
 
-    state.think.edges = (state.think.edges || []).filter(ed => ed.from !== editingThinkNodeId && ed.to !== editingThinkNodeId);
-
-    editingThinkNodeId = null; $('think-node-modal').classList.remove('active');
-
-    saveState(); renderThinkView();
+    switchView('think');
 
   });
 
-  $('btn-think-ask-gemini').addEventListener('click', () => {
 
-    const node = (state.think.nodes || []).find(n => n.id === editingThinkNodeId);
 
-    if (node) {
+  $('btn-think-api').addEventListener('click', () => {
 
-      node.title = ($('think-node-title').value || '').trim();
+    $('think-api-key-input').value = state.think.apiKey || '';
 
-      node.body = $('think-node-body').value || '';
+    $('think-api-status').textContent = state.think.apiKey ? '保存済みです' : '';
+
+    $('think-api-modal').classList.add('active');
+
+  });
+
+  $('btn-close-think-api').addEventListener('click', () => $('think-api-modal').classList.remove('active'));
+
+  $('think-api-modal').addEventListener('click', e => { if (e.target === $('think-api-modal')) $('think-api-modal').classList.remove('active'); });
+
+  $('btn-think-api-save').addEventListener('click', () => {
+
+    state.think.apiKey = ($('think-api-key-input').value || '').trim();
+
+    saveState();
+
+    $('think-api-status').textContent = state.think.apiKey ? '保存しました' : '未設定にしました';
+
+    renderThinkView();
+
+  });
+
+  $('btn-think-api-clear').addEventListener('click', () => {
+
+    state.think.apiKey = '';
+
+    $('think-api-key-input').value = '';
+
+    saveState();
+
+    $('think-api-status').textContent = '削除しました';
+
+    renderThinkView();
+
+  });
+
+  $('btn-think-api-test').addEventListener('click', async () => {
+
+    const key = ($('think-api-key-input').value || '').trim();
+
+    if (!key) { $('think-api-status').textContent = 'APIキーを入力してください'; return; }
+
+    $('think-api-status').textContent = '確認中...';
+
+    try {
+
+      await requestGeminiReply(key, [{ role: 'user', text: 'OKとだけ返してください' }]);
+
+      $('think-api-status').textContent = '接続できました';
+
+    } catch (err) {
+
+      $('think-api-status').textContent = `接続失敗: ${(err && err.message) || 'エラー'}`;
 
     }
 
-    const text = [($('think-node-title').value || '').trim(), ($('think-node-body').value || '').trim()].filter(Boolean).join('\n');
-
-    const srcId = editingThinkNodeId;
-
-    editingThinkNodeId = null; $('think-node-modal').classList.remove('active');
-
-    if (text) sendThinkChatText(text, srcId);
-
   });
+
+
 
   $('btn-think-send').addEventListener('click', () => {
 
@@ -8937,7 +9793,7 @@
 
     $('think-chat-input').value = '';
 
-    sendThinkChatText(val, lastAskedThinkNodeId);
+    sendThinkChatText(val, selectedThinkNodeId || lastAskedThinkNodeId);
 
   });
 
@@ -8967,6 +9823,16 @@
 
     }
 
+    if (state.activeTab === 'thinkNote') {
+
+      const tn = getThinkNodeById(editingThinkNodeId);
+
+      if (tn) { tn.title = noteTitle.value; saveState(); }
+
+      return;
+
+    }
+
     const p = getCurrentPage(); if (p) { p.title = noteTitle.value; saveState(); }
 
   });
@@ -8981,7 +9847,7 @@
 
   renderMemoryMemoSelect();
 
-  const initialView = ['editor', 'hospital', 'schedule', 'pureEditor'].includes(state.activeTab) ? 'notes' : (state.activeTab || 'notes');
+  const initialView = ['editor', 'hospital', 'schedule', 'pureEditor', 'thinkNote'].includes(state.activeTab) ? 'notes' : (state.activeTab || 'notes');
 
   switchView(initialView);
 
