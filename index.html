@@ -930,47 +930,161 @@
 
     border-radius: 5px; padding: 2px 5px; font-size: 10px; font-weight: 700; cursor: pointer;
 
+    flex-shrink: 0;
+
   }
 
   .think-node.link-src .think-mini-btn { background: #ffffff; color: #000000; }
 
 
 
+  /* 階層ツリー（枝線ガイドライン＋深さ別濃淡＋▼/▶＋子数＋1行プレビュー） */
+
   .think-tree-area {
 
-    flex: 1; overflow-y: auto; padding: 6px; background: var(--paper);
+    flex: 1; overflow-y: auto; padding: 8px 6px; background: var(--paper);
 
-    display: none; flex-direction: column; gap: 4px; min-height: 0;
+    display: none; flex-direction: column; gap: 3px; min-height: 0;
 
   }
 
   .think-tree-area.active { display: flex; }
 
-  .think-tree-row {
+  .think-tree-item {
 
-    display: flex; align-items: center; gap: 5px;
-
-    padding: 6px 8px; border: 1px solid var(--line); border-radius: 7px;
-
-    background: var(--surface); cursor: pointer;
+    display: flex; align-items: stretch; min-height: 36px;
 
   }
 
-  .think-tree-row.selected { border-color: var(--ink); background: var(--paper); }
+  .think-tree-guides {
+
+    display: flex; align-items: stretch; flex-shrink: 0;
+
+  }
+
+  .think-guide-slot {
+
+    position: relative; width: 18px; flex-shrink: 0;
+
+  }
+
+  .think-guide-slot.vline::before {
+
+    content: ""; position: absolute; left: 8px; top: -3px; bottom: -3px;
+
+    width: 1.5px; background: var(--line);
+
+  }
+
+  .think-guide-slot.branch::before {
+
+    content: ""; position: absolute; left: 8px; top: -3px; bottom: -3px;
+
+    width: 1.5px; background: var(--line);
+
+  }
+
+  .think-guide-slot.branch.last::before {
+
+    bottom: 50%;
+
+  }
+
+  .think-guide-slot.branch::after {
+
+    content: ""; position: absolute; left: 8px; top: 50%; width: 10px;
+
+    height: 1.5px; background: var(--line);
+
+  }
+
+  .think-tree-row {
+
+    flex: 1; min-width: 0;
+
+    display: flex; align-items: center; gap: 6px;
+
+    padding: 6px 8px; border: 1px solid var(--line); border-radius: 7px;
+
+    background: var(--paper); cursor: pointer;
+
+  }
+
+  .think-tree-row.depth-0 {
+
+    background: #ffffff; border: 1.5px solid var(--ink);
+
+  }
+
+  .think-tree-row.depth-1 {
+
+    background: #ffffff; border: 1px solid var(--mid-gray);
+
+  }
+
+  .think-tree-row.depth-2 {
+
+    background: var(--surface); border: 1px solid var(--line);
+
+  }
+
+  .think-tree-row.selected {
+
+    box-shadow: 0 0 0 1.5px var(--ink);
+
+    border-color: var(--ink);
+
+  }
 
   .think-tree-toggle {
 
     width: 22px; height: 22px; border: 1px solid var(--line); border-radius: 5px;
 
-    background: var(--paper); color: var(--ink); font-size: 11px; font-weight: 700;
+    background: var(--surface); color: var(--ink); font-size: 10px; font-weight: 700;
 
     display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; cursor: pointer;
 
   }
 
+  .think-tree-toggle.leaf {
+
+    border: none; background: transparent; color: var(--mid-gray); cursor: default; font-size: 10px;
+
+  }
+
+  .think-tree-text {
+
+    flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px;
+
+  }
+
+  .think-tree-head {
+
+    display: flex; align-items: center; gap: 5px; min-width: 0;
+
+  }
+
   .think-tree-title {
 
-    flex: 1; min-width: 0; font-size: 12px; font-weight: 700; color: var(--ink);
+    font-size: 12px; font-weight: 700; color: var(--ink);
+
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+
+  }
+
+  .think-tree-count {
+
+    font-size: 10px; font-weight: 700; color: var(--muted);
+
+    background: var(--soft); border: 1px solid var(--line);
+
+    border-radius: 9px; padding: 0 5px; flex-shrink: 0;
+
+  }
+
+  .think-tree-preview {
+
+    font-size: 11px; color: var(--muted);
 
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 
@@ -7667,11 +7781,33 @@
 
 
 
+    function countDescendants(nodeId, seen = new Set()) {
+
+      const children = byParent.get(nodeId) || [];
+
+      let total = 0;
+
+      children.forEach(ch => {
+
+        if (seen.has(ch.id)) return;
+
+        seen.add(ch.id);
+
+        total += 1 + countDescendants(ch.id, seen);
+
+      });
+
+      return total;
+
+    }
+
+
+
     const rows = [];
 
     const visited = new Set();
 
-    function walk(node, depth) {
+    function walk(node, depth, isLast, ancestorHasNext) {
 
       if (visited.has(node.id)) return;
 
@@ -7679,35 +7815,113 @@
 
       const children = byParent.get(node.id) || [];
 
-      rows.push({ node, depth, hasChildren: children.length > 0 });
+      const descCount = children.length > 0 ? countDescendants(node.id) : 0;
 
-      if (!node.collapsed) children.forEach(ch => walk(ch, depth + 1));
+      rows.push({
+
+        node,
+
+        depth,
+
+        isLast,
+
+        ancestorHasNext,
+
+        hasChildren: children.length > 0,
+
+        descCount
+
+      });
+
+      if (!node.collapsed) {
+
+        const nextAnc = depth === 0 ? [] : [...ancestorHasNext, !isLast];
+
+        children.forEach((ch, idx) => walk(ch, depth + 1, idx === children.length - 1, nextAnc));
+
+      }
 
     }
 
-    (byParent.get('__ROOT__') || []).forEach(r => walk(r, 0));
-
-    nodes.forEach(n => { if (!visited.has(n.id)) walk(n, 0); });
 
 
+    const roots = byParent.get('__ROOT__') || [];
 
-    treeEl.innerHTML = rows.map(({ node, depth, hasChildren }) => `
+    roots.forEach((r, idx) => walk(r, 0, idx === roots.length - 1, []));
 
-      <div class="think-tree-row ${selectedThinkNodeId === node.id ? 'selected' : ''}" data-nid="${esc(node.id)}" style="margin-left:${Math.min(6, depth) * 16}px;">
-
-        <button type="button" class="think-tree-toggle" data-toggle-id="${esc(node.id)}" style="visibility:${hasChildren ? 'visible' : 'hidden'};">${node.collapsed ? '＋' : '－'}</button>
-
-        <span class="think-tree-title">${esc(node.title || (node.body || '').slice(0, 18) || '項目')}</span>
-
-        <button type="button" class="think-mini-btn think-tree-add-child" data-cid="${esc(node.id)}">＋子</button>
-
-        <button type="button" class="think-mini-btn think-tree-ask" data-aid="${esc(node.id)}">聞く</button>
-
-      </div>`).join('');
+    nodes.forEach(n => { if (!visited.has(n.id)) walk(n, 0, true, []); });
 
 
 
-    treeEl.querySelectorAll('.think-tree-toggle').forEach(btn => {
+    treeEl.innerHTML = rows.map(({ node, depth, isLast, ancestorHasNext, hasChildren, descCount }) => {
+
+      const depthClass = depth === 0 ? 'depth-0' : (depth === 1 ? 'depth-1' : 'depth-2');
+
+      let guidesHtml = '';
+
+      if (depth > 0) {
+
+        const slots = ancestorHasNext.slice(0, 5).map(hasLine => `<span class="think-guide-slot ${hasLine ? 'vline' : ''}"></span>`);
+
+        slots.push(`<span class="think-guide-slot branch${isLast ? ' last' : ''}"></span>`);
+
+        guidesHtml = `<div class="think-tree-guides">${slots.join('')}</div>`;
+
+      }
+
+      const toggleHtml = hasChildren
+
+        ? `<button type="button" class="think-tree-toggle" data-toggle-id="${esc(node.id)}">${node.collapsed ? '▶' : '▼'}</button>`
+
+        : `<span class="think-tree-toggle leaf">•</span>`;
+
+      const titleText = node.title || (node.body || '').slice(0, 18) || '項目';
+
+      const previewLine = String(node.body || '').split('\n').map(s => s.trim()).find(Boolean) || '';
+
+      const countHtml = hasChildren ? `<span class="think-tree-count">${descCount}</span>` : '';
+
+      const previewHtml = previewLine ? `<div class="think-tree-preview">${esc(previewLine)}</div>` : '';
+
+
+
+      return `
+
+        <div class="think-tree-item">
+
+          ${guidesHtml}
+
+          <div class="think-tree-row ${depthClass} ${selectedThinkNodeId === node.id ? 'selected' : ''}" data-nid="${esc(node.id)}">
+
+            ${toggleHtml}
+
+            <div class="think-tree-text">
+
+              <div class="think-tree-head">
+
+                <span class="think-tree-title">${esc(titleText)}</span>
+
+                ${countHtml}
+
+              </div>
+
+              ${previewHtml}
+
+            </div>
+
+            <button type="button" class="think-mini-btn think-tree-add-child" data-cid="${esc(node.id)}">＋子</button>
+
+            <button type="button" class="think-mini-btn think-tree-ask" data-aid="${esc(node.id)}">聞く</button>
+
+          </div>
+
+        </div>`;
+
+    }).join('');
+
+
+
+    treeEl.querySelectorAll('.think-tree-toggle[data-toggle-id]').forEach(btn => {
 
       btn.addEventListener('click', e => {
 
