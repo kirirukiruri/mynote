@@ -1513,6 +1513,7 @@
           <div style="display:flex;gap:4px;flex-wrap:wrap;">
             <button type="button" class="btn" id="btn-think-top-add-child">＋子</button>
             <button type="button" class="btn" id="btn-think-top-edit">ノート</button>
+            <button type="button" class="btn btn-danger" id="btn-think-top-del">削除</button>
             <button type="button" class="btn" id="btn-think-top-ask">聞く</button>
           </div>
         </div>
@@ -3561,6 +3562,7 @@
       $('think-selected-label').textContent = '項目未選択';
       $('btn-think-top-add-child').disabled = true;
       $('btn-think-top-edit').disabled = true;
+      $('btn-think-top-del').disabled = true;
       $('btn-think-top-ask').disabled = true;
       strip.innerHTML = '';
       return;
@@ -3568,6 +3570,7 @@
     $('think-selected-label').textContent = `選択: ${sel.title || '無題'}`;
     $('btn-think-top-add-child').disabled = false;
     $('btn-think-top-edit').disabled = false;
+    $('btn-think-top-del').disabled = false;
     $('btn-think-top-ask').disabled = false;
     const kids = (state.think.nodes || []).filter(n => n.parentId === sel.id);
     if (!kids.length) {
@@ -3602,15 +3605,13 @@
         const el = document.createElement('div');
         el.className = `think-node${selectedThinkNodeId === node.id ? ' selected' : ''}${thinkLinkMode && thinkLinkSrcId === node.id ? ' link-src' : ''}`;
         el.style.left = (node.x || 20) + 'px'; el.style.top = (node.y || 20) + 'px';
-        el.innerHTML = `<div>${esc(node.title || (node.body || '').slice(0, 14) || '項目')}</div><div class="think-node-actions"><button type="button" class="think-mini-btn">聞く</button></div>`;
-        const ask = el.querySelector('.think-mini-btn');
-        ask.addEventListener('pointerdown', e => e.stopPropagation());
-        ask.addEventListener('click', e => {
+        el.innerHTML = `<div>${esc(node.title || (node.body || '').slice(0, 14) || '項目')}</div><div class="think-node-actions"><button type="button" class="think-mini-btn think-node-del">削除</button></div>`;
+        const delBtn = el.querySelector('.think-node-del');
+        delBtn.addEventListener('pointerdown', e => e.stopPropagation());
+        delBtn.addEventListener('click', e => {
           e.stopPropagation();
-          selectedThinkNodeId = node.id;
-          renderThinkTopPanel();
-          const t = getThinkNodeAskText(node);
-          if (t) openThinkAskModal(t, node.id);
+          deleteThinkNodeAndChildren(node.id);
+          renderThinkView();
         });
         let sx = 0, sy = 0, ox = 0, oy = 0, mv = false;
         el.addEventListener('pointerdown', e => { e.stopPropagation(); sx = e.clientX; sy = e.clientY; ox = node.x || 20; oy = node.y || 20; mv = false; el.setPointerCapture(e.pointerId); });
@@ -3644,14 +3645,14 @@
         }
         const tog = r.childCount ? `<button type="button" class="think-tree-toggle" data-tid="${esc(n.id)}">${n.collapsed ? '▶' : '▼'}</button>` : '<span class="think-tree-toggle leaf">•</span>';
         const first = String(n.body || '').split('\n').map(s => s.trim()).find(Boolean) || '';
-        return `<div class="think-tree-item">${guides}<div class="think-tree-row ${dc} ${selectedThinkNodeId === n.id ? 'selected' : ''}" data-nid="${esc(n.id)}">${tog}<div class="think-tree-text"><div class="think-tree-head"><span class="think-tree-title">${esc(n.title || '無題')}</span>${r.childCount ? `<span class="think-tree-count">${r.childCount}</span>` : ''}</div>${first ? `<div class="think-tree-preview">${esc(first)}</div>` : ''}</div><button type="button" class="think-mini-btn think-tree-add-child" data-cid="${esc(n.id)}" title="子を追加">＋</button><button type="button" class="think-mini-btn think-tree-ask" data-aid="${esc(n.id)}">聞く</button></div></div>`;
+        return `<div class="think-tree-item">${guides}<div class="think-tree-row ${dc} ${selectedThinkNodeId === n.id ? 'selected' : ''}" data-nid="${esc(n.id)}">${tog}<div class="think-tree-text"><div class="think-tree-head"><span class="think-tree-title">${esc(n.title || '無題')}</span>${r.childCount ? `<span class="think-tree-count">${r.childCount}</span>` : ''}</div>${first ? `<div class="think-tree-preview">${esc(first)}</div>` : ''}</div><button type="button" class="think-mini-btn think-tree-add-child" data-cid="${esc(n.id)}" title="子を追加">＋</button><button type="button" class="think-mini-btn think-tree-del" data-did="${esc(n.id)}" title="削除">削除</button></div></div>`;
       }).join('');
       treeArea.querySelectorAll('.think-tree-toggle[data-tid]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const n = getThinkNodeById(b.dataset.tid); if (n) { n.collapsed = !n.collapsed; saveState(); renderThinkView(); } }));
       treeArea.querySelectorAll('.think-tree-add-child').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); addThinkNode(b.dataset.cid); renderThinkView(); }));
-      treeArea.querySelectorAll('.think-tree-ask').forEach(b => b.addEventListener('click', e => {
+      treeArea.querySelectorAll('.think-tree-del').forEach(b => b.addEventListener('click', e => {
         e.stopPropagation();
-        const n = getThinkNodeById(b.dataset.aid), t = getThinkNodeAskText(n);
-        if (t) openThinkAskModal(t, n.id);
+        deleteThinkNodeAndChildren(b.dataset.did);
+        renderThinkView();
       }));
       treeArea.querySelectorAll('.think-tree-row').forEach(row => row.addEventListener('click', () => {
         selectedThinkNodeId = row.dataset.nid;
@@ -3984,6 +3985,11 @@
   $('btn-think-add-child').addEventListener('click', () => { addThinkNode(selectedThinkNodeId || null); renderThinkView(); });
   $('btn-think-top-add-child').addEventListener('click', () => { if (selectedThinkNodeId) { addThinkNode(selectedThinkNodeId); renderThinkView(); } });
   $('btn-think-top-edit').addEventListener('click', () => { if (selectedThinkNodeId) openThinkNoteEditor(selectedThinkNodeId); });
+  $('btn-think-top-del').addEventListener('click', () => {
+    if (!selectedThinkNodeId) return;
+    deleteThinkNodeAndChildren(selectedThinkNodeId);
+    renderThinkView();
+  });
   $('btn-think-top-ask').addEventListener('click', () => {
     const n = selectedThinkNodeId ? getThinkNodeById(selectedThinkNodeId) : null;
     const t = getThinkNodeAskText(n);
