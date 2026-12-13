@@ -239,6 +239,12 @@
     cursor: pointer; white-space: nowrap;
   }
   .tool-chip.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+  .wiki-trigger-btn {
+    opacity: 0.42; color: var(--muted); border-color: var(--line); background: var(--soft);
+  }
+  .wiki-trigger-btn.has-selection {
+    opacity: 1; background: var(--accent); color: #ffffff; border-color: var(--accent);
+  }
 
   .top-sub-bar {
     display: none; align-items: center; gap: 5px; flex-wrap: nowrap; overflow-x: auto;
@@ -470,7 +476,7 @@
       <button class="btn" id="btn-freeboard" style="display:none;">フリーボード</button>
       <button class="btn" id="btn-fb-lock" style="display:none;">ロック</button>
       <button class="btn" id="btn-hospital-pdf" style="display:none;">PDF出力</button>
-      <button class="btn" id="btn-pure-wiki" style="display:none;">辞典</button>
+      <button class="btn wiki-trigger-btn" id="btn-pure-wiki" style="display:none;">辞典</button>
     </div>
     <div class="topbar-right">
       <button class="btn" id="btn-new">＋新規</button>
@@ -612,21 +618,13 @@
       <div class="modal-sheet">
         <div class="row-flex">
           <strong style="font-size:14px;">辞典</strong>
-          <div style="display:flex;gap:5px;">
-            <button class="btn" id="btn-wiki-picker-back" style="display:none;">＜ 前の言葉</button>
-            <button class="btn" id="btn-close-wiki-picker">閉じる</button>
-          </div>
+          <button class="btn" id="btn-close-wiki-picker">閉じる</button>
         </div>
-        <div class="wiki-breadcrumb" id="wiki-picker-trail"></div>
         <input type="text" id="wiki-picker-term" class="search-input" placeholder="言葉">
-        <textarea id="wiki-picker-desc" class="hospital-textarea" style="min-height:90px;"></textarea>
-        <div class="card" id="wiki-picker-rich-box" style="margin-bottom:0;padding:8px;display:none;">
-          <div id="wiki-picker-rich-body" class="card-sub"></div>
-        </div>
+        <textarea id="wiki-picker-desc" class="hospital-textarea" placeholder="意味" style="min-height:100px;"></textarea>
         <div class="row-flex" style="justify-content:flex-end;">
           <button class="btn active" id="btn-wiki-picker-save">登録</button>
         </div>
-        <div class="modal-list" id="wiki-picker-list" style="max-height:140px;"></div>
       </div>
     </div>
 
@@ -699,7 +697,7 @@
         <button class="tool-chip" id="top-img">写真</button>
         <button class="tool-chip" id="top-movie">ムービー</button>
         <button class="tool-chip" id="top-movie-frame">ムービーコマ</button>
-        <button class="tool-chip" id="top-wiki">辞典</button>
+        <button class="tool-chip wiki-trigger-btn" id="top-wiki">辞典</button>
         <button class="tool-chip" id="top-tm">タイムマシン</button>
         <button class="tool-chip" id="top-stopmo">コマ撮り</button>
         <input type="file" id="img-input" accept="image/*" style="display:none;">
@@ -981,7 +979,7 @@
   let drawDockOpen = true;
   let mangaBarOpen = false;
   let mangaSplitMode = false;
-  let mangaFocusIndex = -1; // -1:全体, 0以上:該当コマにアップ
+  let mangaFocusIndex = -1;
   let mangaSplitStart = null;
   let mangaSplitCur = null;
 
@@ -1013,7 +1011,6 @@
   let editingWikiId = null;
   let selectedDictKey = 'ALL';
   let wikiTabHistory = [];
-  let wikiPickerHistory = [];
   let lastSelectedPureText = '';
   let thinkLinkMode = false;
   let thinkLinkSrcId = null;
@@ -1955,6 +1952,9 @@
     if (Math.abs(dx) > 35) showFrameOnPaper(smSlideIndex + (dx < 0 ? 1 : -1));
   });
 
+  // === PART1_END ===
+    // === PART2_START ===
+
   // =========================================================================
   // 6. タイムマシン・鋲・合成・Cボタン・操作パッド
   // =========================================================================
@@ -2101,6 +2101,13 @@
     updateMovieFrameBar(); renderPartsLayer();
   }
 
+  function updateWikiButtonStates() {
+    const hasEditorSel = Boolean(captureDirectMemoSelection() || getSelectedPartsTextForWiki());
+    $('top-wiki').classList.toggle('has-selection', hasEditorSel);
+    const hasPureSel = Boolean(capturePureSelection());
+    $('btn-pure-wiki').classList.toggle('has-selection', hasPureSel);
+  }
+
   function updateABCLabels() {
     const page = getCurrentPage();
     $('btn-shape').classList.toggle('active', toolMode === 'shape');
@@ -2120,6 +2127,7 @@
     $('b-sub').textContent = toolMode === 'pin' ? '鋲を打つ' : (fillActive ? 'ぬる' : '描く');
     const hasLockedBg = Boolean(page && (page.parts || []).some(p => p.bgLocked));
     $('c-sub').textContent = hasLockedBg ? '上下位置・固定' : '上下位置';
+    updateWikiButtonStates();
     drawCursorAndSelection();
   }
 
@@ -2453,7 +2461,7 @@
     directMemoInput.style.left = startLeft + 'px'; directMemoInput.style.top = startTop + 'px';
     syncDirectMemoStyle();
     directMemoInput.classList.add('active');
-    setTimeout(() => { directMemoInput.focus(); directMemoInput.setSelectionRange(0, 0); }, 10);
+    setTimeout(() => { directMemoInput.focus(); directMemoInput.setSelectionRange(0, 0); updateWikiButtonStates(); }, 10);
   }
 
   function commitDirectMemoInput() {
@@ -2464,10 +2472,11 @@
     directMemoInput.classList.remove('active'); directMemoInput.value = '';
     const trimmed = String(raw || '').replace(/\s+$/, '');
     const page = getCurrentPage();
-    if (!page || !trimmed) return;
+    if (!page || !trimmed) { updateWikiButtonStates(); return; }
     if (appendSeparatedCharParts(page, trimmed, baseLeft + 4, baseTop + 2, memoTextStyle.fontSize, getStrokeColor(), memoTextStyle.bold, memoTextStyle.underline) > 0) {
       renderPartsLayer(); updateABCLabels(); snapshotPageToTM(page);
     }
+    updateWikiButtonStates();
   }
 
   function addShapeCharsAsParts(text, fontSize) {
@@ -2500,6 +2509,7 @@
     let wikiPickedText = '';
     if (nextMode === 'wiki') {
       wikiPickedText = captureDirectMemoSelection() || lastSelectedMemoText || getSelectedPartsTextForWiki();
+      if (!wikiPickedText) return;
       lastSelectedMemoText = '';
     }
     if (directMemoInput.classList.contains('active')) commitDirectMemoInput();
@@ -2532,6 +2542,7 @@
     else if (nextMode === 'wiki') openWikiPickerModal(wikiPickedText);
     else if (nextMode === 'tm') syncTmUi();
     else if (nextMode === 'stopmo') { updateOnionSkin(); updateStopmoUi(); }
+    updateWikiButtonStates();
   }
 
   document.addEventListener('contextmenu', e => {
@@ -3107,6 +3118,8 @@
     switchView('pureEditor');
     noteTitle.value = item.title || '';
     $('pure-body-input').value = item.body || '';
+    lastSelectedPureText = '';
+    updateWikiButtonStates();
     saveState();
   }
 
@@ -3305,7 +3318,6 @@
     const isEditor = tabName === 'editor', isHospital = tabName === 'hospital', isSchedule = tabName === 'schedule', isPureEditor = tabName === 'pureEditor';
     const isSubDetail = isEditor || isHospital || isSchedule || isPureEditor;
 
-    // 編集画面・ピュアノート編集・病院日記・スケジュールを開いている間は下のタブバーを隠して紙面を広くする
     tabbar.classList.toggle('hidden', isSubDetail);
 
     $('btn-back').style.display = isSubDetail ? 'inline-block' : 'none';
@@ -3327,6 +3339,7 @@
     if (tabName === 'wiki') renderWikiList();
     if (tabName === 'memory') renderMemoryMemoSelect();
     if (tabName === 'editor') requestAnimationFrame(() => { resizeCanvases(); renderEditorFromPage(getCurrentPage(), true); });
+    updateWikiButtonStates();
     saveState();
   }
 
@@ -3625,12 +3638,12 @@
     syncDirectMemoStyle(); applyStyleToSelectedTextParts({ underline: memoTextStyle.underline }, true);
   });
 
-  directMemoInput.addEventListener('select', captureDirectMemoSelection);
-  directMemoInput.addEventListener('pointerup', captureDirectMemoSelection);
-  directMemoInput.addEventListener('keyup', captureDirectMemoSelection);
+  directMemoInput.addEventListener('select', () => { captureDirectMemoSelection(); updateWikiButtonStates(); });
+  directMemoInput.addEventListener('pointerup', () => { captureDirectMemoSelection(); updateWikiButtonStates(); });
+  directMemoInput.addEventListener('keyup', () => { captureDirectMemoSelection(); updateWikiButtonStates(); });
   directMemoInput.addEventListener('blur', () => {
     captureDirectMemoSelection();
-    setTimeout(() => { if (document.activeElement !== directMemoInput) commitDirectMemoInput(); }, 80);
+    setTimeout(() => { if (document.activeElement !== directMemoInput) { commitDirectMemoInput(); updateWikiButtonStates(); } }, 80);
   });
 
   $('btn-shape-text').addEventListener('click', () => {
@@ -3846,81 +3859,29 @@
     return sorted.map(p => (p.kind === 'char' ? (p.char || '') : (p.text || ''))).join('').trim();
   }
 
-  function refreshWikiPickerRichBody() {
-    const term = ($('wiki-picker-term').value || '').trim(), desc = $('wiki-picker-desc').value || '';
-    const richBox = $('wiki-picker-rich-box'), richBody = $('wiki-picker-rich-body');
-    if (!desc.trim()) { richBox.style.display = 'none'; richBody.innerHTML = ''; return; }
-    richBox.style.display = 'block';
-    richBody.innerHTML = buildLinkedDescriptionHtml(desc, term);
-    richBody.querySelectorAll('.wiki-link-token').forEach(tok => tok.addEventListener('click', e => {
-      e.stopPropagation();
-      const nextWord = tok.dataset.wikilink; if (!nextWord) return;
-      const curTerm = ($('wiki-picker-term').value || '').trim();
-      if (curTerm && wikiPickerHistory[wikiPickerHistory.length - 1] !== curTerm) wikiPickerHistory.push(curTerm);
-      if (wikiPickerHistory[wikiPickerHistory.length - 1] !== nextWord) wikiPickerHistory.push(nextWord);
-      $('wiki-picker-term').value = nextWord; syncWikiPickerEntry(true); renderWikiPickerList(); updateWikiPickerTrail();
-    }));
-  }
-
-  function updateWikiPickerTrail() {
-    $('btn-wiki-picker-back').style.display = wikiPickerHistory.length > 1 ? 'inline-block' : 'none';
-    const trailEl = $('wiki-picker-trail'); trailEl.innerHTML = renderTrailHtml(wikiPickerHistory);
-    trailEl.querySelectorAll('.wiki-crumb-chip').forEach(chip => chip.addEventListener('click', () => {
-      const idx = Number(chip.dataset.crumbIdx);
-      if (!Number.isFinite(idx) || idx < 0 || idx >= wikiPickerHistory.length) return;
-      wikiPickerHistory = wikiPickerHistory.slice(0, idx + 1);
-      $('wiki-picker-term').value = wikiPickerHistory[idx]; syncWikiPickerEntry(true); renderWikiPickerList(); updateWikiPickerTrail();
-    }));
-  }
-
   function syncWikiPickerEntry(autoFillDesc = true) {
     const term = ($('wiki-picker-term').value || '').trim();
     const existing = term ? state.wiki.find(w => w.term.toLowerCase() === term.toLowerCase()) : null;
     if (autoFillDesc) $('wiki-picker-desc').value = existing ? (existing.desc || '') : '';
     $('btn-wiki-picker-save').textContent = existing ? '更新' : '登録';
-    refreshWikiPickerRichBody();
-  }
-
-  function renderWikiPickerList() {
-    const q = ($('wiki-picker-term').value || '').trim().toLowerCase();
-    const listEl = $('wiki-picker-list');
-    const items = state.wiki.filter(w => !q || w.term.toLowerCase().includes(q) || w.desc.toLowerCase().includes(q));
-    listEl.innerHTML = items.map(w => `
-      <div class="pdf-day-row wiki-pick-item" data-id="${esc(w.id)}">
-        <div style="min-width:0;flex:1;">
-          <div style="font-size:13px;font-weight:700;"><span class="badge">${esc(classifyDictHead(w.term))}</span>${esc(w.term)}</div>
-          ${w.desc ? `<div class="card-sub">${esc(w.desc)}</div>` : ''}
-        </div>
-      </div>`).join('');
-    listEl.querySelectorAll('.wiki-pick-item').forEach(row => row.addEventListener('click', () => {
-      const entry = state.wiki.find(w => w.id === row.dataset.id); if (!entry) return;
-      if (wikiPickerHistory[wikiPickerHistory.length - 1] !== entry.term) wikiPickerHistory.push(entry.term);
-      $('wiki-picker-term').value = entry.term || ''; syncWikiPickerEntry(true); renderWikiPickerList(); updateWikiPickerTrail();
-    }));
   }
 
   function openWikiPickerModal(initialTerm = '') {
     const clean = String(initialTerm || '').trim();
-    wikiPickerHistory = clean ? [clean] : [];
+    if (!clean) return;
     $('wiki-picker-term').value = clean;
-    syncWikiPickerEntry(true); renderWikiPickerList(); updateWikiPickerTrail();
+    syncWikiPickerEntry(true);
     $('wiki-picker-modal').classList.add('active');
-    setTimeout(() => { if (clean) $('wiki-picker-desc').focus(); else $('wiki-picker-term').focus(); }, 20);
+    setTimeout(() => $('wiki-picker-desc').focus(), 20);
   }
 
   function closeWikiPickerModal() {
-    wikiPickerHistory = []; $('wiki-picker-modal').classList.remove('active');
+    $('wiki-picker-modal').classList.remove('active');
     if (topMode === 'wiki') setTopMode('draw');
+    updateWikiButtonStates();
   }
 
-  $('btn-wiki-picker-back').addEventListener('click', () => {
-    if (wikiPickerHistory.length <= 1) return;
-    wikiPickerHistory.pop();
-    $('wiki-picker-term').value = wikiPickerHistory[wikiPickerHistory.length - 1];
-    syncWikiPickerEntry(true); renderWikiPickerList(); updateWikiPickerTrail();
-  });
-  $('wiki-picker-term').addEventListener('input', () => { syncWikiPickerEntry(true); renderWikiPickerList(); });
-  $('wiki-picker-desc').addEventListener('input', refreshWikiPickerRichBody);
+  $('wiki-picker-term').addEventListener('input', () => syncWikiPickerEntry(true));
   $('btn-wiki-picker-save').addEventListener('click', () => {
     const term = ($('wiki-picker-term').value || '').trim(); if (!term) return;
     const desc = ($('wiki-picker-desc').value || '').trim();
@@ -4032,12 +3993,16 @@
     const p = getCurrentPureNote();
     if (p) { p.body = $('pure-body-input').value; saveState(); }
   });
-  $('pure-body-input').addEventListener('select', capturePureSelection);
-  $('pure-body-input').addEventListener('pointerup', capturePureSelection);
-  $('pure-body-input').addEventListener('keyup', capturePureSelection);
+  $('pure-body-input').addEventListener('select', () => { capturePureSelection(); updateWikiButtonStates(); });
+  $('pure-body-input').addEventListener('pointerup', () => { capturePureSelection(); updateWikiButtonStates(); });
+  $('pure-body-input').addEventListener('keyup', () => { capturePureSelection(); updateWikiButtonStates(); });
+  document.addEventListener('selectionchange', () => {
+    if (state.activeTab === 'pureEditor' || state.activeTab === 'editor') updateWikiButtonStates();
+  });
   $('btn-pure-wiki').addEventListener('pointerdown', capturePureSelection);
   $('btn-pure-wiki').addEventListener('click', () => {
     const picked = capturePureSelection() || lastSelectedPureText;
+    if (!picked) return;
     lastSelectedPureText = '';
     openWikiPickerModal(picked);
   });
@@ -4116,3 +4081,4 @@
 </script>
 </body>
 </html>
+
